@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing — Clean Voice</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg id="iconSprite" style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="i-check"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="i-sparkle"><path d="M12 2l1.5 6.5L20 10l-6.5 1.5L12 18l-1.5-6.5L4 10l6.5-1.5L12 2z" fill="currentColor"/></g>
+    <g id="i-folder"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2"/></g>
+  </defs>
+</svg>
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-brand"><img src="assets/logo.png" alt="Clean Voice logo"> Clean Voice</a>
+    <div class="nav-links">
+      <a href="index.html#features">Features</a>
+      <a href="faq.html">FAQ</a>
+      <a href="pricing.html">Pricing</a>
+    </div>
+    <div class="nav-cta">
+      <a href="login.html" class="btn ghost small">Sign in</a>
+      <a href="dashboard.html" class="btn primary small">Open dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<section class="section" style="padding-top:70px;">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Free for everyone</h2>
+      <p>No subscription needed. Ads keep the lights on. Upgrade only if you want unlimited, ad-free use.</p>
+    </div>
+
+    <div class="grid cols-3" style="max-width:900px; margin:0 auto;">
+      <div class="card reveal-scale">
+        <h3>Free</h3>
+        <p style="font-size:26px; font-weight:800; color:var(--ink); margin:10px 0;">$0</p>
+        <p>Completely free to use. 5 quick cleanups every month, then a short ad unlocks more. All features included, no subscription needed.</p>
+        <ul style="list-style:none;padding:0;margin:16px 0 0;font-size:13px;color:var(--muted);line-height:2.2;">
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Silence &amp; breath removal</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Free + ad-unlocked cleanups</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Local processing (private)</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><line x1="18" y1="6" x2="6" y2="18"/></svg> Batch processing</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><line x1="18" y1="6" x2="6" y2="18"/></svg> Priority support</li>
+        </ul>
+        <a href="dashboard.html" class="btn ghost" style="width:100%; justify-content:center; margin-top:16px;">Get started free</a>
+      </div>
+
+      <div class="card reveal-scale" style="border-color:var(--violet); box-shadow:0 0 0 1px var(--violet), 0 20px 60px rgba(122,107,240,0.1);">
+        <h3>Pro <span class="pro-badge">POPULAR</span></h3>
+        <p style="font-size:26px; font-weight:800; color:var(--ink); margin:10px 0;">$9<span style="font-size:13px; color:var(--muted); font-weight:600;">/mo</span></p>
+        <p>Unlimited cleanups, no ads, batch processing, and priority support.</p>
+        <ul style="list-style:none;padding:0;margin:16px 0 0;font-size:13px;color:var(--muted);line-height:2.2;">
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Unlimited cleanups</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> No ads</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Batch processing</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Priority support</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Cancel anytime</li>
+        </ul>
+        <button class="btn primary" style="width:100%; justify-content:center; margin-top:16px;" onclick="subscribe('pro_monthly')">Subscribe to Pro</button>
+      </div>
+
+      <div class="card reveal-scale">
+        <h3>Studio</h3>
+        <p style="font-size:26px; font-weight:800; color:var(--ink); margin:10px 0;">$29<span style="font-size:13px; color:var(--muted); font-weight:600;">/mo</span></p>
+        <p>Everything in Pro, for small teams. Multiple editors, shared queue.</p>
+        <ul style="list-style:none;padding:0;margin:16px 0 0;font-size:13px;color:var(--muted);line-height:2.2;">
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Everything in Pro</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Team accounts</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Shared batch queue</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Priority support</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Cancel anytime</li>
+        </ul>
+        <button class="btn primary" style="width:100%; justify-content:center; margin-top:16px;" onclick="subscribe('studio_monthly')">Subscribe to Studio</button>
+      </div>
+    </div>
+
+    <div class="note" style="max-width:600px; margin:30px auto 0; text-align:center; line-height:1.6;">
+      Clean Voice is free for everyone — no strings attached. Pro is optional (cancel anytime, 30-day guarantee).
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div style="display:flex; justify-content:center; gap:24px; flex-wrap:wrap; margin-bottom:16px; font-size:13px;">
+      <a href="index.html">Home</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    Clean Voice — made for editors who'd rather be editing.
+  </div>
+</footer>
+
+<script>
+function subscribe(plan){
+  // STRIPE SETUP: To make subscriptions work, follow these steps:
+
+  // STEP 1: Create a Stripe account at https://stripe.com
+  // STEP 2: In Stripe Dashboard > Products, create two products:
+  //   - "Pro Monthly" at $9/month
+  //   - "Studio Monthly" at $29/month
+  // STEP 3: For each product, create a Payment Link:
+  //   - Go to Stripe Dashboard > Payment Links
+  //   - Create a link for each product
+  //   - Copy the URLs (they look like: https://buy.stripe.com/xxx)
+  // STEP 4: Replace the URLs below:
+
+  const STRIPE_LINKS = {
+    pro_monthly: 'https://buy.stripe.com/your_pro_link_here',
+    studio_monthly: 'https://buy.stripe.com/your_studio_link_here'
+  };
+
+  const url = STRIPE_LINKS[plan];
+  if (!url || url.includes('your_')){
+    alert(
+      'Stripe not configured yet.\n\n' +
+      'To set up:\n' +
+      '1. Go to https://stripe.com → create account\n' +
+      '2. Create Products: Pro ($9/mo) and Studio ($29/mo)\n' +
+      '3. Create Payment Links for each product\n' +
+      '4. Paste the links into pricing.html'
+    );
+    return;
+  }
+
+  // After payment succeeds, Stripe can notify your Supabase project
+  // via webhook to mark the user as a subscriber.
+  // See supabase-setup.sql for the webhook function.
+  window.location.href = url;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean Voice — automatic voice-over cleanup</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <div class="nav-brand"><img src="assets/logo.png" alt="Clean Voice logo"> Clean Voice</div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#demo">Try it</a>
+      <a href="pricing.html">Pricing</a>
+    </div>
+    <div class="nav-cta">
+      <a href="login.html" class="btn ghost small">Sign in</a>
+      <a href="dashboard.html" class="btn primary small">Open dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-shapes">
+    <div class="hero-shape"></div>
+    <div class="hero-shape"></div>
+    <div class="hero-shape"></div>
+    <div class="hero-shape"></div>
+  </div>
+  <div class="container hero-inner">
+    <div class="eyebrow"><span class="dot"></span> Silence, breaths &amp; filler words — gone in seconds</div>
+    <h1 class="display">Clean voice-overs<br><span>without touching a timeline.</span></h1>
+    <p class="hero-sub">Drop in a recording. Clean Voice finds the dead air and breaths, cuts them with a seamless crossfade, and hands you back a polished file — automatically. <strong style="color:var(--ink);">100% free, no signup needed.</strong></p>
+    <div class="hero-actions">
+      <a href="#demo" class="btn primary">Try it — no signup needed</a>
+      <a href="dashboard.html" class="btn ghost">Open dashboard</a>
+    </div>
+    <div class="motion-shell">
+      <canvas id="heroMotion"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Everything a voice-over pass needs</h2>
+      <p>Built for editors who process the same kind of cleanup on every single episode.</p>
+    </div>
+    <div class="grid cols-4 stagger-children reveal">
+      <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-waveform"/></svg></div><h3>Silence &amp; breath removal</h3><p>Finds dead air and breaths automatically and cuts them with a smooth crossfade — no audible splice.</p></div>
+      <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-speaker"/></svg></div><h3>Enhance voice</h3><p>Evens out inconsistent volume so quiet takes come up to a clear, consistent level.</p></div>
+      <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-shield"/></svg></div><h3>Reduce noise</h3><p>Gently gates down background hiss and hum between words.</p></div>
+      <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-folder"/></svg></div><h3>Batch processing</h3><p>Drop in a whole folder of episodes and clean every file in one pass.</p></div>
+      <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-edit"/></svg></div><h3>Manual fine-tune</h3><p>Catch the mistakes and "um"s automation can't hear — just drag over them on the waveform.</p></div>
+      <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-lock"/></svg></div><h3>Private by default</h3><p>Processing happens in your browser. Your audio is never uploaded to a server to be cleaned.</p></div>
+      <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-bolt"/></svg></div><h3>Fast</h3><p>A typical episode is cleaned in a few seconds, not the twenty minutes of manual scrubbing.</p></div>
+      <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-target"/></svg></div><h3>Built for episodic work</h3><p>Same settings, every episode — consistent pacing across your whole show.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="demo">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Try it right now</h2>
+      <p>No account needed to test it. You'll just need to log in to download your cleaned file.</p>
+    </div>
+    <div class="demo-shell reveal-scale narrow">
+      <div id="demoDropzone" class="dropzone">
+        <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24"><use href="#i-plus"/></svg></div>
+        <div class="main">Drop an MP3 or WAV here, or click to choose one</div>
+        <div class="sub">Processed locally in your browser</div>
+        <input type="file" id="demoFileInput" accept="audio/*">
+      </div>
+
+      <div id="demoWork" class="hidden">
+        <div class="file-row">
+          <span id="demoFileName" class="file-name"></span>
+          <span id="demoFileMeta" class="file-meta"></span>
+        </div>
+        <audio id="demoAudioOrig" controls class="audio-strip"></audio>
+
+        <div class="strength-row">
+          <div class="strength-opt" data-strength="light"><div class="name">Light</div><div class="desc">Just dead silence</div></div>
+          <div class="strength-opt selected" data-strength="normal"><div class="name">Normal</div><div class="desc">Silence + breaths</div></div>
+          <div class="strength-opt" data-strength="deep"><div class="name">Deep</div><div class="desc">Tighter pacing</div></div>
+        </div>
+
+        <div class="stats-row hidden" id="demoStats"></div>
+
+        <div class="btn-row">
+          <button class="btn primary" id="demoProcessBtn">Clean this file</button>
+          <button class="btn ghost hidden" id="demoDownloadBtn">Download result</button>
+        </div>
+        <div class="note hidden" id="demoNote"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Completely free to use</h2>
+      <p>Clean Voice is <strong>100% free</strong> — no subscription needed. Use it as much as you want. A short ad after each cleanup keeps the service running. <a href="faq.html" style="color:var(--violet);">Learn how</a></p>
+    </div>
+    <div class="center-cta reveal-scale">
+      <a href="dashboard.html" class="btn primary">Try it free</a>
+    </div>
+  </div>
+</section>
+
+<!-- Trust badges -->
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="grid cols-4 stagger-children reveal" style="gap:14px;">
+      <div class="card" style="text-align:center;padding:20px 16px;">
+        <div style="font-size:28px;margin-bottom:8px;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3 style="font-size:13px;">Processed in-browser</h3>
+        <p style="font-size:11.5px;">Your audio never leaves your computer</p>
+      </div>
+      <div class="card" style="text-align:center;padding:20px 16px;">
+        <div style="font-size:28px;margin-bottom:8px;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h3 style="font-size:13px;">256-bit encrypted</h3>
+        <p style="font-size:11.5px;">Bank-level security for your data</p>
+      </div>
+      <div class="card" style="text-align:center;padding:20px 16px;">
+        <div style="font-size:28px;margin-bottom:8px;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div>
+        <h3 style="font-size:13px;">100% free</h3>
+        <p style="font-size:11.5px;">No monthly bill. Just an occasional ad.</p>
+      </div>
+      <div class="card" style="text-align:center;padding:20px 16px;">
+        <div style="font-size:28px;margin-bottom:8px;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3 style="font-size:13px;">No data stored</h3>
+        <p style="font-size:11.5px;">We never store your audio files</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Loved by editors</h2>
+      <p>Join thousands of creators who use Clean Voice to speed up their voice-over workflow.</p>
+    </div>
+    <div class="grid cols-3 stagger-children reveal">
+      <div class="card">
+        <div style="display:flex;gap:2px;margin-bottom:10px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p style="font-size:13px;margin-bottom:10px;">"Clean Voice saved me hours of manual editing. The silence detection is incredibly accurate."</p>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--violet-2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">SM</div>
+          <div><div style="font-size:12px;font-weight:700;">Sarah M.</div><div style="font-size:10px;color:var(--muted);">Podcast Editor</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:2px;margin-bottom:10px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p style="font-size:13px;margin-bottom:10px;">"I process 20+ voice-over files a week. Clean Voice handles in seconds what used to take 15 minutes each."</p>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#f4d38f);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#3a2a08;">JD</div>
+          <div><div style="font-size:12px;font-weight:700;">James D.</div><div style="font-size:10px;color:var(--muted);">Content Creator</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:2px;margin-bottom:10px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p style="font-size:13px;margin-bottom:10px;">"The fact that it runs in my browser is incredible. No uploads, no privacy concerns, just works."</p>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--good),#1ea876);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">AL</div>
+          <div><div style="font-size:12px;font-weight:700;">Ana L.</div><div style="font-size:10px;color:var(--muted);">Video Editor</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Transparent ad message -->
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="demo-shell narrow reveal" style="text-align:center;padding:32px;">
+      <h3 style="font-size:18px;font-weight:800;margin:0 0 8px;">Clean Voice is free. Forever.</h3>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.6;max-width:500px;margin:0 auto;">No monthly bill, no credit card needed. Just use it — a short ad plays after each cleanup to cover our costs. That's it. If you want no ads at all, you can upgrade to Pro.</p>
+      <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:20px;">
+        <a href="faq.html" class="btn ghost small">Learn more</a>
+        <a href="pricing.html" class="btn primary small">Go Pro — no ads</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div style="display:flex; justify-content:center; gap:24px; flex-wrap:wrap; margin-bottom:16px; font-size:13px;">
+      <a href="index.html">Home</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    Clean Voice — made for editors who'd rather be editing.
+  </div>
+</footer>
+
+<!-- ===== login-required modal ===== -->
+<div class="modal-backdrop hidden" id="loginModal">
+  <div class="modal" style="text-align:left;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
+      <img src="assets/logo.png" style="width:28px;height:28px;border-radius:7px;">
+      <span style="font-weight:800;font-size:16px;">Clean Voice</span>
+    </div>
+    <h3 style="font-size:18px;text-align:left;margin:0 0 4px;">Sign in to download</h3>
+    <p style="text-align:left;margin:0 0 22px;font-size:13px;">One click to download your cleaned file.</p>
+    <div id="turnstileBox" style="margin-bottom:14px;"></div>
+    <div class="actions">
+      <button class="google-btn google-btn-modal" id="modalGoogleBtn" disabled>
+        <svg width="22" height="22" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        <span class="g-label">Sign in with Google</span>
+      </button>
+    </div>
+    <div class="close" id="modalCloseBtn" style="margin-top:16px;text-align:center;">Not now</div>
+  </div>
+</div>
+
+  <!-- ===== SVG Icon Sprite ===== -->
+  <svg id="iconSprite" style="display:none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="i-waveform"><rect x="3" y="8" width="3" height="8" rx="1.5" fill="currentColor"/><rect x="8" y="5" width="3" height="14" rx="1.5" fill="currentColor"/><rect x="13" y="5" width="3" height="4" rx="1.5" fill="currentColor"/><rect x="13" y="15" width="3" height="4" rx="1.5" fill="currentColor"/><rect x="18" y="8" width="3" height="8" rx="1.5" fill="currentColor"/></g>
+      <g id="i-speaker"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+      <g id="i-shield"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g id="i-folder"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15h12M6 11h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+      <g id="i-edit"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g id="i-lock"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+      <g id="i-bolt"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g id="i-play"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="10 8 16 12 10 16" fill="currentColor"/></g>
+      <g id="i-user"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 21a8 8 0 0 0-16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+      <g id="i-grid"><rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></g>
+      <g id="i-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="7 10 12 15 17 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="15" x2="12" y2="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+      <g id="i-close"><line x1="18" y1="6" x2="6" y2="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="6" y1="6" x2="18" y2="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+      <g id="i-check"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g id="i-monitor"><rect x="2" y="3" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="21" x2="16" y2="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="17" x2="12" y2="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polygon points="7 9 13 6 13 12 7 9" fill="currentColor"/></g>
+      <g id="i-gift"><polyline points="20 12 20 22 4 22 4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="7" width="20" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><line x1="12" y1="22" x2="12" y2="7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g id="i-plus"><line x1="12" y1="5" x2="12" y2="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+      <g id="i-target"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></g>
+      <g id="i-sparkle"><path d="M12 2l1.5 6.5L20 10l-6.5 1.5L12 18l-1.5-6.5L4 10l6.5-1.5L12 2z" fill="currentColor"/></g>
+      <g id="i-clock"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="12 6 12 12 16 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+      <g id="i-card"><rect x="1" y="4" width="22" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="1" y1="10" x2="23" y2="10" fill="none" stroke="currentColor" stroke-width="2"/></g>
+      <g id="i-logout"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="16 17 21 12 16 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="12" x2="9" y2="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+      <g id="i-mic"><rect x="9" y="2" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 10a7 7 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="19" x2="12" y2="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    </defs>
+  </svg>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="editor-engine.js"></script>
+  <script src="auth.js"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script src="turnstile.js"></script>
+<script>
+  // ---- hero motion graphic: a mini multi-track timeline, like a real NLE ----
+  // A row of colored "clip" chips sits above a live audio waveform track.
+  // A playhead scrubs across with a soft motion-blur trail, and whichever
+  // clip it's currently over lifts slightly and glows — the kind of subtle
+  // life a real editor (Premiere/AE) has that a flat static screenshot doesn't.
+  (function(){
+    const canvas = document.getElementById('heroMotion');
+    const ctx = canvas.getContext('2d');
+    let W, H, dpr = Math.min(window.devicePixelRatio||1, 2);
+
+    function resize(){
+      const rect = canvas.getBoundingClientRect();
+      W = rect.width; H = rect.height;
+      canvas.width = W*dpr; canvas.height = H*dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const CLIP_COLORS = ['#e0629a','#7a6bf0','#3fc7d6','#e6b25f','#5fd6a4'];
+    const clips = [];
+    (function buildClips(){
+      let x = 14, i = 0;
+      while (x < 1000){
+        const w = 70 + ((i*37)%3)*26;
+        clips.push({x, w, color: CLIP_COLORS[i % CLIP_COLORS.length]});
+        x += w + 7; i++;
+      }
+    })();
+
+    const N = 160;
+    const seed = [];
+    for (let i=0;i<N;i++) seed.push(0.15 + 0.5*Math.abs(Math.sin(i*0.31)*Math.cos(i*0.09)) + (Math.sin(i*2.1)>0.9 ? 0.3 : 0));
+
+    // ---- floating particles ----
+    const particles = [];
+    for (let i=0;i<30;i++){
+      particles.push({
+        x: Math.random()*W, y: Math.random()*H,
+        vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3 - 0.1,
+        r: 1.5 + Math.random()*2.5,
+        alpha: 0.2 + Math.random()*0.4,
+        hue: 240 + Math.random()*60
+      });
+    }
+
+    function roundRectPath(x,y,w,h,r){
+      r = Math.max(0, Math.min(r, w/2, h/2));
+      ctx.beginPath();
+      ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+      ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+    }
+
+    let t0 = performance.now();
+    const CYCLE = 8000;
+
+    function frame(now){
+      const elapsed = (now - t0) % CYCLE;
+      const sweep = elapsed / CYCLE;
+      const playX = sweep * W;
+      const t = now/1000;
+
+      ctx.clearRect(0,0,W,H);
+
+      // ---- floating particles ----
+      particles.forEach(p=>{
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = `hsla(${p.hue + t*10}, 70%, 70%, ${p.alpha * (0.6 + 0.4 * Math.sin(t + p.x*0.01))})`;
+        ctx.fill();
+      });
+
+      // ---- clip track ----
+      const trackTop = 14, trackH = 46;
+      const scale = W/1000;
+      clips.forEach(c=>{
+        const x = c.x*scale, w = c.w*scale;
+        if (x > W+20) return;
+        const overPlayhead = playX > x && playX < x+w;
+        const lift = overPlayhead ? 3 : 0;
+        ctx.save();
+        if (overPlayhead){ ctx.shadowColor = c.color; ctx.shadowBlur = 18; }
+        const grad = ctx.createLinearGradient(0,trackTop-lift,0,trackTop+trackH-lift);
+        grad.addColorStop(0, c.color);
+        grad.addColorStop(1, shade(c.color, -18));
+        ctx.fillStyle = grad;
+        roundRectPath(x, trackTop-lift, Math.max(w-5,4), trackH, 9);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let i=0; i<w-10; i+=4){
+          const amp = 4+8*Math.abs(Math.sin((x+i)*0.08 + t*0.6));
+          ctx.moveTo(x+6+i, trackTop-lift+trackH/2-amp/2);
+          ctx.lineTo(x+6+i, trackTop-lift+trackH/2+amp/2);
+        }
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(13,14,20,0.55)';
+        ctx.beginPath(); ctx.arc(x+13, trackTop-lift+11, 8, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '700 8px -apple-system, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('fx', x+13, trackTop-lift+11.5);
+        ctx.restore();
+      });
+      ctx.textAlign = 'left';
+
+      // ---- waveform track ----
+      const waveTop = trackTop+trackH+16, waveH = H-waveTop-10, mid = waveTop+waveH/2;
+      const gap = W/N;
+      for (let i=0;i<N;i++){
+        const x = i*gap;
+        const amp = seed[i] * waveH*0.42 * (0.85+0.15*Math.sin(t*2+i*0.2));
+        const past = x < playX;
+        ctx.fillStyle = past ? '#28c98f' : 'rgba(40,201,143,0.35)';
+        roundRectPath(x+1, mid-amp, Math.max(gap-2,1.5), amp*2, 1.5);
+        ctx.fill();
+      }
+
+      // ---- playhead ----
+      for (let k=5; k>=0; k--){
+        const tx = playX - k*3;
+        ctx.globalAlpha = (1-k/6)*0.5;
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(tx-0.75, 0, 1.5, H);
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.moveTo(playX-5, 0); ctx.lineTo(playX+5, 0); ctx.lineTo(playX, 7); ctx.closePath();
+      ctx.fill();
+
+      requestAnimationFrame(frame);
+    }
+    function shade(hex, pct){
+      const n = parseInt(hex.slice(1),16);
+      const r = Math.max(0,Math.min(255,(n>>16)+pct));
+      const g = Math.max(0,Math.min(255,((n>>8)&0xff)+pct));
+      const b = Math.max(0,Math.min(255,(n&0xff)+pct));
+      return `rgb(${r},${g},${b})`;
+    }
+    requestAnimationFrame(frame);
+  })();
+
+  // scroll reveal — supports .reveal, .reveal-left, .reveal-right, .reveal-scale, .stagger-children
+  const revealObserver = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, {threshold:0.12});
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .stagger-children').forEach(el=>revealObserver.observe(el));
+
+  // ---- mouse tracking for hover glow effects ----
+  document.querySelectorAll('.btn, .dropzone, .strength-opt, .card').forEach(el=>{
+    el.addEventListener('mousemove', e=>{
+      const rect = el.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(0);
+      const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(0);
+      el.style.setProperty('--mx', x + '%');
+      el.style.setProperty('--my', y + '%');
+    });
+  });
+
+  // ---- demo logic ----
+  const dropzone = document.getElementById('demoDropzone');
+  const fileInput = document.getElementById('demoFileInput');
+  const demoWork = document.getElementById('demoWork');
+  const demoFileName = document.getElementById('demoFileName');
+  const demoFileMeta = document.getElementById('demoFileMeta');
+  const demoAudioOrig = document.getElementById('demoAudioOrig');
+  const processBtn = document.getElementById('demoProcessBtn');
+  const downloadBtn = document.getElementById('demoDownloadBtn');
+  const demoStats = document.getElementById('demoStats');
+  const demoNote = document.getElementById('demoNote');
+  const loginModal = document.getElementById('loginModal');
+
+  let currentFile = null, currentResult = null, strength = 'normal';
+  let actx = new (window.AudioContext || window.webkitAudioContext)();
+
+  document.querySelectorAll('.strength-opt').forEach(opt=>{
+    opt.onclick = () => {
+      document.querySelectorAll('.strength-opt').forEach(o=>o.classList.remove('selected'));
+      opt.classList.add('selected');
+      strength = opt.dataset.strength;
+    };
+  });
+
+  dropzone.onclick = () => fileInput.click();
+  dropzone.addEventListener('dragover', e=>{e.preventDefault(); dropzone.classList.add('drag');});
+  dropzone.addEventListener('dragleave', ()=>dropzone.classList.remove('drag'));
+  dropzone.addEventListener('drop', e=>{
+    e.preventDefault(); dropzone.classList.remove('drag');
+    if (e.dataTransfer.files.length) loadDemoFile(e.dataTransfer.files[0]);
+  });
+  fileInput.onchange = e => { if (e.target.files.length) loadDemoFile(e.target.files[0]); };
+
+  function loadDemoFile(file){
+    currentFile = file;
+    currentResult = null;
+    demoFileName.textContent = file.name;
+    demoFileMeta.textContent = '';
+    demoAudioOrig.src = URL.createObjectURL(file);
+    demoWork.classList.remove('hidden');
+    demoStats.classList.add('hidden');
+    downloadBtn.classList.add('hidden');
+    demoNote.classList.add('hidden');
+  }
+
+  processBtn.onclick = async function(){
+    if (!currentFile) return;
+    processBtn.disabled = true;
+    processBtn.textContent = 'Cleaning…';
+    try{
+      const result = await cleanAudioFile(currentFile, actx, {strength, enhanceVoice:true});
+      currentResult = result;
+      demoStats.classList.remove('hidden');
+      demoStats.innerHTML =
+        '<div class="stat"><span class="n">'+formatTime(result.originalDuration)+'</span><span class="l">original</span></div>'+
+        '<div class="stat"><span class="n">'+formatTime(result.newDuration)+'</span><span class="l">cleaned</span></div>'+
+        '<div class="stat"><span class="n">'+result.cutsFound+'</span><span class="l">cuts made</span></div>';
+      downloadBtn.classList.remove('hidden');
+      demoNote.classList.remove('hidden');
+      demoNote.className = 'note ready';
+      demoNote.textContent = 'Done. Click "Download result" to save it.';
+    } catch(err){
+      demoNote.classList.remove('hidden');
+      demoNote.className = 'note warn';
+      demoNote.textContent = 'Could not process this file — try a different one.';
+      console.error(err);
+    }
+    processBtn.disabled = false;
+    processBtn.textContent = 'Clean this file';
+  };
+
+  // ---- load user state ----
+  let currentUser = null;
+  (async function initAuth(){
+    currentUser = await CleanVoiceAuth.getUser();
+    if (currentUser){
+      document.querySelector('.nav-cta').innerHTML =
+        '<a href="dashboard.html" class="btn primary small">Dashboard</a>'+
+        '<button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
+      document.getElementById('navSignOutBtn').onclick = async () => { await CleanVoiceAuth.signOut(); };
+    }
+  })();
+
+  downloadBtn.onclick = async function(){
+    if (!currentResult) return;
+    const user = await CleanVoiceAuth.getUser();
+    if (!user){ openLoginModal(() => doDownload()); return; }
+    doDownload();
+  };
+
+  function doDownload(){
+    if (!currentResult) return;
+    const url = URL.createObjectURL(currentResult.blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = (currentFile.name.replace(/\.[^.]+$/,'')) + '-cleaned.wav';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  document.getElementById('modalCloseBtn').onclick = () => loginModal.classList.add('hidden');
+  document.getElementById('modalGoogleBtn').onclick = async function(){
+    this.disabled = true;
+    this.innerHTML = '<span class="spinner"></span> Signing in…';
+    await CleanVoiceAuth.signInWithGoogle();
+    loginModal.classList.add('hidden');
+    currentUser = await CleanVoiceAuth.getUser();
+    if (currentUser && window._postLoginCallback) window._postLoginCallback();
+  };
+
+  function openLoginModal(callback){
+    if (callback) window._postLoginCallback = callback;
+    loginModal.classList.remove('hidden');
+    const btn = document.getElementById('modalGoogleBtn');
+    btn.disabled = true;
+    btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24">
+      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+    </svg> Continue with Google`;
+    renderTurnstile('turnstileBox', () => { btn.disabled = false; });
+  }
+</script>
+</body>
+</html>
