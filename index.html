@@ -20,6 +20,43 @@
 .tool-chip-check{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ink);cursor:pointer;padding:4px 8px;border-radius:6px;border:1.5px solid var(--border);background:var(--bg2);transition:all .15s;}
 .tool-chip-check:has(input:checked){border-color:var(--violet);background:var(--violet-soft);color:var(--violet);}
 .tool-chip-check input{accent-color:var(--violet);margin:0;width:13px;height:13px;}
+
+/* premium modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:200;display:none;align-items:center;justify-content:center;animation:fadeIn .2s}
+.modal-overlay.visible{display:flex}
+.premium-modal{background:rgba(21,23,39,0.92);border:1px solid rgba(122,107,240,0.2);border-radius:22px;padding:36px 32px 28px;width:420px;max-width:92vw;box-shadow:0 0 80px rgba(122,107,240,0.12),0 40px 100px rgba(0,0,0,0.5);position:relative;animation:scaleIn .25s;text-align:center;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.premium-close{position:absolute;top:14px;right:16px;width:30px;height:30px;border-radius:8px;border:none;background:rgba(255,255,255,0.04);color:rgba(235,232,240,0.3);font-size:16px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.premium-close:hover{background:rgba(255,255,255,0.08);color:#ebe8f0}
+.premium-steps{display:flex;justify-content:center;gap:6px;margin-bottom:20px}
+.step{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:rgba(235,232,240,0.2);text-transform:uppercase;letter-spacing:.4px}
+.step.done{color:#28c98f}
+.step.active{color:var(--violet)}
+.step-dot{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:rgba(255,255,255,0.05);color:inherit}
+.step.done .step-dot{background:rgba(40,201,143,0.15);color:#28c98f}
+.step.active .step-dot{background:rgba(122,107,240,0.2);color:var(--violet);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(122,107,240,0.2)}50%{box-shadow:0 0 0 6px rgba(122,107,240,0)}}
+.premium-icon{font-size:36px;margin-bottom:8px}
+.premium-title{font-size:20px;font-weight:800;margin:0 0 6px;color:#ebe8f0}
+.premium-sub{font-size:13px;color:rgba(235,232,240,0.45);line-height:1.5;margin:0 0 18px}
+.premium-benefits{list-style:none;padding:0;margin:0 0 20px;text-align:left;display:inline-block}
+.premium-benefits li{font-size:12px;color:rgba(235,232,240,0.55);padding:3px 0;line-height:1.5}
+.premium-actions{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:14px}
+.premium-or{width:100%;display:flex;align-items:center;gap:10px;font-size:10px;color:rgba(235,232,240,0.2);text-transform:uppercase;font-weight:700}
+.premium-or::before,.premium-or::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.06)}
+.premium-input{width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.3);color:#ebe8f0;font-size:13px;outline:none;transition:border-color .2s;box-sizing:border-box;font-family:inherit}
+.premium-input:focus{border-color:var(--violet)}
+.premium-input::placeholder{color:rgba(235,232,240,0.25)}
+.premium-check{display:flex;align-items:center;gap:6px;font-size:11px;color:rgba(235,232,240,0.45);cursor:pointer;text-align:left}
+.premium-check input{accent-color:var(--violet);width:14px;height:14px;margin:0}
+.premium-check a{color:var(--violet)}
+.premium-footer{font-size:12px;color:rgba(235,232,240,0.35);margin-bottom:10px}
+.premium-footer a{color:var(--violet);font-weight:600;cursor:pointer}
+.premium-footer a:hover{text-decoration:underline}
+.premium-note{font-size:11px;color:rgba(235,232,240,0.2)}
+.premium-error{font-size:12px;color:var(--bad);background:rgba(240,102,91,0.1);border:1px solid rgba(240,102,91,0.12);border-radius:7px;padding:8px 12px;margin-bottom:10px;display:none}
+.premium-error.visible{display:block}
 </style>
 </head>
 <body>
@@ -50,9 +87,9 @@
   <div class="container hero-inner">
     <div class="eyebrow"><span class="dot"></span> Silence, breaths &amp; filler words — gone in seconds</div>
     <h1 class="display">Clean voice-overs<br><span>without touching a timeline.</span></h1>
-    <p class="hero-sub">Drop in a recording. Clean Voice finds the dead air and breaths, cuts them with a seamless crossfade, and hands you back a polished file — automatically. <strong style="color:var(--ink);">100% free.</strong></p>
+    <p class="hero-sub">Drop in a recording. Clean Voice finds the dead air and breaths, cuts them with a seamless crossfade, and hands you back a polished file — automatically. <strong style="color:var(--ink);">100% free — no signup needed to try.</strong></p>
     <div class="hero-actions">
-      <a href="#demo" class="btn primary">Try it — free account required</a>
+      <a href="#demo" class="btn primary">Try it now — no signup needed</a>
       <a href="dashboard.html" class="btn ghost">Open dashboard</a>
     </div>
     <div class="motion-shell">
@@ -86,7 +123,7 @@
       <h2>Try it right now</h2>
       <p>Drop a voice-over file below. It cleans instantly in your browser — no uploads.</p>
     </div>
-    <div class="demo-shell reveal-scale narrow">
+    <div class="demo-shell reveal-scale narrow" id="demoShell">
       <div id="demoDropzone" class="dropzone">
         <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24"><use href="#i-plus"/></svg></div>
         <div class="main">Drop an MP3 or WAV here, or click to choose one</div>
@@ -120,8 +157,69 @@
 
         <div class="stats-row hidden" id="demoStats" style="margin:8px 0;"></div>
 
-        <button class="btn primary" id="demoProcessBtn" style="width:100%;justify-content:center;">Clean &amp; download</button>
+        <!-- After clean results -->
+        <div id="demoResults" class="hidden" style="margin-top:10px;">
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+            <span style="font-size:11px; font-weight:700; color:var(--muted);">Cleaned audio:</span>
+            <audio id="demoAudioClean" controls class="audio-strip" style="flex:1;min-width:0;"></audio>
+          </div>
+          <button class="btn primary" id="demoDownloadBtn" style="width:100%;justify-content:center;">
+            <span style="margin-right:6px;">⬇</span> Download cleaned file
+          </button>
+        </div>
+
+        <button class="btn primary" id="demoProcessBtn" style="width:100%;justify-content:center;">Clean Audio</button>
         <div class="note hidden" id="demoNote"></div>
+      </div>
+    </div>
+
+    <!-- ===== Premium Download Modal ===== -->
+    <div class="modal-overlay" id="downloadModal">
+      <div class="premium-modal">
+        <button class="premium-close" id="premiumCloseBtn">✕</button>
+        <div class="premium-steps">
+          <div class="step done"><div class="step-dot">✓</div><span>Upload</span></div>
+          <div class="step done"><div class="step-dot">✓</div><span>Clean</span></div>
+          <div class="step active"><div class="step-dot">⬇</div><span>Download</span></div>
+        </div>
+
+        <div class="premium-icon">🎉</div>
+        <h3 class="premium-title">Your audio is ready!</h3>
+        <p class="premium-sub">Preview completed successfully.<br>To download your cleaned audio, create a free account.</p>
+
+        <ul class="premium-benefits">
+          <li>✓ 6 free cleanups every month</li>
+          <li>✓ Save your projects</li>
+          <li>✓ Batch processing</li>
+          <li>✓ AI cleanup history</li>
+          <li>✓ Faster exports</li>
+        </ul>
+
+        <div class="premium-actions">
+          <button class="btn primary" id="premiumGoogleBtn" style="width:100%;justify-content:center;gap:8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#fff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#fff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#fff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Continue with Google
+          </button>
+
+          <div class="premium-or"><span>or</span></div>
+
+          <div id="premiumEmailForm" style="width:100%;">
+            <input type="email" id="premiumEmail" placeholder="Email address" class="premium-input" autocomplete="email">
+            <input type="password" id="premiumPassword" placeholder="Create a password (6+ chars)" class="premium-input" autocomplete="new-password" style="margin-top:6px;">
+            <label class="premium-check" style="margin:8px 0 10px;display:none;" id="premiumTermsWrap">
+              <input type="checkbox" id="premiumTerms">
+              <span>I agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a></span>
+            </label>
+            <button class="btn primary" id="premiumEmailBtn" style="width:100%;justify-content:center;">Create Free Account</button>
+          </div>
+        </div>
+
+        <div class="premium-footer">
+          <span id="premiumFooterText">Already have an account?</span>
+          <a id="premiumToggleLink">Sign In</a>
+        </div>
+
+        <div class="premium-note">No credit card required.</div>
       </div>
     </div>
   </div>
@@ -462,39 +560,44 @@ document.getElementById('batchDemoDropzone').onclick = () => { window.location.h
   const demoVolVal = document.getElementById('demoVolVal');
   demoVol.oninput = () => { demoVolVal.textContent = demoVol.value + 'dB'; };
 
-  // ---- demo logic ----
-  const dropzone = document.getElementById('demoDropzone');
-  const fileInput = document.getElementById('demoFileInput');
+  // ---- demo state ----
+  let currentFile = null;
+  let cleanResult = null; // preserved for download after auth
+  let actx = new (window.AudioContext || window.webkitAudioContext)();
+  const demoDropzone = document.getElementById('demoDropzone');
+  const demoFileInput = document.getElementById('demoFileInput');
   const demoWork = document.getElementById('demoWork');
   const demoFileName = document.getElementById('demoFileName');
   const demoFileMeta = document.getElementById('demoFileMeta');
   const demoAudioOrig = document.getElementById('demoAudioOrig');
+  const demoAudioClean = document.getElementById('demoAudioClean');
   const processBtn = document.getElementById('demoProcessBtn');
+  const demoDownloadBtn = document.getElementById('demoDownloadBtn');
+  const demoResults = document.getElementById('demoResults');
   const demoStats = document.getElementById('demoStats');
   const demoNote = document.getElementById('demoNote');
 
-  let currentFile = null;
-  let actx = new (window.AudioContext || window.webkitAudioContext)();
-
-  dropzone.onclick = () => fileInput.click();
-  dropzone.addEventListener('dragover', e=>{e.preventDefault(); dropzone.classList.add('drag');});
-  dropzone.addEventListener('dragleave', ()=>dropzone.classList.remove('drag'));
-  dropzone.addEventListener('drop', e=>{
-    e.preventDefault(); dropzone.classList.remove('drag');
+  demoDropzone.onclick = () => demoFileInput.click();
+  demoDropzone.addEventListener('dragover', e=>{e.preventDefault(); demoDropzone.classList.add('drag');});
+  demoDropzone.addEventListener('dragleave', ()=>demoDropzone.classList.remove('drag'));
+  demoDropzone.addEventListener('drop', e=>{
+    e.preventDefault(); demoDropzone.classList.remove('drag');
     if (e.dataTransfer.files.length) loadDemoFile(e.dataTransfer.files[0]);
   });
-  fileInput.onchange = e => { if (e.target.files.length) loadDemoFile(e.target.files[0]); };
+  demoFileInput.onchange = e => { if (e.target.files.length) loadDemoFile(e.target.files[0]); };
 
   function loadDemoFile(file){
     currentFile = file;
+    cleanResult = null;
     demoFileName.textContent = file.name;
     demoFileMeta.textContent = (file.size/1024).toFixed(0)+'KB';
     if (actx.state === 'suspended') actx.resume();
     demoAudioOrig.src = URL.createObjectURL(file);
     demoWork.classList.remove('hidden');
     demoStats.classList.add('hidden');
+    demoResults.classList.add('hidden');
     demoNote.classList.add('hidden');
-    processBtn.textContent = 'Clean & download';
+    processBtn.textContent = 'Clean Audio';
     processBtn.disabled = false;
   }
 
@@ -508,42 +611,32 @@ document.getElementById('batchDemoDropzone').onclick = () => { window.location.h
     };
   }
 
+  // ---- Clean Audio (always works, no auth required) ----
   processBtn.onclick = async function(){
     if (!currentFile) return;
     processBtn.disabled = true;
     processBtn.textContent = 'Cleaning…';
     demoStats.classList.add('hidden');
+    demoResults.classList.add('hidden');
     demoNote.classList.add('hidden');
     try{
       const result = await cleanAudioFile(currentFile, actx, getDemoOpts());
+      cleanResult = result;
       demoStats.classList.remove('hidden');
+      const pct = ((result.originalDuration - result.newDuration) / result.originalDuration * 100).toFixed(1);
       demoStats.innerHTML =
         '<div class="stat"><span class="n">'+formatTime(result.originalDuration)+'</span><span class="l">original</span></div>'+
         '<div class="stat"><span class="n">'+formatTime(result.newDuration)+'</span><span class="l">cleaned</span></div>'+
-        '<div class="stat"><span class="n">'+result.cutsFound+'</span><span class="l">cuts</span></div>';
+        '<div class="stat"><span class="n">'+result.cutsFound+'</span><span class="l">cuts</span></div>'+
+        '<div class="stat"><span class="n">'+pct+'%</span><span class="l">saved</span></div>';
 
-      // Signup gate — require account to download
-      const user = await CleanVoiceAuth.getUser();
-      if (!user){
-        demoNote.classList.remove('hidden');
-        demoNote.className = 'note';
-        demoNote.innerHTML = 'Create a free account to download your cleaned file.' +
-          ' <a href="login.html" style="color:var(--violet);font-weight:700;">Sign up free</a>';
-        processBtn.textContent = 'Sign up to download';
-        processBtn.onclick = () => { window.location.href = 'login.html'; };
-        processBtn.disabled = false;
-        return;
-      }
-
-      await CleanVoiceAuth.incrementUsage();
-      const url = URL.createObjectURL(result.blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = (currentFile.name.replace(/\.[^.]+$/,'')) + '-cleaned.wav';
-      document.body.appendChild(a); a.click(); a.remove();
-      URL.revokeObjectURL(url);
-      processBtn.textContent = 'Clean another';
+      // Show cleaned audio preview
+      const cleanUrl = URL.createObjectURL(result.blob);
+      demoAudioClean.src = cleanUrl;
+      demoResults.classList.remove('hidden');
+      processBtn.textContent = 'Clean again';
       processBtn.disabled = false;
+      demoDownloadBtn.disabled = false;
     } catch(err){
       demoNote.classList.remove('hidden');
       demoNote.className = 'note warn';
@@ -552,6 +645,135 @@ document.getElementById('batchDemoDropzone').onclick = () => { window.location.h
       processBtn.disabled = false;
     }
   };
+
+  // ---- Download (gated behind signup) ----
+  const downloadModal = document.getElementById('downloadModal');
+  let pendingDownload = false;
+
+  demoDownloadBtn.onclick = async function(){
+    if (!cleanResult) return;
+    const user = await CleanVoiceAuth.getUser();
+    if (user){
+      doDownload();
+      return;
+    }
+    pendingDownload = true;
+    downloadModal.classList.add('visible');
+  };
+
+  function doDownload(){
+    if (!cleanResult || !currentFile) return;
+    const url = URL.createObjectURL(cleanResult.blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = currentFile.name.replace(/\.[^.]+$/,'') + '-cleaned.wav';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    CleanVoiceAuth.incrementUsage();
+  }
+
+  // ---- Premium Modal Auth ----
+  let modalIsSignUp = true;
+  const premiumEmail = document.getElementById('premiumEmail');
+  const premiumPassword = document.getElementById('premiumPassword');
+  const premiumEmailBtn = document.getElementById('premiumEmailBtn');
+  const premiumGoogleBtn = document.getElementById('premiumGoogleBtn');
+  const premiumToggleLink = document.getElementById('premiumToggleLink');
+  const premiumFooterText = document.getElementById('premiumFooterText');
+  const premiumTermsWrap = document.getElementById('premiumTermsWrap');
+  const premiumTerms = document.getElementById('premiumTerms');
+  const premiumCloseBtn = document.getElementById('premiumCloseBtn');
+  let premiumErrorEl = null;
+
+  function setModalMode(signUp){
+    modalIsSignUp = signUp;
+    premiumEmailBtn.textContent = signUp ? 'Create Free Account' : 'Sign In';
+    premiumPassword.placeholder = signUp ? 'Create a password (6+ chars)' : 'Enter your password';
+    premiumFooterText.textContent = signUp ? 'Already have an account?' : "Don't have an account?";
+    premiumToggleLink.textContent = signUp ? 'Sign In' : 'Create Free Account';
+    premiumTermsWrap.style.display = signUp ? 'flex' : 'none';
+    if (!signUp) premiumTerms.checked = true;
+    if (premiumErrorEl) premiumErrorEl.classList.remove('visible');
+  }
+
+  function showPremiumError(msg){
+    if (!premiumErrorEl){
+      premiumErrorEl = document.createElement('div');
+      premiumErrorEl.className = 'premium-error';
+      document.getElementById('premiumEmailForm').prepend(premiumErrorEl);
+    }
+    premiumErrorEl.textContent = msg;
+    premiumErrorEl.classList.add('visible');
+  }
+
+  async function onAuthSuccess(){
+    downloadModal.classList.remove('visible');
+    if (pendingDownload && cleanResult){
+      pendingDownload = false;
+      doDownload();
+    }
+    // Update nav
+    const user = await CleanVoiceAuth.getUser();
+    if (user){
+      document.querySelector('.nav-cta').innerHTML =
+        '<span style="font-size:13px;color:var(--muted);margin-right:8px;">'+(user.name||'User')+'</span>'+
+        '<a href="dashboard.html" class="btn primary small">Dashboard</a>'+
+        '<button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
+      document.getElementById('navSignOutBtn').onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
+    }
+  }
+
+  premiumEmailBtn.onclick = async () => {
+    const email = premiumEmail.value.trim();
+    if (!email || !email.includes('@')){ showPremiumError('Please enter a valid email.'); return; }
+    const password = premiumPassword.value;
+    if (!password || password.length < 6){
+      showPremiumError(modalIsSignUp ? 'Password must be at least 6 characters.' : 'Please enter your password.');
+      return;
+    }
+    if (modalIsSignUp && !premiumTerms.checked){
+      showPremiumError('Please agree to the Terms and Privacy Policy.');
+      return;
+    }
+    premiumEmailBtn.disabled = true;
+    premiumEmailBtn.textContent = 'Please wait…';
+    if (premiumErrorEl) premiumErrorEl.classList.remove('visible');
+    try {
+      if (modalIsSignUp){
+        await CleanVoiceAuth.signUp(email, password);
+      } else {
+        await CleanVoiceAuth.signIn(email, password);
+      }
+      premiumEmail.value = ''; premiumPassword.value = '';
+      await onAuthSuccess();
+    } catch(err){
+      showPremiumError(err.message);
+    }
+    premiumEmailBtn.disabled = false;
+    premiumEmailBtn.textContent = modalIsSignUp ? 'Create Free Account' : 'Sign In';
+  };
+
+  // Google sign-in
+  premiumGoogleBtn.onclick = async () => {
+    premiumGoogleBtn.disabled = true;
+    premiumGoogleBtn.textContent = 'Connecting…';
+    try {
+      await CleanVoiceAuth.signInWithGoogle();
+      await onAuthSuccess();
+    } catch(err){
+      showPremiumError('Google sign-in failed: ' + err.message);
+      premiumGoogleBtn.textContent = 'Continue with Google';
+    }
+    premiumGoogleBtn.disabled = false;
+  };
+
+  premiumToggleLink.onclick = () => setModalMode(!modalIsSignUp);
+
+  // Close modal
+  premiumCloseBtn.onclick = () => { downloadModal.classList.remove('visible'); pendingDownload = false; };
+  downloadModal.addEventListener('click', e => { if (e.target === downloadModal) { downloadModal.classList.remove('visible'); pendingDownload = false; } });
+
+  setModalMode(true);
 
   // ---- load user state ----
   let currentUser = null;
