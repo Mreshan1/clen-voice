@@ -8,6 +8,8 @@
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <style>
+.batch-grid{display:grid; grid-template-columns:1fr 280px; gap:20px; align-items:start;}
+@media (max-width:800px){.batch-grid{grid-template-columns:1fr;}}
 .batch-list{margin-top:16px; display:flex; flex-direction:column; gap:8px;}
 .batch-item{
   display:flex; align-items:center; gap:12px; padding:12px 14px;
@@ -20,7 +22,27 @@
 .batch-item .status.processing{background:rgba(230,178,95,0.15); color:var(--gold);}
 .batch-item .status.done{background:rgba(40,201,143,0.15); color:#28c98f;}
 .batch-item .status.error{background:rgba(240,102,91,0.12); color:var(--bad);}
-.batch-item audio{height:28px; max-width:180px;}
+.batch-item audio{height:28px; max-width:160px;}
+.tools-card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px;}
+.tools-card h3{font-size:14px; margin:0 0 14px;}
+.tool-group{margin-bottom:14px;}
+.tool-group label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px;}
+.tool-group .slider-row{display:flex; align-items:center; gap:8px;}
+.tool-group .slider-row input[type=range]{flex:1;}
+.tool-group .val{font-family:var(--mono); font-size:12px; color:var(--ink); min-width:44px; text-align:right;}
+.strength-row{display:flex; gap:6px; margin-bottom:14px;}
+.strength-opt{
+  flex:1; text-align:center; padding:8px 4px; border-radius:8px;
+  border:1.5px solid var(--border); background:var(--bg2); cursor:pointer;
+  transition:all .2s; font-size:11px;
+}
+.strength-opt .name{font-weight:700; font-size:12px; color:var(--ink);}
+.strength-opt .desc{font-size:10px; color:var(--muted); margin-top:2px;}
+.strength-opt.selected{border-color:var(--violet); background:var(--violet-soft);}
+.strength-opt.selected .name{color:var(--violet);}
+.strength-opt:hover{border-color:var(--border-hi);}
+.tool-check{display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:13px; cursor:pointer;}
+.tool-check input{accent-color:var(--violet); width:15px; height:15px; margin:0;}
 </style>
 </head>
 <body>
@@ -44,22 +66,70 @@
   <div class="container">
     <div class="section-head reveal">
       <h2>Batch clean</h2>
-      <p>Clean multiple files at once. Each one downloads automatically.</p>
+      <p>Clean multiple files at once with the tools you need.</p>
     </div>
-    <div class="demo-shell reveal-scale narrow">
-      <div id="batchDropzone" class="dropzone">
-        <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24"><use href="#i-plus"/></svg></div>
-        <div class="main">Drop MP3 or WAV files here, or click to choose</div>
-        <div class="sub">Each file counts as one cleanup toward your monthly limit</div>
-        <input type="file" id="batchFileInput" accept="audio/*" multiple>
+    <div class="batch-grid">
+      <div>
+        <div id="batchDropzone" class="dropzone">
+          <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24"><use href="#i-plus"/></svg></div>
+          <div class="main">Drop MP3 or WAV files here, or click to choose</div>
+          <div class="sub">Each file counts as one cleanup toward your monthly limit</div>
+          <input type="file" id="batchFileInput" accept="audio/*" multiple>
+        </div>
+
+        <div id="batchControls" class="hidden" style="margin-top:16px;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn primary" id="processBtn" style="flex:1;justify-content:center;">Clean all files</button>
+            <button class="btn gold hidden" id="zipBtn" style="justify-content:center;">Download ZIP</button>
+          </div>
+          <div class="note" id="batchNote" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="batch-list" id="batchList"></div>
       </div>
 
-      <div id="batchControls" class="hidden" style="margin-top:16px;">
-        <button class="btn primary" id="processBtn" style="width:100%;justify-content:center;">Clean all files</button>
-        <div class="note" id="batchNote" style="margin-top:10px;"></div>
-      </div>
+      <div class="tools-card" id="toolsCard">
+        <h3>Tools</h3>
 
-      <div class="batch-list" id="batchList"></div>
+        <div class="tool-group">
+          <label>Cleanup strength</label>
+          <div class="strength-row" id="strengthRow">
+            <div class="strength-opt selected" data-strength="normal"><div class="name">Normal</div><div class="desc">Silence + breaths</div></div>
+            <div class="strength-opt" data-strength="light"><div class="name">Light</div><div class="desc">Just dead silence</div></div>
+            <div class="strength-opt" data-strength="deep"><div class="name">Deep</div><div class="desc">Tighter pacing</div></div>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <label>Volume</label>
+          <div class="slider-row">
+            <input type="range" id="volSlider" min="-20" max="20" value="0" step="0.5">
+            <span class="val" id="volVal">0.0dB</span>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <label>Fade in</label>
+          <div class="slider-row">
+            <input type="range" id="fadeInSlider" min="0" max="3" value="0" step="0.1">
+            <span class="val" id="fadeInVal">0.0s</span>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <label>Fade out</label>
+          <div class="slider-row">
+            <input type="range" id="fadeOutSlider" min="0" max="3" value="0" step="0.1">
+            <span class="val" id="fadeOutVal">0.0s</span>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
+          <label class="tool-check"><input type="checkbox" id="chkNormalize"> Normalize peaks</label>
+          <label class="tool-check"><input type="checkbox" id="chkEnhance" checked> Voice enhancement</label>
+          <label class="tool-check"><input type="checkbox" id="chkNoise"> Reduce noise</label>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -73,16 +143,36 @@
 
 <script src="editor-engine.js"></script>
 <script src="auth.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 (function(){
   const dropzone = document.getElementById('batchDropzone');
   const fileInput = document.getElementById('batchFileInput');
   const processBtn = document.getElementById('processBtn');
+  const zipBtn = document.getElementById('zipBtn');
   const batchList = document.getElementById('batchList');
   const batchControls = document.getElementById('batchControls');
   const batchNote = document.getElementById('batchNote');
   let files = [];
   let actx = new (window.AudioContext || window.webkitAudioContext)();
+
+  // Strength
+  let strength = 'normal';
+  document.querySelectorAll('#strengthRow .strength-opt').forEach(opt => {
+    opt.onclick = () => {
+      document.querySelectorAll('#strengthRow .strength-opt').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      strength = opt.dataset.strength;
+    };
+  });
+
+  // Slider displays
+  const volSlider = document.getElementById('volSlider'), volVal = document.getElementById('volVal');
+  const fadeInSlider = document.getElementById('fadeInSlider'), fadeInVal = document.getElementById('fadeInVal');
+  const fadeOutSlider = document.getElementById('fadeOutSlider'), fadeOutVal = document.getElementById('fadeOutVal');
+  volSlider.oninput = () => volVal.textContent = parseFloat(volSlider.value).toFixed(1) + 'dB';
+  fadeInSlider.oninput = () => fadeInVal.textContent = parseFloat(fadeInSlider.value).toFixed(1) + 's';
+  fadeOutSlider.oninput = () => fadeOutVal.textContent = parseFloat(fadeOutSlider.value).toFixed(1) + 's';
 
   // Load user for nav
   (async function(){
@@ -96,14 +186,27 @@
     }
   })();
 
+  function getOpts(){
+    return {
+      strength,
+      volume: parseFloat(volSlider.value),
+      fadeIn: parseFloat(fadeInSlider.value),
+      fadeOut: parseFloat(fadeOutSlider.value),
+      normalize: document.getElementById('chkNormalize').checked,
+      enhanceVoice: document.getElementById('chkEnhance').checked,
+      reduceNoise: document.getElementById('chkNoise').checked
+    };
+  }
+
   function addFiles(newFiles){
     for (const f of newFiles){
       if (!f.type.startsWith('audio')) continue;
-      files.push({ file: f, name: f.name, status: 'queued' });
+      files.push({ file: f, name: f.name, status: 'queued', blob: null });
     }
     renderList();
     if (files.length > 0) batchControls.classList.remove('hidden');
     batchNote.textContent = files.length + ' file(s) ready.';
+    zipBtn.classList.add('hidden');
   }
 
   function renderList(){
@@ -125,21 +228,15 @@
     if (pending.length === 0) return;
     processBtn.disabled = true;
     processBtn.textContent = 'Cleaning ' + pending.length + ' files…';
+    const opts = getOpts();
 
     for (const item of pending){
       item.status = 'processing';
       renderList();
       try {
-        const result = await cleanAudioFile(item.file, actx, { strength: 'normal', enhanceVoice: true });
+        const result = await cleanAudioFile(item.file, actx, opts);
         item.blob = result.blob;
         item.status = 'done';
-        // Auto-download
-        const url = URL.createObjectURL(result.blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = item.name.replace(/\.[^.]+$/, '') + '-cleaned.wav';
-        document.body.appendChild(a); a.click(); a.remove();
-        URL.revokeObjectURL(url);
         await CleanVoiceAuth.incrementUsage();
       } catch(e){
         item.status = 'error';
@@ -152,6 +249,23 @@
     const failed = files.filter(f => f.status === 'error').length;
     batchNote.textContent = done + ' cleaned' + (failed ? ', ' + failed + ' failed' : '') + '.';
     processBtn.textContent = 'Clean all files';
+    if (done > 0) zipBtn.classList.remove('hidden');
+  };
+
+  zipBtn.onclick = async () => {
+    zipBtn.disabled = true;
+    zipBtn.textContent = 'Zipping…';
+    const zip = new JSZip();
+    const doneFiles = files.filter(f => f.status === 'done' && f.blob);
+    doneFiles.forEach(f => zip.file(f.name.replace(/\.[^.]+$/, '') + '-cleaned.wav', f.blob));
+    const content = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(content);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cleaned-files.zip';
+    document.body.appendChild(a); a.click(); a.remove();
+    zipBtn.disabled = false;
+    zipBtn.textContent = 'Download ZIP';
   };
 
   dropzone.onclick = () => fileInput.click();

@@ -235,7 +235,10 @@ async function cleanAudioFile(file, actx, opts){
   const regions = detectSilence(mono, buf.sampleRate, preset.thresh, preset.minDur, preset.pad, true);
   let outChannels = buildEditedBuffer(buf, regions);
   if (opts.reduceNoise) outChannels = gentleNoiseGate(outChannels, buf.sampleRate, -50);
-  if (opts.enhanceVoice) outChannels = normalizePeak(outChannels, 0.95);
+  if (opts.normalize || opts.enhanceVoice) outChannels = normalizePeak(outChannels, 0.95);
+  if (opts.volume || opts.fadeIn || opts.fadeOut){
+    outChannels = applyVolumeAndFades(outChannels, buf.sampleRate, opts.volume || 0, opts.fadeIn || 0, opts.fadeOut || 0);
+  }
   const blob = encodeWav(outChannels, buf.sampleRate);
   return {
     blob,

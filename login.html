@@ -99,6 +99,10 @@
         <label for="passwordInput">Password</label>
         <input type="password" id="passwordInput" placeholder="At least 6 characters" autocomplete="new-password">
       </div>
+      <label class="tool-check" id="termsCheckWrap" style="display:none;font-size:12px;gap:8px;align-items:flex-start;">
+        <input type="checkbox" id="termsCheck" style="margin-top:2px;accent-color:var(--violet);width:15px;height:15px;">
+        <span>I agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a></span>
+      </label>
       <button class="btn primary email-submit" id="emailSignInBtn">Create account</button>
     </div>
 
@@ -121,6 +125,8 @@
   if (session){ window.location.href = 'dashboard.html'; return; }
 
   let isSignUp = false;
+  const termsCheckWrap = document.getElementById('termsCheckWrap');
+  const termsCheck = document.getElementById('termsCheck');
   const gisContainer = document.getElementById('gisContainer');
   const emailToggleBtn = document.getElementById('emailToggleBtn');
   const emailForm = document.getElementById('emailForm');
@@ -135,6 +141,9 @@
   const heading = document.querySelector('.login-card h1');
   const subtext = document.querySelector('.login-card .login-sub');
 
+  const termsCheckWrap = document.getElementById('termsCheckWrap');
+  const termsCheck = document.getElementById('termsCheck');
+
   function setMode(signUp){
     isSignUp = signUp;
     heading.textContent = signUp ? 'Create your account' : 'Welcome back';
@@ -145,7 +154,14 @@
     passwordInput.placeholder = signUp ? 'Create a password (6+ chars)' : 'Enter your password';
     emailForm.classList.add('visible');
     emailToggleBtn.textContent = 'Use Google instead';
+    termsCheckWrap.style.display = signUp ? 'flex' : 'none';
+    termsCheck.checked = false;
+    emailSignInBtn.disabled = signUp;
   }
+
+  termsCheck.onchange = () => {
+    if (isSignUp) emailSignInBtn.disabled = !termsCheck.checked;
+  };
 
   function showError(msg){
     errorEl.textContent = msg;
@@ -230,6 +246,10 @@
       showError(isSignUp ? 'Password must be at least 6 characters.' : 'Please enter your password.');
       return;
     }
+    if (isSignUp && !termsCheck.checked){
+      showError('Please agree to the Terms and Privacy Policy.');
+      return;
+    }
     errorEl.classList.remove('visible');
     emailSignInBtn.disabled = true;
     try {
@@ -246,6 +266,7 @@
   };
 
   createLink.onclick = () => setMode(!isSignUp);
+  setMode(false);
 })();
 </script>
 </body>

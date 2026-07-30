@@ -13,6 +13,14 @@
   window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
+<style>
+.tool-chip{padding:5px 11px;border-radius:7px;border:1.5px solid var(--border);background:var(--bg2);color:var(--ink);font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;}
+.tool-chip.selected{border-color:var(--violet);background:var(--violet-soft);color:var(--violet);}
+.tool-chip:hover:not(.selected){border-color:var(--border-hi);}
+.tool-chip-check{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ink);cursor:pointer;padding:4px 8px;border-radius:6px;border:1.5px solid var(--border);background:var(--bg2);transition:all .15s;}
+.tool-chip-check:has(input:checked){border-color:var(--violet);background:var(--violet-soft);color:var(--violet);}
+.tool-chip-check input{accent-color:var(--violet);margin:0;width:13px;height:13px;}
+</style>
 </head>
 <body>
 
@@ -42,9 +50,9 @@
   <div class="container hero-inner">
     <div class="eyebrow"><span class="dot"></span> Silence, breaths &amp; filler words — gone in seconds</div>
     <h1 class="display">Clean voice-overs<br><span>without touching a timeline.</span></h1>
-    <p class="hero-sub">Drop in a recording. Clean Voice finds the dead air and breaths, cuts them with a seamless crossfade, and hands you back a polished file — automatically. <strong style="color:var(--ink);">100% free, no signup needed.</strong></p>
+    <p class="hero-sub">Drop in a recording. Clean Voice finds the dead air and breaths, cuts them with a seamless crossfade, and hands you back a polished file — automatically. <strong style="color:var(--ink);">100% free.</strong></p>
     <div class="hero-actions">
-      <a href="#demo" class="btn primary">Try it — no signup needed</a>
+      <a href="#demo" class="btn primary">Try it — free account required</a>
       <a href="dashboard.html" class="btn ghost">Open dashboard</a>
     </div>
     <div class="motion-shell">
@@ -93,6 +101,23 @@
         </div>
         <audio id="demoAudioOrig" controls class="audio-strip" style="margin:8px 0;"></audio>
 
+        <div class="demo-tools" style="display:flex; flex-wrap:wrap; gap:10px; margin:10px 0;">
+          <div class="tool-chip-group" style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:11px; font-weight:700; color:var(--muted); margin-right:4px;">Strength</span>
+            <button class="tool-chip selected" data-s="normal">Normal</button>
+            <button class="tool-chip" data-s="light">Light</button>
+            <button class="tool-chip" data-s="deep">Deep</button>
+          </div>
+          <label class="tool-chip-check"><input type="checkbox" id="demoEnhance" checked> Enhance voice</label>
+          <label class="tool-chip-check"><input type="checkbox" id="demoReduce"> Reduce noise</label>
+          <label class="tool-chip-check"><input type="checkbox" id="demoNormalize"> Normalize</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <label style="font-size:11px; font-weight:700; color:var(--muted);">Vol</label>
+            <input type="range" id="demoVol" min="-12" max="12" value="0" step="1" style="width:80px;">
+            <span id="demoVolVal" style="font-size:11px;font-family:var(--mono);color:var(--ink);min-width:30px;text-align:right;">0dB</span>
+          </div>
+        </div>
+
         <div class="stats-row hidden" id="demoStats" style="margin:8px 0;"></div>
 
         <button class="btn primary" id="demoProcessBtn" style="width:100%;justify-content:center;">Clean &amp; download</button>
@@ -113,6 +138,26 @@
     </div>
   </div>
 </section>
+
+<section class="section" id="batchDemo" style="padding-bottom:60px;">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Need batch processing?</h2>
+      <p>Drop multiple files — clean them all at once with the same settings.</p>
+    </div>
+    <div class="demo-shell reveal-scale narrow">
+      <div id="batchDemoDropzone" class="dropzone" style="cursor:pointer;">
+        <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24"><use href="#i-plus"/></svg></div>
+        <div class="main">Drop files here to batch clean</div>
+        <div class="sub">All files processed with the same settings — <a href="batch.html" style="color:var(--violet);font-weight:600;">Open batch clean</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+document.getElementById('batchDemoDropzone').onclick = () => { window.location.href = 'batch.html'; };
+</script>
 
 <!-- Trust badges -->
 <section class="section" style="padding-top:0;">
@@ -256,11 +301,9 @@
   <script src="editor-engine.js"></script>
   <script src="auth.js"></script>
 <script>
-  // ---- hero motion graphic: a mini multi-track timeline, like a real NLE ----
-  // A row of colored "clip" chips sits above a live audio waveform track.
-  // A playhead scrubs across with a soft motion-blur trail, and whichever
-  // clip it's currently over lifts slightly and glows — the kind of subtle
-  // life a real editor (Premiere/AE) has that a flat static screenshot doesn't.
+  // ---- hero motion graphic: audio waveform being cut ----
+  // Shows an audio waveform with silence/breath sections highlighted in red
+  // then removed — the waveform "snaps together" to demonstrate the product.
   (function(){
     const canvas = document.getElementById('heroMotion');
     const ctx = canvas.getContext('2d');
@@ -275,127 +318,116 @@
     window.addEventListener('resize', resize);
     resize();
 
-    const CLIP_COLORS = ['#e0629a','#7a6bf0','#3fc7d6','#e6b25f','#5fd6a4'];
-    const clips = [];
-    (function buildClips(){
-      let x = 14, i = 0;
-      while (x < 1000){
-        const w = 70 + ((i*37)%3)*26;
-        clips.push({x, w, color: CLIP_COLORS[i % CLIP_COLORS.length]});
-        x += w + 7; i++;
+    const N = 180;
+    const samples = [];
+    for (let i=0; i<N; i++){
+      const p = i/N;
+      let a;
+      if ((p>0.06&&p<0.20)||(p>0.28&&p<0.44)||(p>0.52&&p<0.66)||(p>0.76&&p<0.92)){
+        a = 0.4 + 0.6*Math.abs(Math.sin(i*0.7)*Math.cos(i*0.2));
+      } else {
+        a = 0.02 + 0.06*Math.random();
       }
-    })();
-
-    const N = 160;
-    const seed = [];
-    for (let i=0;i<N;i++) seed.push(0.15 + 0.5*Math.abs(Math.sin(i*0.31)*Math.cos(i*0.09)) + (Math.sin(i*2.1)>0.9 ? 0.3 : 0));
-
-    // ---- floating particles ----
-    const particles = [];
-    for (let i=0;i<30;i++){
-      particles.push({
-        x: Math.random()*W, y: Math.random()*H,
-        vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3 - 0.1,
-        r: 1.5 + Math.random()*2.5,
-        alpha: 0.2 + Math.random()*0.4,
-        hue: 240 + Math.random()*60
-      });
+      samples.push(a);
     }
 
     function roundRectPath(x,y,w,h,r){
-      r = Math.max(0, Math.min(r, w/2, h/2));
+      r=Math.max(0,Math.min(r,w/2,h/2));
       ctx.beginPath();
       ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
       ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
     }
 
+    const SIL = 0.12;
+    const isSilence = samples.map(a => a < SIL);
+
     let t0 = performance.now();
-    const CYCLE = 8000;
+    const CYCLE = 5500;
 
     function frame(now){
-      const elapsed = (now - t0) % CYCLE;
-      const sweep = elapsed / CYCLE;
-      const playX = sweep * W;
-      const t = now/1000;
-
+      const elapsed = (now-t0) % CYCLE;
+      const t = elapsed/CYCLE;
+      const mid = H/2;
       ctx.clearRect(0,0,W,H);
 
-      // ---- floating particles ----
-      particles.forEach(p=>{
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
-        if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
-        ctx.fillStyle = `hsla(${p.hue + t*10}, 70%, 70%, ${p.alpha * (0.6 + 0.4 * Math.sin(t + p.x*0.01))})`;
-        ctx.fill();
-      });
+      // glow
+      ctx.shadowColor='rgba(40,201,143,0.08)'; ctx.shadowBlur=30;
 
-      // ---- clip track ----
-      const trackTop = 14, trackH = 46;
-      const scale = W/1000;
-      clips.forEach(c=>{
-        const x = c.x*scale, w = c.w*scale;
-        if (x > W+20) return;
-        const overPlayhead = playX > x && playX < x+w;
-        const lift = overPlayhead ? 3 : 0;
-        ctx.save();
-        if (overPlayhead){ ctx.shadowColor = c.color; ctx.shadowBlur = 18; }
-        const grad = ctx.createLinearGradient(0,trackTop-lift,0,trackTop+trackH-lift);
-        grad.addColorStop(0, c.color);
-        grad.addColorStop(1, shade(c.color, -18));
-        ctx.fillStyle = grad;
-        roundRectPath(x, trackTop-lift, Math.max(w-5,4), trackH, 9);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        for (let i=0; i<w-10; i+=4){
-          const amp = 4+8*Math.abs(Math.sin((x+i)*0.08 + t*0.6));
-          ctx.moveTo(x+6+i, trackTop-lift+trackH/2-amp/2);
-          ctx.lineTo(x+6+i, trackTop-lift+trackH/2+amp/2);
-        }
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(13,14,20,0.55)';
-        ctx.beginPath(); ctx.arc(x+13, trackTop-lift+11, 8, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = '700 8px -apple-system, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText('fx', x+13, trackTop-lift+11.5);
-        ctx.restore();
-      });
-      ctx.textAlign = 'left';
+      const drawEnd = Math.min(t/0.25, 1);
+      const hlPhase = Math.max(0,Math.min((t-0.25)/0.20, 1));
+      const cutPhase = Math.max(0,Math.min((t-0.45)/0.20, 1));
+      const snapPhase = Math.max(0,Math.min((t-0.65)/0.20, 1));
+      const preSnap = 1 - snapPhase;
 
-      // ---- waveform track ----
-      const waveTop = trackTop+trackH+16, waveH = H-waveTop-10, mid = waveTop+waveH/2;
-      const gap = W/N;
-      for (let i=0;i<N;i++){
-        const x = i*gap;
-        const amp = seed[i] * waveH*0.42 * (0.85+0.15*Math.sin(t*2+i*0.2));
-        const past = x < playX;
-        ctx.fillStyle = past ? '#28c98f' : 'rgba(40,201,143,0.35)';
-        roundRectPath(x+1, mid-amp, Math.max(gap-2,1.5), amp*2, 1.5);
-        ctx.fill();
+      // Build visible indices and compacted positions
+      const visible = [];
+      for (let i=0; i<N; i++){
+        const drawn = (i/N) < drawEnd;
+        const silenced = isSilence[i] && cutPhase>0;
+        if (!drawn || (silenced && cutPhase>0.7)) continue;
+        visible.push(i);
       }
 
-      // ---- playhead ----
-      for (let k=5; k>=0; k--){
-        const tx = playX - k*3;
-        ctx.globalAlpha = (1-k/6)*0.5;
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(tx-0.75, 0, 1.5, H);
+      const drawDpr = drawEnd; // 0..1 how much of original time is drawn
+      const compactRatio = visible.length > 0 ? N/visible.length : 1;
+      let xoff = 0;
+      // If snapping, shift proportionally
+      if (snapPhase > 0){
+        const origW = N;
+        const newW = visible.length;
+        const shiftTotal = (origW-newW)*W/N;
+        xoff = shiftTotal * snapPhase * 0.4;
+      }
+
+      let ci = 0;
+      for (let ci=0; ci<visible.length; ci++){
+        const i = visible[ci];
+        const rawX = (i/N)*W;
+        const isSil = isSilence[i];
+        // Compute x with snap
+        let x = (ci/visible.length)*W;
+        if (snapPhase===0){
+          x = rawX;
+        } else {
+          // blend between raw and compacted
+          x = rawX*(1-snapPhase) + x*snapPhase;
+        }
+        if (isSil && cutPhase>0){
+          const fade = 1-Math.min(cutPhase*4,1);
+          if (fade<0.02) continue;
+          ctx.globalAlpha = fade;
+        } else {
+          ctx.globalAlpha = 1;
+        }
+        const amp = samples[i]*H*0.42;
+        const bw = Math.max(W/visible.length-1.2, 1.2);
+        const showRed = isSil && hlPhase>0 && !(cutPhase>0.7);
+        ctx.fillStyle = showRed ? '#e64242' : '#28c98f';
+        roundRectPath(x+1, mid-amp, bw, amp*2, 1.2);
+        ctx.fill();
+
+        // Draw a tiny red bracket under silence regions when highlighting
+        if (isSil && hlPhase>0 && cutPhase<0.7){
+          ctx.fillStyle = 'rgba(230,66,66,0.15)';
+          ctx.fillRect(x-1, mid+amp+3, Math.max(bw+2,4), 3+hlPhase*4);
+        }
       }
       ctx.globalAlpha = 1;
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.moveTo(playX-5, 0); ctx.lineTo(playX+5, 0); ctx.lineTo(playX, 7); ctx.closePath();
-      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Label phases
+      if (t>0.25 && t<0.45){
+        ctx.fillStyle='rgba(230,66,66,0.7)'; ctx.font='600 11px -apple-system,sans-serif'; ctx.textAlign='center';
+        ctx.fillText('Detects silence & breaths', W/2, H-6);
+      } else if (t>0.45 && t<0.65){
+        ctx.fillStyle='#28c98f'; ctx.font='600 11px -apple-system,sans-serif'; ctx.textAlign='center';
+        ctx.fillText('Removes them with zero artifacts', W/2, H-6);
+      } else if (t>0.65){
+        ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='600 11px -apple-system,sans-serif'; ctx.textAlign='center';
+        ctx.fillText('Seamless audio — in seconds', W/2, H-6);
+      }
 
       requestAnimationFrame(frame);
-    }
-    function shade(hex, pct){
-      const n = parseInt(hex.slice(1),16);
-      const r = Math.max(0,Math.min(255,(n>>16)+pct));
-      const g = Math.max(0,Math.min(255,((n>>8)&0xff)+pct));
-      const b = Math.max(0,Math.min(255,(n&0xff)+pct));
-      return `rgb(${r},${g},${b})`;
     }
     requestAnimationFrame(frame);
   })();
@@ -417,7 +449,20 @@
     });
   });
 
-  // ---- demo logic (simple: drop → click → download) ----
+  // ---- demo tools ----
+  let demoSilenceStrength = 'normal';
+  document.querySelectorAll('.tool-chip[data-s]').forEach(el => {
+    el.onclick = () => {
+      document.querySelectorAll('.tool-chip[data-s]').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      demoSilenceStrength = el.dataset.s;
+    };
+  });
+  const demoVol = document.getElementById('demoVol');
+  const demoVolVal = document.getElementById('demoVolVal');
+  demoVol.oninput = () => { demoVolVal.textContent = demoVol.value + 'dB'; };
+
+  // ---- demo logic ----
   const dropzone = document.getElementById('demoDropzone');
   const fileInput = document.getElementById('demoFileInput');
   const demoWork = document.getElementById('demoWork');
@@ -453,6 +498,16 @@
     processBtn.disabled = false;
   }
 
+  function getDemoOpts(){
+    return {
+      strength: demoSilenceStrength,
+      enhanceVoice: document.getElementById('demoEnhance').checked,
+      reduceNoise: document.getElementById('demoReduce').checked,
+      normalize: document.getElementById('demoNormalize').checked,
+      volume: parseFloat(demoVol.value)
+    };
+  }
+
   processBtn.onclick = async function(){
     if (!currentFile) return;
     processBtn.disabled = true;
@@ -460,13 +515,27 @@
     demoStats.classList.add('hidden');
     demoNote.classList.add('hidden');
     try{
-      const result = await cleanAudioFile(currentFile, actx, {strength:'normal', enhanceVoice:true});
+      const result = await cleanAudioFile(currentFile, actx, getDemoOpts());
       demoStats.classList.remove('hidden');
       demoStats.innerHTML =
         '<div class="stat"><span class="n">'+formatTime(result.originalDuration)+'</span><span class="l">original</span></div>'+
         '<div class="stat"><span class="n">'+formatTime(result.newDuration)+'</span><span class="l">cleaned</span></div>'+
         '<div class="stat"><span class="n">'+result.cutsFound+'</span><span class="l">cuts</span></div>';
-      // Download immediately
+
+      // Signup gate — require account to download
+      const user = await CleanVoiceAuth.getUser();
+      if (!user){
+        demoNote.classList.remove('hidden');
+        demoNote.className = 'note';
+        demoNote.innerHTML = 'Create a free account to download your cleaned file.' +
+          ' <a href="login.html" style="color:var(--violet);font-weight:700;">Sign up free</a>';
+        processBtn.textContent = 'Sign up to download';
+        processBtn.onclick = () => { window.location.href = 'login.html'; };
+        processBtn.disabled = false;
+        return;
+      }
+
+      await CleanVoiceAuth.incrementUsage();
       const url = URL.createObjectURL(result.blob);
       const a = document.createElement('a');
       a.href = url;
@@ -496,21 +565,6 @@
       document.getElementById('navSignOutBtn').onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
     }
   })();
-
-  downloadBtn.onclick = function(){
-    if (!currentResult) return;
-    doDownload();
-  };
-
-  function doDownload(){
-    if (!currentResult) return;
-    const url = URL.createObjectURL(currentResult.blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = (currentFile.name.replace(/\.[^.]+$/,'')) + '-cleaned.wav';
-    document.body.appendChild(a); a.click(); a.remove();
-  }
-
 
 </script>
 </body>
