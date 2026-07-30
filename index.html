@@ -399,135 +399,310 @@ document.getElementById('batchDemoDropzone').onclick = () => { window.location.h
   <script src="editor-engine.js"></script>
   <script src="auth.js"></script>
 <script>
-  // ---- hero motion graphic: audio waveform being cut ----
-  // Shows an audio waveform with silence/breath sections highlighted in red
-  // then removed — the waveform "snaps together" to demonstrate the product.
+  // ---- hero motion: professional timeline waveform cleaner ----
+  // Performance-first: no shadows, no particles>20, pre-cached data, off-screen pause.
   (function(){
     const canvas = document.getElementById('heroMotion');
     const ctx = canvas.getContext('2d');
-    let W, H, dpr = Math.min(window.devicePixelRatio||1, 2);
+    let W, H, dpr = Math.min(window.devicePixelRatio||1, 2), visible = true;
 
     function resize(){
       const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       W = rect.width; H = rect.height;
       canvas.width = W*dpr; canvas.height = H*dpr;
       ctx.setTransform(dpr,0,0,dpr,0,0);
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    const N = 180;
-    const samples = [];
-    for (let i=0; i<N; i++){
-      const p = i/N;
-      let a;
-      if ((p>0.06&&p<0.20)||(p>0.28&&p<0.44)||(p>0.52&&p<0.66)||(p>0.76&&p<0.92)){
-        a = 0.4 + 0.6*Math.abs(Math.sin(i*0.7)*Math.cos(i*0.2));
-      } else {
-        a = 0.02 + 0.06*Math.random();
-      }
-      samples.push(a);
+      buildWaveform();
     }
 
-    function roundRectPath(x,y,w,h,r){
-      r=Math.max(0,Math.min(r,w/2,h/2));
-      ctx.beginPath();
-      ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
-      ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
-    }
+    // ---- pre-cached waveform ----
+    const N = 220;
+    let samples, isSilence, silenceStart, silenceEnd, voiceGroups, rulerTicks;
 
-    const SIL = 0.12;
-    const isSilence = samples.map(a => a < SIL);
-
-    let t0 = performance.now();
-    const CYCLE = 5500;
-
-    function frame(now){
-      const elapsed = (now-t0) % CYCLE;
-      const t = elapsed/CYCLE;
-      const mid = H/2;
-      ctx.clearRect(0,0,W,H);
-
-      // glow
-      ctx.shadowColor='rgba(40,201,143,0.08)'; ctx.shadowBlur=30;
-
-      const drawEnd = Math.min(t/0.25, 1);
-      const hlPhase = Math.max(0,Math.min((t-0.25)/0.20, 1));
-      const cutPhase = Math.max(0,Math.min((t-0.45)/0.20, 1));
-      const snapPhase = Math.max(0,Math.min((t-0.65)/0.20, 1));
-      const preSnap = 1 - snapPhase;
-
-      // Build visible indices and compacted positions
-      const visible = [];
+    function buildWaveform(){
+      samples = new Float32Array(N);
       for (let i=0; i<N; i++){
-        const drawn = (i/N) < drawEnd;
-        const silenced = isSilence[i] && cutPhase>0;
-        if (!drawn || (silenced && cutPhase>0.7)) continue;
-        visible.push(i);
+        const p = i/N;
+        let a;
+        if ((p>0.06&&p<0.22)||(p>0.30&&p<0.46)||(p>0.54&&p<0.68)||(p>0.78&&p<0.93)){
+          a = 0.35 + 0.65*Math.abs(Math.sin(i*0.7)*Math.cos(i*0.2));
+        } else { a = 0.015 + 0.045*Math.random(); }
+        samples[i] = a;
       }
 
-      const drawDpr = drawEnd; // 0..1 how much of original time is drawn
-      const compactRatio = visible.length > 0 ? N/visible.length : 1;
-      let xoff = 0;
-      // If snapping, shift proportionally
-      if (snapPhase > 0){
-        const origW = N;
-        const newW = visible.length;
-        const shiftTotal = (origW-newW)*W/N;
-        xoff = shiftTotal * snapPhase * 0.4;
+      const TH = 0.10;
+      isSilence = new Uint8Array(N);
+      for (let i=0; i<N; i++) isSilence[i] = samples[i] < TH ? 1 : 0;
+
+      // Pre-compute silence region ranges
+      silenceStart = []; silenceEnd = [];
+      let inSil = false;
+      for (let i=0; i<N; i++){
+        if (isSilence[i] && !inSil){ inSil=true; silenceStart.push(i); }
+        if (!isSilence[i] && inSil){ inSil=false; silenceEnd.push(i); }
+      }
+      if (inSil) silenceEnd.push(N);
+
+      // Pre-compute voice group mapping for snap
+      voiceGroups = new Float32Array(N);
+      let g = 0;
+      for (let i=0; i<N; i++){
+        if (!isSilence[i]) voiceGroups[i] = g;
+        else if (i>0 && !isSilence[i-1]) g++;
       }
 
-      let ci = 0;
-      for (let ci=0; ci<visible.length; ci++){
-        const i = visible[ci];
-        const rawX = (i/N)*W;
-        const isSil = isSilence[i];
-        // Compute x with snap
-        let x = (ci/visible.length)*W;
-        if (snapPhase===0){
-          x = rawX;
-        } else {
-          // blend between raw and compacted
-          x = rawX*(1-snapPhase) + x*snapPhase;
-        }
-        if (isSil && cutPhase>0){
-          const fade = 1-Math.min(cutPhase*4,1);
-          if (fade<0.02) continue;
-          ctx.globalAlpha = fade;
-        } else {
-          ctx.globalAlpha = 1;
-        }
-        const amp = samples[i]*H*0.42;
-        const bw = Math.max(W/visible.length-1.2, 1.2);
-        const showRed = isSil && hlPhase>0 && !(cutPhase>0.7);
-        ctx.fillStyle = showRed ? '#e64242' : '#28c98f';
-        roundRectPath(x+1, mid-amp, bw, amp*2, 1.2);
+      // Ruler ticks (major every ~60px)
+      rulerTicks = [];
+      if (W>0){
+        const step = Math.max(1, Math.round(60 / (W/N)));
+        for (let i=step; i<N; i+=step) rulerTicks.push(i);
+      }
+    }
+
+    // ---- particle system (very subtle, max 12) ----
+    let particles = [];
+
+    function emitCut(x, y){
+      if (!visible || particles.length > 12) return;
+      for (let i=0; i<4; i++){
+        particles.push({
+          x, y: y + (Math.random()-0.5)*20,
+          vx: (Math.random()-0.5)*2.5,
+          vy: (Math.random()-0.5)*2.5 - 1,
+          life: 1, decay: 0.02 + Math.random()*0.02,
+          size: 1.5 + Math.random()*2
+        });
+      }
+    }
+
+    function updateParticles(){
+      for (let i=particles.length-1; i>=0; i--){
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.05;
+        p.life -= p.decay;
+        if (p.life <= 0) particles.splice(i,1);
+      }
+    }
+
+    function drawParticles(){
+      if (!particles.length) return;
+      for (const p of particles){
+        ctx.globalAlpha = p.life * 0.3;
+        ctx.fillStyle = '#7a6bf0';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI*2);
         ctx.fill();
-
-        // Draw a tiny red bracket under silence regions when highlighting
-        if (isSil && hlPhase>0 && cutPhase<0.7){
-          ctx.fillStyle = 'rgba(230,66,66,0.15)';
-          ctx.fillRect(x-1, mid+amp+3, Math.max(bw+2,4), 3+hlPhase*4);
-        }
       }
       ctx.globalAlpha = 1;
-      ctx.shadowBlur = 0;
+    }
 
-      // Label phases
-      if (t>0.25 && t<0.45){
-        ctx.fillStyle='rgba(230,66,66,0.7)'; ctx.font='600 11px -apple-system,sans-serif'; ctx.textAlign='center';
-        ctx.fillText('Detects silence & breaths', W/2, H-6);
-      } else if (t>0.45 && t<0.65){
-        ctx.fillStyle='#28c98f'; ctx.font='600 11px -apple-system,sans-serif'; ctx.textAlign='center';
-        ctx.fillText('Removes them with zero artifacts', W/2, H-6);
-      } else if (t>0.65){
-        ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='600 11px -apple-system,sans-serif'; ctx.textAlign='center';
-        ctx.fillText('Seamless audio — in seconds', W/2, H-6);
+    // ---- labels ----
+    const LABELS = [
+      {t:[0,0.20], text:'Analyzing waveform…'},
+      {t:[0.20,0.35], text:'Detecting silence…'},
+      {t:[0.35,0.55], text:'Removing pauses…'},
+      {t:[0.55,0.75], text:'Applying smart fades…'},
+      {t:[0.75,1.0], text:'Seamless audio — in seconds'}
+    ];
+
+    let t0 = performance.now(), animId = null;
+    const CYCLE = 7500;
+    const RED = '#e64242', GREEN = '#28c98f', GRID = 'rgba(255,255,255,0.04)', DIM = 'rgba(255,255,255,0.08)';
+
+    // ---- off-screen pause ----
+    const observer = new IntersectionObserver(entries => {
+      visible = entries[0].isIntersecting;
+      if (visible && !animId) animId = requestAnimationFrame(frame);
+      else if (!visible && animId) { cancelAnimationFrame(animId); animId = null; }
+    }, { threshold: 0 });
+    observer.observe(canvas);
+
+    // ---- reduced motion ----
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches){ t0 = performance.now(); }
+
+    function drawRuler(tSweep){
+      if (!rulerTicks.length) return;
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.font = '8px ui-monospace,monospace';
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'center';
+      const rulerH = 16;
+      for (const i of rulerTicks){
+        const x = (i/N)*W;
+        if (x > W*tSweep + 10) break;
+        ctx.fillRect(x, 0, 0.5, 5);
+        ctx.fillText(((i/N)*10).toFixed(1)+'s', x, rulerH - 8);
+      }
+      // Ruler line
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillRect(0, rulerH-1, W*tSweep, 0.5);
+    }
+
+    function frame(now){
+      // Respect reduced motion — slow down by 3x
+      const slowMo = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 3 : 1;
+      const elapsed = ((now - t0) * slowMo) % CYCLE;
+      const t = elapsed / CYCLE;
+
+      ctx.clearRect(0,0,W,H);
+      const mid = H/2;
+      const rulerH = 18;
+
+      // ---- phases ----
+      const sweepEnd = Math.min(t / 0.20, 1);
+      const hlPhase = Math.max(0, Math.min((t - 0.20) / 0.15, 1));
+      const cutPhase = Math.max(0, Math.min((t - 0.35) / 0.20, 1));
+      const snapPhase = Math.max(0, Math.min((t - 0.55) / 0.10, 1));
+      const fadeClean = Math.max(0, Math.min((t - 0.65) / 0.10, 1));
+      const pausePhase = Math.max(0, Math.min((t - 0.85) / 0.15, 1));
+
+      // Sweep = playhead position
+      const playheadX = sweepEnd * W;
+
+      // ---- draw grid ----
+      ctx.fillStyle = GRID;
+      for (let i=0; i<W; i+=35) ctx.fillRect(i, rulerH, 0.5, H-rulerH);
+
+      // ---- draw ruler ----
+      drawRuler(sweepEnd);
+
+      // ---- build visible bar mapping ----
+      // Cache bar positions for this frame
+      const totalWidth = W;
+      const origTotal = N;
+      const visibleCount = (() => {
+        let c = 0;
+        for (let i=0; i<N; i++){
+          if ((i/N) >= sweepEnd) break;
+          if (isSilence[i] && cutPhase > 0.2) continue;
+          c++;
+        }
+        return c;
+      })();
+      const snapProgress = Math.min(snapPhase * 1.5, 1);
+      const compacted = visibleCount > 0;
+
+      // ---- draw bars ----
+      let barIdx = 0;
+      for (let i=0; i<N; i++){
+        const ip = i/N;
+        if (ip >= sweepEnd) break;
+
+        // Skip silence if being cut
+        if (isSilence[i] && cutPhase > 0.2) continue;
+
+        // Compute x position with snap
+        let x;
+        if (snapProgress > 0 && compacted){
+          const rawX = ip * totalWidth;
+          const snapX = (barIdx / visibleCount) * totalWidth;
+          x = rawX + (snapX - rawX) * snapProgress;
+        } else {
+          x = ip * totalWidth;
+        }
+
+        // Determine color
+        const isSil = isSilence[i];
+        const showRed = isSil && hlPhase > 0 && cutPhase <= 0.15;
+        const isCutting = isSil && cutPhase > 0.15;
+        const alpha = isCutting ? Math.max(0, 1 - (cutPhase-0.15)*6) : 1;
+
+        if (alpha <= 0.01) { barIdx++; continue; }
+
+        ctx.globalAlpha = alpha;
+
+        // Glow effect for detected silence (radial gradient, no shadowBlur)
+        if (showRed && hlPhase > 0){
+          const amp = samples[i]*H*0.42;
+          const glowR = 8 + hlPhase*6;
+          const grad = ctx.createRadialGradient(x, mid, 0, x, mid, glowR);
+          grad.addColorStop(0, 'rgba(230,66,66,0.12)');
+          grad.addColorStop(1, 'rgba(230,66,66,0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(x - glowR, mid - glowR, glowR*2, glowR*2);
+        }
+
+        // Bar
+        const amp = samples[i]*H*0.42;
+        const bw = Math.max(totalWidth / (visibleCount || 1) - 1, 1.2);
+        ctx.fillStyle = showRed ? RED : (fadeClean > 0 ? GREEN : GREEN);
+        const barY = mid - amp;
+        const barH = amp * 2;
+        ctx.fillRect(x, barY, bw, barH);
+
+        ctx.globalAlpha = 1;
+
+        // Cut indicator (tiny spark when silence is first cut)
+        if (isSil && cutPhase > 0.2 && cutPhase < 0.25){
+          emitCut(x, mid);
+        }
+
+        barIdx++;
       }
 
-      requestAnimationFrame(frame);
+      // ---- draw particles ----
+      updateParticles();
+      drawParticles();
+
+      // ---- draw playhead ----
+      if (t < 0.85){
+        ctx.strokeStyle = 'rgba(40,201,143,0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(playheadX, rulerH);
+        ctx.lineTo(playheadX, H);
+        ctx.stroke();
+        // Playhead triangle
+        ctx.fillStyle = '#28c98f';
+        ctx.beginPath();
+        ctx.moveTo(playheadX-4, rulerH);
+        ctx.lineTo(playheadX+4, rulerH);
+        ctx.lineTo(playheadX, rulerH+6);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // ---- cleaned overlay (fade in the final result) ----
+      if (fadeClean > 0){
+        // Render the final cleaned waveform on top with fade
+        ctx.globalAlpha = fadeClean * fadeClean;
+        const cleanCount = (() => {
+          let c=0;
+          for (let i=0; i<N; i++) if (!isSilence[i]) c++;
+          return c;
+        })();
+        let ci = 0;
+        for (let i=0; i<N; i++){
+          if (isSilence[i]) continue;
+          const x = (ci / cleanCount) * totalWidth;
+          const amp = samples[i]*H*0.42;
+          const bw = Math.max(totalWidth/cleanCount - 1, 1.2);
+          ctx.fillStyle = GREEN;
+          ctx.fillRect(x, mid-amp, bw, amp*2);
+          ci++;
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // ---- label ----
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.font = '500 10px -apple-system,sans-serif';
+      let label = '';
+      for (const l of LABELS){
+        if (t >= l.t[0] && t < l.t[1]){ label = l.text; break; }
+      }
+      if (label) ctx.fillText(label, 14, H-16);
+
+      // ---- loop ----
+      animId = requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+
+    window.addEventListener('resize', resize);
+    resize();
+    buildWaveform();
+    animId = requestAnimationFrame(frame);
   })();
 
   // scroll reveal — supports .reveal, .reveal-left, .reveal-right, .reveal-scale, .stagger-children
