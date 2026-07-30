@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batch clean — Clean Voice</title>
+<link rel="stylesheet" href="styles.css">
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<style>
+.batch-list{margin-top:16px; display:flex; flex-direction:column; gap:8px;}
+.batch-item{
+  display:flex; align-items:center; gap:12px; padding:12px 14px;
+  border:1px solid var(--border); border-radius:10px; background:var(--card);
+  transition:all .2s;
+}
+.batch-item .name{flex:1; font-weight:700; font-size:13px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.batch-item .status{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px;}
+.batch-item .status.queued{background:var(--bg2); color:var(--muted);}
+.batch-item .status.processing{background:rgba(230,178,95,0.15); color:var(--gold);}
+.batch-item .status.done{background:rgba(40,201,143,0.15); color:#28c98f;}
+.batch-item .status.error{background:rgba(240,102,91,0.12); color:var(--bad);}
+.batch-item audio{height:28px; max-width:180px;}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-brand"><img src="assets/logo.png" alt="Clean Voice logo"> Clean Voice</a>
+    <div class="nav-links">
+      <a href="index.html#features">Features</a>
+      <a href="batch.html">Batch clean</a>
+      <a href="pricing.html">Pricing</a>
+    </div>
+    <div class="nav-cta" id="navCta">
+      <a href="login.html" class="btn ghost small">Sign in</a>
+      <a href="dashboard.html" class="btn primary small">Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<section class="section" style="padding-top:70px;">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Batch clean</h2>
+      <p>Clean multiple files at once. Each one downloads automatically.</p>
+    </div>
+    <div class="demo-shell reveal-scale narrow">
+      <div id="batchDropzone" class="dropzone">
+        <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24"><use href="#i-plus"/></svg></div>
+        <div class="main">Drop MP3 or WAV files here, or click to choose</div>
+        <div class="sub">Each file counts as one cleanup toward your monthly limit</div>
+        <input type="file" id="batchFileInput" accept="audio/*" multiple>
+      </div>
+
+      <div id="batchControls" class="hidden" style="margin-top:16px;">
+        <button class="btn primary" id="processBtn" style="width:100%;justify-content:center;">Clean all files</button>
+        <div class="note" id="batchNote" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="batch-list" id="batchList"></div>
+    </div>
+  </div>
+</section>
+
+<svg id="iconSprite" style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="i-plus"><line x1="12" y1="5" x2="12" y2="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-check"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </defs>
+</svg>
+
+<script src="editor-engine.js"></script>
+<script src="auth.js"></script>
+<script>
+(function(){
+  const dropzone = document.getElementById('batchDropzone');
+  const fileInput = document.getElementById('batchFileInput');
+  const processBtn = document.getElementById('processBtn');
+  const batchList = document.getElementById('batchList');
+  const batchControls = document.getElementById('batchControls');
+  const batchNote = document.getElementById('batchNote');
+  let files = [];
+  let actx = new (window.AudioContext || window.webkitAudioContext)();
+
+  // Load user for nav
+  (async function(){
+    const user = await CleanVoiceAuth.getUser();
+    if (user){
+      document.getElementById('navCta').innerHTML =
+        '<span style="font-size:13px;color:var(--muted);margin-right:8px;">'+(user.name||'User')+'</span>'+
+        '<a href="dashboard.html" class="btn primary small">Dashboard</a>'+
+        '<button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
+      document.getElementById('navSignOutBtn').onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
+    }
+  })();
+
+  function addFiles(newFiles){
+    for (const f of newFiles){
+      if (!f.type.startsWith('audio')) continue;
+      files.push({ file: f, name: f.name, status: 'queued' });
+    }
+    renderList();
+    if (files.length > 0) batchControls.classList.remove('hidden');
+    batchNote.textContent = files.length + ' file(s) ready.';
+  }
+
+  function renderList(){
+    batchList.innerHTML = '';
+    files.forEach(item => {
+      const div = document.createElement('div'); div.className = 'batch-item';
+      let extra = '';
+      if (item.status === 'done' && item.blob){
+        const url = URL.createObjectURL(item.blob);
+        extra = '<audio controls src="'+url+'"></audio>';
+      }
+      div.innerHTML = '<span class="name">'+item.name+'</span><span class="status '+item.status+'">'+item.status+'</span>'+extra;
+      batchList.appendChild(div);
+    });
+  }
+
+  processBtn.onclick = async () => {
+    const pending = files.filter(f => f.status === 'queued' || f.status === 'error');
+    if (pending.length === 0) return;
+    processBtn.disabled = true;
+    processBtn.textContent = 'Cleaning ' + pending.length + ' files…';
+
+    for (const item of pending){
+      item.status = 'processing';
+      renderList();
+      try {
+        const result = await cleanAudioFile(item.file, actx, { strength: 'normal', enhanceVoice: true });
+        item.blob = result.blob;
+        item.status = 'done';
+        // Auto-download
+        const url = URL.createObjectURL(result.blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = item.name.replace(/\.[^.]+$/, '') + '-cleaned.wav';
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+        await CleanVoiceAuth.incrementUsage();
+      } catch(e){
+        item.status = 'error';
+        console.error('Failed:', item.name, e);
+      }
+      renderList();
+    }
+    processBtn.disabled = false;
+    const done = files.filter(f => f.status === 'done').length;
+    const failed = files.filter(f => f.status === 'error').length;
+    batchNote.textContent = done + ' cleaned' + (failed ? ', ' + failed + ' failed' : '') + '.';
+    processBtn.textContent = 'Clean all files';
+  };
+
+  dropzone.onclick = () => fileInput.click();
+  dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+  dropzone.addEventListener('drop', e => { e.preventDefault(); dropzone.classList.remove('drag'); addFiles(Array.from(e.dataTransfer.files)); });
+  fileInput.onchange = e => { if (e.target.files.length) addFiles(Array.from(e.target.files)); };
+})();
+</script>
+
+<footer>
+  <div class="container">
+    <div style="display:flex; justify-content:center; gap:24px; flex-wrap:wrap; margin-bottom:16px; font-size:13px;">
+      <a href="index.html">Home</a>
+      <a href="batch.html">Batch clean</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+    </div>
+    Clean Voice — made for editors who'd rather be editing.
+  </div>
+</footer>
+</body>
+</html>

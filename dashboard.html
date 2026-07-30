@@ -74,7 +74,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:15px; hei
   <div class="sidebar">
     <div class="nav-brand" style="margin-bottom:26px;"><img src="assets/logo.png" alt="Clean Voice logo" style="width:26px;height:26px;border-radius:7px;"> Clean Voice</div>
     <div class="sidebar-item active" data-tab="editorTab"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-mic"/></svg> Editor</div>
-    <div class="sidebar-item" data-tab="batchTab"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-folder"/></svg> Batch clean</div>
+    <a href="batch.html" class="sidebar-item" style="text-decoration:none;"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-folder"/></svg> Batch clean</a>
     <div class="sidebar-item" data-tab="profileTab"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-user"/></svg> Profile</div>
     <div class="sidebar-item" id="billingLink"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-card"/></svg> Billing</div>
     <div class="sidebar-item" id="signOutBtn" style="margin-top:30px;"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-logout"/></svg> Sign out</div>
@@ -212,27 +212,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:15px; hei
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- BATCH TAB -->
-    <div class="tabpanel hidden" id="batchTab">
-      <div id="batchDropzone" class="dropzone">
-        <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24"><use href="#i-plus"/></svg></div>
-        <div class="main">Drop several files here, or click to choose</div>
-        <div class="sub">Each file counts as one cleanup toward your monthly limit</div>
-        <input type="file" id="batchFileInput" accept="audio/*" multiple>
-      </div>
-      <div class="strength-row" id="strengthRow">
-        <div class="strength-opt selected" data-strength="normal"><div class="name">Normal</div><div class="desc">Silence + breaths</div></div>
-        <div class="strength-opt" data-strength="light"><div class="name">Light</div><div class="desc">Just dead silence</div></div>
-        <div class="strength-opt" data-strength="deep"><div class="name">Deep</div><div class="desc">Tighter pacing</div></div>
-      </div>
-      <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
-        <button class="btn primary" id="batchProcessBtn">Clean all files</button>
-        <button class="btn gold hidden" id="downloadZipBtn">Download all as ZIP</button>
-      </div>
-      <div class="note" id="batchNote">Add files above to begin.</div>
-      <div id="batchQueue" style="margin-top:16px;"></div>
     </div>
 
     <!-- PROFILE TAB -->
@@ -824,84 +803,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:15px; hei
     };
   })();
 
-  // ===================== BATCH TAB =====================
-  (function(){
-    const dropzone = document.getElementById('batchDropzone');
-    const fileInput = document.getElementById('batchFileInput');
-    const queueEl = document.getElementById('batchQueue');
-    const strengthRow = document.getElementById('strengthRow');
-    const processBtn = document.getElementById('batchProcessBtn');
-    const zipBtn = document.getElementById('downloadZipBtn');
-    const note = document.getElementById('batchNote');
-    let queue = [], strength = 'normal';
-
-    strengthRow.querySelectorAll('.strength-opt').forEach(opt=>{
-      opt.onclick = () => { strengthRow.querySelectorAll('.strength-opt').forEach(o=>o.classList.remove('selected')); opt.classList.add('selected'); strength = opt.dataset.strength; };
-    });
-
-    dropzone.onclick = () => fileInput.click();
-    dropzone.addEventListener('dragover', e=>{e.preventDefault(); dropzone.classList.add('drag');});
-    dropzone.addEventListener('dragleave', ()=>dropzone.classList.remove('drag'));
-    dropzone.addEventListener('drop', e=>{ e.preventDefault(); dropzone.classList.remove('drag'); addFiles(Array.from(e.dataTransfer.files)); });
-    fileInput.onchange = e => addFiles(Array.from(e.target.files));
-
-    function addFiles(files){ files.filter(f=>f.type.startsWith('audio')).forEach(f=>queue.push({file:f,name:f.name,status:'queued'})); renderQueue(); note.textContent = queue.length + ' file(s) ready.'; }
-    function renderQueue(){
-      queueEl.innerHTML = '';
-      queue.forEach(item=>{
-        const row = document.createElement('div'); row.className='qrow';
-        let media = '';
-        if (item.status==='done' && item.resultBlob){
-          const url = URL.createObjectURL(item.resultBlob);
-          media = '<audio controls src="'+url+'"></audio><a class="qdl" href="'+url+'" download="'+item.outName+'">Download</a>';
-        }
-        row.innerHTML = '<span class="qname">'+item.name+'</span><span class="qstatus '+item.status+'">'+item.status+'</span>'+media;
-        queueEl.appendChild(row);
-      });
-    }
-
-    processBtn.onclick = async function(){
-      if (!queue.length) return;
-      processBtn.disabled = true;
-      for (const item of queue){
-        if (item.status === 'done') continue;
-        if (!canProcess()){
-          const ok = await checkUsageAndProcess();
-          if (!ok){ note.textContent = 'Free limit reached — remaining files were skipped.'; break; }
-        }
-        item.status = 'processing'; renderQueue();
-        try{
-          const result = await cleanAudioFile(item.file, actx, {strength, enhanceVoice:true});
-          item.resultBlob = result.blob;
-          item.outName = item.name.replace(/\.[^.]+$/,'') + '-cleaned.wav';
-          item.status = 'done';
-          await CleanVoiceAuth.incrementUsage();
-          await refreshUsage();
-        } catch(err){ item.status = 'queued'; console.error(err); }
-        renderQueue();
-      }
-      processBtn.disabled = false;
-      const doneCount = queue.filter(q=>q.status==='done').length;
-      note.textContent = doneCount + ' of ' + queue.length + ' files cleaned.';
-      if (doneCount>0) zipBtn.classList.remove('hidden');
-    };
-
-    zipBtn.onclick = async function(){
-      zipBtn.disabled = true; zipBtn.textContent = 'Zipping…';
-      const zip = new JSZip();
-      queue.filter(q=>q.status==='done').forEach(q=>zip.file(q.outName, q.resultBlob));
-      const content = await zip.generateAsync({type:'blob'});
-      const url = URL.createObjectURL(content);
-      const a = document.createElement('a'); a.href=url; a.download='cleaned-voice-overs.zip';
-      document.body.appendChild(a); a.click(); a.remove();
-      zipBtn.disabled = false; zipBtn.textContent = 'Download all as ZIP';
-    };
-  })();
-
   init();
 })();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <footer style="border-top:none;padding:20px 0;">
   <div class="container">
     <div style="display:flex; justify-content:center; gap:24px; flex-wrap:wrap; margin-bottom:10px; font-size:12px;">
