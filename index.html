@@ -252,7 +252,6 @@
     </defs>
   </svg>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="editor-engine.js"></script>
   <script src="auth.js"></script>
 <script>
@@ -496,10 +495,8 @@
     }
   })();
 
-  downloadBtn.onclick = async function(){
+  downloadBtn.onclick = function(){
     if (!currentResult) return;
-    const user = await CleanVoiceAuth.getUser();
-    if (!user){ openLoginModal(() => doDownload()); return; }
     doDownload();
   };
 

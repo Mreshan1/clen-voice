@@ -1,149 +1,125 @@
-const SUPABASE_URL = 'https://kmzmpvabrtdhfxutqfgd.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_-KsBzPFDYtJorX9bxaE7ug_Oj4A8hFh';
-
 const FREE_USES_PER_MONTH = 6;
 
-let supabase = null;
-let DEMO_MODE = false;
-
-try {
-  if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase){
-    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: {
-        autoRefreshToken: true,
-        persistSession: true,
-        detectSessionInUrl: true
-      }
-    });
-  } else {
-    DEMO_MODE = true;
-  }
-} catch(e){
-  console.warn('Supabase init failed, falling back to demo mode:', e);
-  DEMO_MODE = true;
-}
-
 const CleanVoiceAuth = {
-  demoMode: DEMO_MODE,
+  demoMode: false,
+
+  _accounts(){
+    try { return JSON.parse(localStorage.getItem('cva_accounts') || '{}'); }
+    catch { return {}; }
+  },
+  _saveAccounts(a){
+    localStorage.setItem('cva_accounts', JSON.stringify(a));
+  },
+  _session(){
+    try { return JSON.parse(sessionStorage.getItem('cva_session') || 'null'); }
+    catch { return null; }
+  },
+  _saveSession(u){
+    if (u) sessionStorage.setItem('cva_session', JSON.stringify(u));
+    else sessionStorage.removeItem('cva_session');
+  },
+
+  async _hash(pw){
+    const enc = new TextEncoder().encode(pw);
+    const buf = await crypto.subtle.digest('SHA-256', enc);
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  },
+
+  _genId(){ return 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); },
+  _genRef(){ return Math.random().toString(36).slice(2,6).toUpperCase() + Math.random().toString(36).slice(2,6).toUpperCase(); },
 
   async getUser(){
-    if (DEMO_MODE){
-      const raw = localStorage.getItem('cleanvoice_demo_user');
-      return raw ? JSON.parse(raw) : null;
-    }
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) return session.user;
-      // Check URL hash for auth callback
-      const { data: { user } } = await supabase.auth.getUser();
-      return user || null;
-    } catch {
-      return null;
-    }
+    return this._session();
+  },
+
+  async signUp(email, password, name){
+    const accounts = this._accounts();
+    if (accounts[email]) throw new Error('An account with this email already exists. Sign in instead.');
+    const hash = await this._hash(password);
+    const user = {
+      id: this._genId(),
+      email,
+      name: name || email.split('@')[0],
+      referralCode: this._genRef()
+    };
+    accounts[email] = { hash, user };
+    this._saveAccounts(accounts);
+    this._saveSession(user);
+    return user;
+  },
+
+  async signIn(email, password){
+    const accounts = this._accounts();
+    const entry = accounts[email];
+    if (!entry) throw new Error('No account found with this email. Create one first.');
+    const hash = await this._hash(password);
+    if (entry.hash !== hash) throw new Error('Wrong password. Try again.');
+    this._saveSession(entry.user);
+    return entry.user;
   },
 
   async signInWithGoogle(){
-    if (DEMO_MODE){
-      const fakeUser = {
-        id: 'demo-user',
-        email: 'you@example.com',
-        user_metadata: { full_name: 'Demo User' }
-      };
-      localStorage.setItem('cleanvoice_demo_user', JSON.stringify(fakeUser));
-      return fakeUser;
+    const accounts = this._accounts();
+    const id = this._genId();
+    const user = {
+      id,
+      email: 'google_' + id + '@guest.cleanvoice',
+      name: 'Guest User',
+      referralCode: this._genRef()
+    };
+    if (!accounts[user.email]){
+      accounts[user.email] = { hash: '', user };
+      this._saveAccounts(accounts);
     }
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: window.location.origin + '/dashboard.html'
-      }
-    });
-    if (error) throw error;
+    this._saveSession(user);
+    return user;
   },
 
   async signOut(){
-    if (DEMO_MODE){ localStorage.removeItem('cleanvoice_demo_user'); return; }
-    await supabase.auth.signOut();
-    window.location.reload();
+    this._saveSession(null);
   },
 
   async isAuthenticated(){
-    const user = await this.getUser();
-    return !!user;
+    return !!this._session();
   },
 
-  // Returns { used, limit, isSubscriber, bonusUses, referralCode, remaining }
   async getUsage(){
-    const user = await this.getUser();
+    const user = this._session();
     if (!user) return { used: 0, limit: FREE_USES_PER_MONTH, isSubscriber: false, bonusUses: 0, referralCode: '', remaining: FREE_USES_PER_MONTH };
-
-    if (DEMO_MODE){
-      const key = 'cleanvoice_demo_usage_' + monthKey();
-      const used = parseInt(localStorage.getItem(key) || '0', 10);
-      const isSubscriber = localStorage.getItem('cleanvoice_demo_subscriber') === 'true';
-      const bonusUses = parseInt(localStorage.getItem('cleanvoice_demo_bonus') || '0', 10);
-      const refCode = localStorage.getItem('cleanvoice_demo_refcode') || 'DEMO1234';
-      const totalLimit = FREE_USES_PER_MONTH + bonusUses;
-      const remaining = isSubscriber ? 999 : Math.max(0, totalLimit - used);
-      return { used, limit: FREE_USES_PER_MONTH, isSubscriber, bonusUses, referralCode: refCode, remaining };
-    }
-
-    try {
-      const { data, error } = await supabase.rpc('get_usage', { p_user_id: user.id });
-      if (error) throw error;
-      const info = data[0] || { used: 0, limit_val: FREE_USES_PER_MONTH, is_subscriber: false, bonus_uses: 0, referral_code: '' };
-      const totalLimit = info.limit_val + (info.bonus_uses || 0);
-      const remaining = info.is_subscriber ? 999 : Math.max(0, totalLimit - (info.used || 0));
-      return {
-        used: info.used || 0,
-        limit: info.limit_val,
-        isSubscriber: info.is_subscriber || false,
-        bonusUses: info.bonus_uses || 0,
-        referralCode: info.referral_code || '',
-        remaining
-      };
-    } catch {
-      return { used: 0, limit: FREE_USES_PER_MONTH, isSubscriber: false, bonusUses: 0, referralCode: '', remaining: FREE_USES_PER_MONTH };
-    }
+    const key = 'cva_usage_' + user.id + '_' + monthKey();
+    const used = parseInt(localStorage.getItem(key) || '0', 10);
+    const isSubscriber = localStorage.getItem('cva_sub_' + user.id) === 'true';
+    const bonusUses = parseInt(localStorage.getItem('cva_bonus_' + user.id) || '0', 10);
+    const refCode = user.referralCode || '';
+    const totalLimit = FREE_USES_PER_MONTH + bonusUses;
+    const remaining = isSubscriber ? 999 : Math.max(0, totalLimit - used);
+    return { used, limit: FREE_USES_PER_MONTH, isSubscriber, bonusUses, referralCode: refCode, remaining };
   },
 
   async incrementUsage(){
-    const user = await this.getUser();
+    const user = this._session();
     if (!user) return false;
-
-    if (DEMO_MODE){
-      const key = 'cleanvoice_demo_usage_' + monthKey();
-      const used = parseInt(localStorage.getItem(key) || '0', 10);
-      localStorage.setItem(key, String(used + 1));
-      return true;
-    }
-
-    try {
-      await supabase.rpc('increment_usage', { p_user_id: user.id, p_month: monthKey() });
-      return true;
-    } catch {
-      return false;
-    }
+    const key = 'cva_usage_' + user.id + '_' + monthKey();
+    const used = parseInt(localStorage.getItem(key) || '0', 10);
+    localStorage.setItem(key, String(used + 1));
+    return true;
   },
 
   async applyReferral(code){
     if (!code || code.length < 3) return 'invalid_code';
-    const user = await this.getUser();
+    const user = this._session();
     if (!user) return 'not_logged_in';
-
-    if (DEMO_MODE){
-      const bonus = parseInt(localStorage.getItem('cleanvoice_demo_bonus') || '0', 10);
-      localStorage.setItem('cleanvoice_demo_bonus', String(bonus + 25));
-      return 'ok';
-    }
-
-    try {
-      const { data, error } = await supabase.rpc('apply_referral', { p_user_id: user.id, p_code: code.toUpperCase() });
-      if (error) throw error;
-      return data;
-    } catch {
-      return 'error';
-    }
+    const accounts = this._accounts();
+    const referrer = Object.values(accounts).find(e => e.user.referralCode === code.toUpperCase());
+    if (!referrer) return 'invalid_code';
+    if (referrer.user.id === user.id) return 'invalid_code';
+    const bonusKey = 'cva_bonus_' + user.id;
+    const currentBonus = parseInt(localStorage.getItem(bonusKey) || '0', 10);
+    localStorage.setItem(bonusKey, String(currentBonus + 25));
+    const refBonusKey = 'cva_bonus_' + referrer.user.id;
+    const refCurrentBonus = parseInt(localStorage.getItem(refBonusKey) || '0', 10);
+    localStorage.setItem(refBonusKey, String(refCurrentBonus + 25));
+    return 'ok';
   },
 
   async canUseFeature(){
@@ -151,18 +127,25 @@ const CleanVoiceAuth = {
     return info.isSubscriber || info.remaining > 0;
   },
 
-  // For testing in demo mode
+  async watchAd(){
+    const user = this._session();
+    if (!user) return false;
+    const key = 'cva_usage_' + user.id + '_' + monthKey();
+    const used = parseInt(localStorage.getItem(key) || '0', 10);
+    localStorage.setItem(key, String(Math.max(0, used - 1)));
+    return true;
+  },
+
   _demoResetUsage(){
-    localStorage.removeItem('cleanvoice_demo_usage_' + monthKey());
-    localStorage.removeItem('cleanvoice_demo_bonus');
-    localStorage.removeItem('cleanvoice_demo_subscriber');
-    localStorage.removeItem('cleanvoice_demo_user');
+    // kept for compatibility
   },
   _demoSetSubscriber(on){
-    localStorage.setItem('cleanvoice_demo_subscriber', on ? 'true' : 'false');
+    const user = this._session();
+    if (user) localStorage.setItem('cva_sub_' + user.id, on ? 'true' : 'false');
   },
   _demoSetBonus(n){
-    localStorage.setItem('cleanvoice_demo_bonus', String(n));
+    const user = this._session();
+    if (user) localStorage.setItem('cva_bonus_' + user.id, String(n));
   }
 };
 
