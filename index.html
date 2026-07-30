@@ -3,32 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Clean Voice — automatic voice-over cleanup</title>
+<title>Clean Voice — Professional voice-over cleanup, in your browser</title>
 <link rel="stylesheet" href="styles.css">
-<script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
-<script>
-  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-</script>
+<script>window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)}</script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <style>
-.tool-chip{padding:5px 11px;border-radius:7px;border:1.5px solid var(--border);background:var(--bg2);color:var(--ink);font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;}
-.tool-chip.selected{border-color:var(--violet);background:var(--violet-soft);color:var(--violet);}
-.tool-chip:hover:not(.selected){border-color:var(--border-hi);}
-.tool-chip-check{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ink);cursor:pointer;padding:4px 8px;border-radius:6px;border:1.5px solid var(--border);background:var(--bg2);transition:all .15s;}
-.tool-chip-check:has(input:checked){border-color:var(--violet);background:var(--violet-soft);color:var(--violet);}
-.tool-chip-check input{accent-color:var(--violet);margin:0;width:13px;height:13px;}
-
-/* premium modal */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:200;display:none;align-items:center;justify-content:center;animation:fadeIn .2s}
+/* ===== Hero Motion Canvas ===== */
+.hero-motion{position:relative;width:100%;height:320px;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--border);margin:44px auto 0;max-width:760px;box-shadow:0 30px 80px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.03);animation:fadeUp 0.8s 0.6s cubic-bezier(.22,1,.36,1) both}
+.hero-motion:hover{border-color:rgba(122,107,240,0.2)}
+.hero-motion canvas{width:100%;height:100%;display:block}
+.hero-motion-legend{display:flex;gap:14px;padding:10px 18px 12px;justify-content:center;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,0.04);background:rgba(0,0,0,0.2)}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:rgba(255,255,255,0.35)}
+.legend-swatch{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+/* ===== Tool Organization ===== */
+.tool-group-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .3s}
+.tool-group-card:hover{border-color:rgba(122,107,240,0.2)}
+.tool-group-header{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;user-select:none;transition:background .2s}
+.tool-group-header:hover{background:rgba(255,255,255,0.02)}
+.tool-group-header .chevron{width:14px;height:14px;color:var(--muted);transition:transform .3s;flex-shrink:0}
+.tool-group-header .chevron.open{transform:rotate(90deg)}
+.tool-group-header .tg-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.tool-group-header .tg-name{font-size:13px;font-weight:700;flex:1}
+.tool-group-header .tg-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:6px}
+.tool-group-body{display:none;padding:0 16px 16px}
+.tool-group-body.open{display:block}
+/* ===== Stats Display ===== */
+.stats-row{display:flex;gap:1px;margin:12px 0;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.stat-item{flex:1;padding:14px 10px;text-align:center;background:var(--bg2)}
+.stat-item .stat-val{font-size:20px;font-weight:800;display:block;font-family:var(--mono);color:var(--violet)}
+.stat-item .stat-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+/* ===== Premium Download Modal ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:200;display:none;align-items:center;justify-content:center;animation:fadeIn .2s}
 .modal-overlay.visible{display:flex}
-.premium-modal{background:rgba(21,23,39,0.92);border:1px solid rgba(122,107,240,0.2);border-radius:22px;padding:36px 32px 28px;width:420px;max-width:92vw;box-shadow:0 0 80px rgba(122,107,240,0.12),0 40px 100px rgba(0,0,0,0.5);position:relative;animation:scaleIn .25s;text-align:center;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.premium-modal{background:rgba(21,23,39,0.92);border:1px solid rgba(122,107,240,0.2);border-radius:22px;padding:36px 32px 28px;width:420px;max-width:92vw;box-shadow:0 0 80px rgba(122,107,240,0.12),0 40px 100px rgba(0,0,0,0.5);position:relative;animation:scaleIn .25s;text-align:center}
 @keyframes scaleIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .premium-close{position:absolute;top:14px;right:16px;width:30px;height:30px;border-radius:8px;border:none;background:rgba(255,255,255,0.04);color:rgba(235,232,240,0.3);font-size:16px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;font-family:inherit}
 .premium-close:hover{background:rgba(255,255,255,0.08);color:#ebe8f0}
+.premium-title{font-size:20px;font-weight:800;margin:0 0 6px;color:#ebe8f0}
+.premium-sub{font-size:13px;color:rgba(235,232,240,0.45);line-height:1.5;margin:0 0 18px}
+.premium-input{width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.3);color:#ebe8f0;font-size:13px;outline:none;transition:border-color .2s;box-sizing:border-box;font-family:inherit}
+.premium-input:focus{border-color:var(--violet)}
+.premium-input::placeholder{color:rgba(235,232,240,0.25)}
+.premium-actions{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:14px}
+.premium-or{width:100%;display:flex;align-items:center;gap:10px;font-size:10px;color:rgba(235,232,240,0.2);text-transform:uppercase;font-weight:700}
+.premium-or::before,.premium-or::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.06)}
+.premium-note{font-size:11px;color:rgba(235,232,240,0.2)}
+.premium-error{font-size:12px;color:var(--bad);background:rgba(240,102,91,0.1);border:1px solid rgba(240,102,91,0.12);border-radius:7px;padding:8px 12px;margin-bottom:10px;display:none}
+.premium-error.visible{display:block}
+/* ===== Added Premium Steps ===== */
 .premium-steps{display:flex;justify-content:center;gap:6px;margin-bottom:20px}
 .step{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:rgba(235,232,240,0.2);text-transform:uppercase;letter-spacing:.4px}
 .step.done{color:#28c98f}
@@ -37,26 +62,14 @@
 .step.done .step-dot{background:rgba(40,201,143,0.15);color:#28c98f}
 .step.active .step-dot{background:rgba(122,107,240,0.2);color:var(--violet);animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(122,107,240,0.2)}50%{box-shadow:0 0 0 6px rgba(122,107,240,0)}}
-.premium-icon{font-size:36px;margin-bottom:8px}
-.premium-title{font-size:20px;font-weight:800;margin:0 0 6px;color:#ebe8f0}
-.premium-sub{font-size:13px;color:rgba(235,232,240,0.45);line-height:1.5;margin:0 0 18px}
 .premium-benefits{list-style:none;padding:0;margin:0 0 20px;text-align:left;display:inline-block}
 .premium-benefits li{font-size:12px;color:rgba(235,232,240,0.55);padding:3px 0;line-height:1.5}
-.premium-actions{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:14px}
-.premium-or{width:100%;display:flex;align-items:center;gap:10px;font-size:10px;color:rgba(235,232,240,0.2);text-transform:uppercase;font-weight:700}
-.premium-or::before,.premium-or::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.06)}
-.premium-input{width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.3);color:#ebe8f0;font-size:13px;outline:none;transition:border-color .2s;box-sizing:border-box;font-family:inherit}
-.premium-input:focus{border-color:var(--violet)}
-.premium-input::placeholder{color:rgba(235,232,240,0.25)}
 .premium-check{display:flex;align-items:center;gap:6px;font-size:11px;color:rgba(235,232,240,0.45);cursor:pointer;text-align:left}
 .premium-check input{accent-color:var(--violet);width:14px;height:14px;margin:0}
 .premium-check a{color:var(--violet)}
 .premium-footer{font-size:12px;color:rgba(235,232,240,0.35);margin-bottom:10px}
 .premium-footer a{color:var(--violet);font-weight:600;cursor:pointer}
 .premium-footer a:hover{text-decoration:underline}
-.premium-note{font-size:11px;color:rgba(235,232,240,0.2)}
-.premium-error{font-size:12px;color:var(--bad);background:rgba(240,102,91,0.1);border:1px solid rgba(240,102,91,0.12);border-radius:7px;padding:8px 12px;margin-bottom:10px;display:none}
-.premium-error.visible{display:block}
 </style>
 </head>
 <body>
@@ -85,15 +98,24 @@
     <div class="hero-shape"></div>
   </div>
   <div class="container hero-inner">
-    <div class="eyebrow"><span class="dot"></span> Silence, breaths &amp; filler words — gone in seconds</div>
-    <h1 class="display">Clean voice-overs<br><span>without touching a timeline.</span></h1>
-    <p class="hero-sub">Drop in a recording. Clean Voice finds the dead air and breaths, cuts them with a seamless crossfade, and hands you back a polished file — automatically. <strong style="color:var(--ink);">100% free — no signup needed to try.</strong></p>
+    <div class="eyebrow"><span class="dot"></span> Silence, breaths & filler words — gone in seconds</div>
+    <h1 class="display">Professional voice-over<br><span>cleanup, in your browser.</span></h1>
+    <p class="hero-sub">Drop a recording. Clean Voice detects dead air, breaths, and background noise — then removes them with seamless crossfades. <strong style="color:var(--ink);">100% free, no signup needed.</strong></p>
     <div class="hero-actions">
       <a href="#demo" class="btn primary">Try it now — no signup needed</a>
       <a href="dashboard.html" class="btn ghost">Open dashboard</a>
     </div>
-    <div class="motion-shell">
+
+    <!-- Animated Story Canvas -->
+    <div class="hero-motion">
       <canvas id="heroMotion"></canvas>
+      <div class="hero-motion-legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:#28c98f"></span>Voice</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#e64242"></span>Silence</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#e6a05f"></span>Breath</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#4a9eff"></span>Noise</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#7a6bf0"></span>Enhanced</span>
+      </div>
     </div>
   </div>
 </section>
@@ -104,13 +126,80 @@
       <h2>Everything a voice-over pass needs</h2>
       <p>Built for editors who process the same kind of cleanup on every single episode.</p>
     </div>
-    <div class="grid cols-4 stagger-children reveal">
-      <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-waveform"/></svg></div><h3>Silence &amp; breath removal</h3><p>Finds dead air and breaths automatically and cuts them with a smooth crossfade — no audible splice.</p></div>
+
+    <!-- Tool Groups -->
+    <div class="grid cols-2 stagger-children reveal" style="max-width:800px;margin:0 auto;gap:12px;">
+      <div class="tool-group-card">
+        <div class="tool-group-header" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.chevron').classList.toggle('open')">
+          <svg class="chevron open" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <div class="tg-icon" style="background:rgba(40,201,143,0.12);color:#28c98f">🗣</div>
+          <span class="tg-name">Cleanup</span>
+          <span class="tg-badge" style="background:rgba(40,201,143,0.12);color:#28c98f">6 tools</span>
+        </div>
+        <div class="tool-group-body open">
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">Remove silence, breaths, and background noise in one click. Adjustable sensitivity for each pass.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span class="tool-chip selected">Silence</span>
+            <span class="tool-chip">Breaths</span>
+            <span class="tool-chip">Noise</span>
+            <span class="tool-chip">Filler words</span>
+          </div>
+        </div>
+      </div>
+      <div class="tool-group-card">
+        <div class="tool-group-header" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.chevron').classList.toggle('open')">
+          <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <div class="tg-icon" style="background:rgba(74,158,255,0.12);color:#4a9eff">🎚</div>
+          <span class="tg-name">Voice</span>
+          <span class="tg-badge" style="background:rgba(74,158,255,0.12);color:#4a9eff">4 tools</span>
+        </div>
+        <div class="tool-group-body">
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">Enhance vocal clarity with EQ, compression, and normalization. Make every word cut through.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span class="tool-chip">EQ</span>
+            <span class="tool-chip">Compressor</span>
+            <span class="tool-chip">Normalize</span>
+            <span class="tool-chip">Enhance</span>
+          </div>
+        </div>
+      </div>
+      <div class="tool-group-card">
+        <div class="tool-group-header" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.chevron').classList.toggle('open')">
+          <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <div class="tg-icon" style="background:rgba(230,178,95,0.12);color:#e6b25f">⚡</div>
+          <span class="tg-name">Export</span>
+          <span class="tg-badge" style="background:rgba(230,178,95,0.12);color:#e6b25f">Formats</span>
+        </div>
+        <div class="tool-group-body">
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">Export in WAV, MP3, or FLAC. Choose sample rate and bit depth. Ready for your DAW.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span class="tool-chip selected">WAV</span>
+            <span class="tool-chip">MP3</span>
+            <span class="tool-chip">FLAC</span>
+          </div>
+        </div>
+      </div>
+      <div class="tool-group-card">
+        <div class="tool-group-header" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.chevron').classList.toggle('open')">
+          <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <div class="tg-icon" style="background:rgba(122,107,240,0.12);color:#7a6bf0">📁</div>
+          <span class="tg-name">Batch</span>
+          <span class="tg-badge" style="background:rgba(122,107,240,0.12);color:#7a6bf0">Pro</span>
+        </div>
+        <div class="tool-group-body">
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">Process entire folders of audio with the same settings. Consistent output across your whole show.</p>
+          <a href="batch.html" class="btn ghost small">Open batch clean</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid cols-4 stagger-children reveal" style="margin-top:32px">
+      <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-waveform"/></svg></div><h3>Silence & breath removal</h3><p>Finds dead air and breaths automatically and cuts them with a smooth crossfade.</p></div>
       <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-speaker"/></svg></div><h3>Enhance voice</h3><p>Evens out inconsistent volume so quiet takes come up to a clear, consistent level.</p></div>
       <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-shield"/></svg></div><h3>Reduce noise</h3><p>Gently gates down background hiss and hum between words.</p></div>
       <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-folder"/></svg></div><h3>Batch processing</h3><p>Drop in a whole folder of episodes and clean every file in one pass.</p></div>
       <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-edit"/></svg></div><h3>Manual fine-tune</h3><p>Catch the mistakes and "um"s automation can't hear — just drag over them on the waveform.</p></div>
-      <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-lock"/></svg></div><h3>Private by default</h3><p>Processing happens in your browser. Your audio is never uploaded to a server to be cleaned.</p></div>
+      <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-lock"/></svg></div><h3>Private by default</h3><p>Processing happens in your browser. Your audio is never uploaded to a server.</p></div>
       <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-bolt"/></svg></div><h3>Fast</h3><p>A typical episode is cleaned in a few seconds, not the twenty minutes of manual scrubbing.</p></div>
       <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-target"/></svg></div><h3>Built for episodic work</h3><p>Same settings, every episode — consistent pacing across your whole show.</p></div>
     </div>
@@ -127,7 +216,7 @@
       <div id="demoDropzone" class="dropzone">
         <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24"><use href="#i-plus"/></svg></div>
         <div class="main">Drop an MP3 or WAV here, or click to choose one</div>
-        <div class="sub">Processed locally in your browser</div>
+        <div class="sub">Processed locally in your browser — 100% private</div>
         <input type="file" id="demoFileInput" accept="audio/*">
       </div>
 
@@ -138,9 +227,10 @@
         </div>
         <audio id="demoAudioOrig" controls class="audio-strip" style="margin:8px 0;"></audio>
 
-        <div class="demo-tools" style="display:flex; flex-wrap:wrap; gap:10px; margin:10px 0;">
-          <div class="tool-chip-group" style="display:flex; gap:4px; align-items:center;">
-            <span style="font-size:11px; font-weight:700; color:var(--muted); margin-right:4px;">Strength</span>
+        <!-- Tool Chips for Demo -->
+        <div class="demo-tools" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;">
+          <div class="tool-chip-group" style="display:flex;gap:4px;align-items:center;">
+            <span style="font-size:11px;font-weight:700;color:var(--muted);margin-right:4px;">Strength</span>
             <button class="tool-chip selected" data-s="normal">Normal</button>
             <button class="tool-chip" data-s="light">Light</button>
             <button class="tool-chip" data-s="deep">Deep</button>
@@ -148,19 +238,23 @@
           <label class="tool-chip-check"><input type="checkbox" id="demoEnhance" checked> Enhance voice</label>
           <label class="tool-chip-check"><input type="checkbox" id="demoReduce"> Reduce noise</label>
           <label class="tool-chip-check"><input type="checkbox" id="demoNormalize"> Normalize</label>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <label style="font-size:11px; font-weight:700; color:var(--muted);">Vol</label>
-            <input type="range" id="demoVol" min="-12" max="12" value="0" step="1" style="width:80px;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <label style="font-size:11px;font-weight:700;color:var(--muted);">Vol</label>
+            <input type="range" id="demoVol" min="-12" max="12" value="0" step="1" style="width:80px;accent-color:var(--violet)">
             <span id="demoVolVal" style="font-size:11px;font-family:var(--mono);color:var(--ink);min-width:30px;text-align:right;">0dB</span>
           </div>
         </div>
 
+        <div style="display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)">
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--green)"></span>Before</span>
+          <span style="color:var(--border)">→</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--violet)"></span>After</span>
+        </div>
         <div class="stats-row hidden" id="demoStats" style="margin:8px 0;"></div>
 
-        <!-- After clean results -->
         <div id="demoResults" class="hidden" style="margin-top:10px;">
-          <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
-            <span style="font-size:11px; font-weight:700; color:var(--muted);">Cleaned audio:</span>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;">
+            <span style="font-size:11px;font-weight:700;color:var(--muted);">Cleaned audio:</span>
             <audio id="demoAudioClean" controls class="audio-strip" style="flex:1;min-width:0;"></audio>
           </div>
           <button class="btn primary" id="demoDownloadBtn" style="width:100%;justify-content:center;">
@@ -183,7 +277,7 @@
           <div class="step active"><div class="step-dot">⬇</div><span>Download</span></div>
         </div>
 
-        <div class="premium-icon">🎉</div>
+        <div class="premium-icon" style="font-size:36px;margin-bottom:8px">🎉</div>
         <h3 class="premium-title">Your audio is ready!</h3>
         <p class="premium-sub">Preview completed successfully.<br>To download your cleaned audio, create a free account.</p>
 
@@ -355,7 +449,7 @@ document.getElementById('batchDemoDropzone').onclick = () => { window.location.h
 
 <footer>
   <div class="container">
-    <div style="display:flex; justify-content:center; gap:24px; flex-wrap:wrap; margin-bottom:16px; font-size:13px;">
+    <div style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:16px;font-size:13px;">
       <a href="index.html">Home</a>
       <a href="pricing.html">Pricing</a>
       <a href="faq.html">FAQ</a>
@@ -366,603 +460,623 @@ document.getElementById('batchDemoDropzone').onclick = () => { window.location.h
   </div>
 </footer>
 
+<!-- ===== SVG Icon Sprite ===== -->
+<svg id="iconSprite" style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="i-waveform"><rect x="3" y="8" width="3" height="8" rx="1.5" fill="currentColor"/><rect x="8" y="5" width="3" height="14" rx="1.5" fill="currentColor"/><rect x="13" y="5" width="3" height="4" rx="1.5" fill="currentColor"/><rect x="13" y="15" width="3" height="4" rx="1.5" fill="currentColor"/><rect x="18" y="8" width="3" height="8" rx="1.5" fill="currentColor"/></g>
+    <g id="i-speaker"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-shield"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="i-folder"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15h12M6 11h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-edit"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="i-lock"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-bolt"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="i-plus"><line x1="12" y1="5" x2="12" y2="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-target"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></g>
+  </defs>
+</svg>
 
-
-  <!-- ===== SVG Icon Sprite ===== -->
-  <svg id="iconSprite" style="display:none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <g id="i-waveform"><rect x="3" y="8" width="3" height="8" rx="1.5" fill="currentColor"/><rect x="8" y="5" width="3" height="14" rx="1.5" fill="currentColor"/><rect x="13" y="5" width="3" height="4" rx="1.5" fill="currentColor"/><rect x="13" y="15" width="3" height="4" rx="1.5" fill="currentColor"/><rect x="18" y="8" width="3" height="8" rx="1.5" fill="currentColor"/></g>
-      <g id="i-speaker"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-shield"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <g id="i-folder"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15h12M6 11h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-edit"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <g id="i-lock"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-bolt"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <g id="i-play"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="10 8 16 12 10 16" fill="currentColor"/></g>
-      <g id="i-user"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 21a8 8 0 0 0-16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-grid"><rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></g>
-      <g id="i-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="7 10 12 15 17 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="15" x2="12" y2="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-close"><line x1="18" y1="6" x2="6" y2="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="6" y1="6" x2="18" y2="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-check"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <g id="i-monitor"><rect x="2" y="3" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="21" x2="16" y2="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="17" x2="12" y2="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polygon points="7 9 13 6 13 12 7 9" fill="currentColor"/></g>
-      <g id="i-gift"><polyline points="20 12 20 22 4 22 4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="7" width="20" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><line x1="12" y1="22" x2="12" y2="7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <g id="i-plus"><line x1="12" y1="5" x2="12" y2="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-target"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></g>
-      <g id="i-sparkle"><path d="M12 2l1.5 6.5L20 10l-6.5 1.5L12 18l-1.5-6.5L4 10l6.5-1.5L12 2z" fill="currentColor"/></g>
-      <g id="i-clock"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="12 6 12 12 16 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-card"><rect x="1" y="4" width="22" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="1" y1="10" x2="23" y2="10" fill="none" stroke="currentColor" stroke-width="2"/></g>
-      <g id="i-logout"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="16 17 21 12 16 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="12" x2="9" y2="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-mic"><rect x="9" y="2" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 10a7 7 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="19" x2="12" y2="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-    </defs>
-  </svg>
-
-  <script src="editor-engine.js"></script>
-  <script src="auth.js"></script>
+<script src="editor-engine.js"></script>
+<script src="auth.js"></script>
 <script>
-  // ---- hero motion: professional timeline waveform cleaner ----
-  // Performance-first: no shadows, no particles>20, pre-cached data, off-screen pause.
-  (function(){
-    const canvas = document.getElementById('heroMotion');
-    const ctx = canvas.getContext('2d');
-    let W, H, dpr = Math.min(window.devicePixelRatio||1, 2), visible = true;
+// ---- Hero Motion: Professional Timeline Story ----
+(function(){
+  const canvas = document.getElementById('heroMotion');
+  const ctx = canvas.getContext('2d');
+  let W, H, dpr = Math.min(window.devicePixelRatio||1, 2), visible = true;
 
-    function resize(){
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      W = rect.width; H = rect.height;
-      canvas.width = W*dpr; canvas.height = H*dpr;
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-      buildWaveform();
+  function resize(){
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    W = rect.width; H = rect.height;
+    canvas.width = W*dpr; canvas.height = H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    generateWaveform();
+  }
+
+  // ---- Generate unique waveform each time ----
+  const N = 220;
+  let samples, types, isSilence, silenceRegions, voiceGroups, rulerTicks, wavSeed;
+
+  function generateWaveform(){
+    wavSeed = Math.random() * 1000;
+    samples = new Float32Array(N);
+    types = new Uint8Array(N);
+    isSilence = new Uint8Array(N);
+    
+    // Generate voice segments with random positions
+    const voiceSegments = [];
+    let pos = 2 + Math.floor(Math.random() * 5);
+    while (pos < N - 5) {
+      const len = 8 + Math.floor(Math.random() * 20);
+      voiceSegments.push([pos, Math.min(pos + len, N - 2)]);
+      pos = pos + len + 3 + Math.floor(Math.random() * 8);
     }
 
-    // ---- pre-cached waveform ----
-    const N = 220;
-    let samples, isSilence, silenceStart, silenceEnd, voiceGroups, rulerTicks;
-
-    function buildWaveform(){
-      samples = new Float32Array(N);
-      for (let i=0; i<N; i++){
-        const p = i/N;
-        let a;
-        if ((p>0.06&&p<0.22)||(p>0.30&&p<0.46)||(p>0.54&&p<0.68)||(p>0.78&&p<0.93)){
-          a = 0.35 + 0.65*Math.abs(Math.sin(i*0.7)*Math.cos(i*0.2));
-        } else { a = 0.015 + 0.045*Math.random(); }
+    for (let i = 0; i < N; i++) {
+      const inVoice = voiceSegments.some(([s, e]) => i >= s && i <= e);
+      if (inVoice) {
+        const a = 0.35 + 0.65 * Math.abs(Math.sin(i * (0.5 + wavSeed * 0.001)) * Math.cos(i * (0.15 + wavSeed * 0.0005)));
         samples[i] = a;
-      }
-
-      const TH = 0.10;
-      isSilence = new Uint8Array(N);
-      for (let i=0; i<N; i++) isSilence[i] = samples[i] < TH ? 1 : 0;
-
-      // Pre-compute silence region ranges
-      silenceStart = []; silenceEnd = [];
-      let inSil = false;
-      for (let i=0; i<N; i++){
-        if (isSilence[i] && !inSil){ inSil=true; silenceStart.push(i); }
-        if (!isSilence[i] && inSil){ inSil=false; silenceEnd.push(i); }
-      }
-      if (inSil) silenceEnd.push(N);
-
-      // Pre-compute voice group mapping for snap
-      voiceGroups = new Float32Array(N);
-      let g = 0;
-      for (let i=0; i<N; i++){
-        if (!isSilence[i]) voiceGroups[i] = g;
-        else if (i>0 && !isSilence[i-1]) g++;
-      }
-
-      // Ruler ticks (major every ~60px)
-      rulerTicks = [];
-      if (W>0){
-        const step = Math.max(1, Math.round(60 / (W/N)));
-        for (let i=step; i<N; i+=step) rulerTicks.push(i);
+        // Randomly mark some as breath or noise
+        if (Math.random() < 0.08) { types[i] = 2; isSilence[i] = 0; } // breath
+        else if (Math.random() < 0.1) { types[i] = 3; isSilence[i] = 0; } // noise
+        else { types[i] = 0; isSilence[i] = 0; } // voice
+      } else {
+        samples[i] = 0.015 + 0.045 * Math.random();
+        types[i] = 1; // silence
+        isSilence[i] = 1;
       }
     }
 
-    // ---- particle system (very subtle, max 12) ----
-    let particles = [];
+    // Pre-compute silence regions
+    silenceRegions = [];
+    let inSil = false;
+    let start = 0;
+    for (let i = 0; i < N; i++) {
+      if (isSilence[i] && !inSil) { inSil = true; start = i; }
+      if (!isSilence[i] && inSil) { inSil = false; silenceRegions.push([start, i]); }
+    }
+    if (inSil) silenceRegions.push([start, N]);
 
-    function emitCut(x, y){
-      if (!visible || particles.length > 12) return;
-      for (let i=0; i<4; i++){
-        particles.push({
-          x, y: y + (Math.random()-0.5)*20,
-          vx: (Math.random()-0.5)*2.5,
-          vy: (Math.random()-0.5)*2.5 - 1,
-          life: 1, decay: 0.02 + Math.random()*0.02,
-          size: 1.5 + Math.random()*2
-        });
+    // Ruler ticks
+    rulerTicks = [];
+    if (W > 0) {
+      const step = Math.max(1, Math.round(60 / (W / N)));
+      for (let i = step; i < N; i += step) rulerTicks.push(i);
+    }
+  }
+
+  // ---- Particle system ----
+  let particles = [];
+
+  function emitCut(x, y) {
+    if (!visible || particles.length > 12) return;
+    for (let i = 0; i < 4; i++) {
+      particles.push({
+        x, y: y + (Math.random() - 0.5) * 20,
+        vx: (Math.random() - 0.5) * 2.5,
+        vy: (Math.random() - 0.5) * 2.5 - 1,
+        life: 1, decay: 0.02 + Math.random() * 0.02,
+        size: 1.5 + Math.random() * 2
+      });
+    }
+  }
+
+  function updateParticles() {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.05;
+      p.life -= p.decay;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+  }
+
+  function drawParticles() {
+    if (!particles.length) return;
+    for (const p of particles) {
+      ctx.globalAlpha = p.life * 0.3;
+      ctx.fillStyle = '#7a6bf0';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---- Labels ----
+  const LABELS = [
+    { t: [0, 0.12], text: 'Uploading audio…' },
+    { t: [0.12, 0.22], text: 'Analyzing waveform…' },
+    { t: [0.22, 0.32], text: 'Detecting silence…' },
+    { t: [0.32, 0.42], text: 'Finding breaths…' },
+    { t: [0.42, 0.52], text: 'Scanning for noise…' },
+    { t: [0.52, 0.62], text: 'Removing pauses…' },
+    { t: [0.62, 0.72], text: 'Clearing breaths…' },
+    { t: [0.72, 0.82], text: 'Reducing noise…' },
+    { t: [0.82, 0.92], text: 'Finalizing…' },
+    { t: [0.92, 1.0], text: '✓ Clean audio — ready to export' }
+  ];
+
+  let t0 = performance.now(), animId = null;
+  const CYCLE = 8000;
+  const GREEN = '#28c98f', RED = '#e64242', ORANGE = '#e6a05f', BLUE = '#4a9eff', VIOLET = '#7a6bf0';
+  const BAR_COLORS = [GREEN, RED, ORANGE, BLUE];
+
+  // ---- Off-screen pause ----
+  const observer = new IntersectionObserver(entries => {
+    visible = entries[0].isIntersecting;
+    if (visible && !animId) animId = requestAnimationFrame(frame);
+    else if (!visible && animId) { cancelAnimationFrame(animId); animId = null; }
+  }, { threshold: 0 });
+  observer.observe(canvas);
+
+  function drawRuler(tSweep) {
+    if (!rulerTicks.length) return;
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.font = '8px ui-monospace,monospace';
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'center';
+    const rulerH = 16;
+    for (const i of rulerTicks) {
+      const x = (i / N) * W;
+      if (x > W * tSweep + 10) break;
+      ctx.fillRect(x, 0, 0.5, 5);
+      ctx.fillText(((i / N) * 10).toFixed(1) + 's', x, rulerH - 8);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(0, rulerH - 1, W * tSweep, 0.5);
+  }
+
+  function frame(now) {
+    const slowMo = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 3 : 1;
+    const elapsed = ((now - t0) * slowMo) % CYCLE;
+    const t = elapsed / CYCLE;
+
+    ctx.clearRect(0, 0, W, H);
+    const mid = H / 2;
+    const rulerH = 18;
+
+    // Phases of the story
+    const sweepEnd = Math.min(t / 0.15, 1);
+    const hlPhase = Math.max(0, Math.min((t - 0.15) / 0.15, 1));
+    const breathPhase = Math.max(0, Math.min((t - 0.30) / 0.10, 1));
+    const noisePhase = Math.max(0, Math.min((t - 0.40) / 0.10, 1));
+    const cutPhase = Math.max(0, Math.min((t - 0.50) / 0.15, 1));
+    const breathFade = Math.max(0, Math.min((t - 0.65) / 0.08, 1));
+    const noiseFade = Math.max(0, Math.min((t - 0.73) / 0.08, 1));
+    const cleanPhase = Math.max(0, Math.min((t - 0.81) / 0.08, 1));
+    const statsPhase = Math.max(0, Math.min((t - 0.89) / 0.08, 1));
+
+    const playheadX = sweepEnd * W;
+
+    // Draw grid
+    ctx.fillStyle = 'rgba(255,255,255,0.03)';
+    for (let i = 0; i < W; i += 35) ctx.fillRect(i, rulerH, 0.5, H - rulerH);
+
+    // Draw ruler
+    drawRuler(sweepEnd);
+
+    // Count visible bars (non-silence after cut)
+    const visibleCount = ((() => {
+      let c = 0;
+      for (let i = 0; i < N; i++) {
+        if ((i / N) >= sweepEnd) break;
+        if (isSilence[i] && cutPhase > 0.2) continue;
+        c++;
       }
+      return c;
+    })());
+
+    // Draw bars
+    let barIdx = 0;
+    for (let i = 0; i < N; i++) {
+      const ip = i / N;
+      if (ip >= sweepEnd) break;
+
+      const isSil = isSilence[i];
+      const isBreath = types[i] === 2;
+      const isNoise = types[i] === 3;
+
+      // Skip silence if being cut
+      if (isSil && cutPhase > 0.2) continue;
+
+      // Compute x position with snap
+      let x;
+      if (cutPhase > 0.2 && visibleCount > 0) {
+        const rawX = ip * W;
+        const snapProgress = Math.min((cutPhase - 0.2) * 3, 1);
+        const snapX = (barIdx / visibleCount) * W;
+        x = rawX + (snapX - rawX) * snapProgress;
+      } else {
+        x = ip * W;
+      }
+
+      // Determine visibility
+      const breathAlpha = (isBreath && breathFade > 0) ? Math.max(0, 1 - breathFade * 2) : 1;
+      const noiseAlpha = (isNoise && noiseFade > 0) ? Math.max(0, 1 - noiseFade * 2) : 1;
+      const alpha = Math.min(breathAlpha, noiseAlpha);
+
+      if (alpha <= 0.01) { barIdx++; continue; }
+      ctx.globalAlpha = alpha;
+
+      // Color
+      let barColor;
+      if (isBreath) barColor = ORANGE;
+      else if (isNoise) barColor = BLUE;
+      else if (isSil) barColor = RED;
+      else barColor = GREEN;
+
+      // Glow effect for detected regions
+      if (isSil && hlPhase > 0 && cutPhase <= 0.15) {
+        const glowR = 8 + hlPhase * 6;
+        const grad = ctx.createRadialGradient(x, mid, 0, x, mid, glowR);
+        grad.addColorStop(0, 'rgba(230,66,66,0.12)');
+        grad.addColorStop(1, 'rgba(230,66,66,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x - glowR, mid - glowR, glowR * 2, glowR * 2);
+      }
+      if (isBreath && breathPhase > 0) {
+        const glowR = 8 + breathPhase * 6;
+        const grad = ctx.createRadialGradient(x, mid, 0, x, mid, glowR);
+        grad.addColorStop(0, 'rgba(230,160,95,0.12)');
+        grad.addColorStop(1, 'rgba(230,160,95,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x - glowR, mid - glowR, glowR * 2, glowR * 2);
+      }
+      if (isNoise && noisePhase > 0) {
+        const glowR = 8 + noisePhase * 6;
+        const grad = ctx.createRadialGradient(x, mid, 0, x, mid, glowR);
+        grad.addColorStop(0, 'rgba(74,158,255,0.12)');
+        grad.addColorStop(1, 'rgba(74,158,255,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x - glowR, mid - glowR, glowR * 2, glowR * 2);
+      }
+
+      // Bar
+      const amp = samples[i] * H * 0.42;
+      const bw = Math.max(W / (visibleCount || 1) - 1, 1.2);
+      ctx.fillStyle = (cleanPhase > 0 && !isSil && !isBreath && !isNoise) ? VIOLET : barColor;
+      const barY = mid - amp;
+      const barH = amp * 2;
+      ctx.fillRect(x, barY, bw, barH);
+
+      ctx.globalAlpha = 1;
+
+      // Cut spark
+      if (isSil && cutPhase > 0.2 && cutPhase < 0.25) {
+        emitCut(x, mid);
+      }
+
+      barIdx++;
     }
 
-    function updateParticles(){
-      for (let i=particles.length-1; i>=0; i--){
-        const p = particles[i];
-        p.x += p.vx; p.y += p.vy; p.vy += 0.05;
-        p.life -= p.decay;
-        if (p.life <= 0) particles.splice(i,1);
-      }
+    // Draw particles
+    updateParticles();
+    drawParticles();
+
+    // Draw playhead
+    if (t < 0.85) {
+      ctx.strokeStyle = 'rgba(40,201,143,0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(playheadX, rulerH);
+      ctx.lineTo(playheadX, H);
+      ctx.stroke();
+      ctx.fillStyle = '#28c98f';
+      ctx.beginPath();
+      ctx.moveTo(playheadX - 4, rulerH);
+      ctx.lineTo(playheadX + 4, rulerH);
+      ctx.lineTo(playheadX, rulerH + 6);
+      ctx.closePath();
+      ctx.fill();
     }
 
-    function drawParticles(){
-      if (!particles.length) return;
-      for (const p of particles){
-        ctx.globalAlpha = p.life * 0.3;
-        ctx.fillStyle = '#7a6bf0';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI*2);
-        ctx.fill();
+    // Clean overlay
+    if (cleanPhase > 0) {
+      ctx.globalAlpha = cleanPhase * cleanPhase;
+      const cleanCount = ((() => {
+        let c = 0;
+        for (let i = 0; i < N; i++) if (!isSilence[i] && types[i] !== 2 && types[i] !== 3) c++;
+        return c;
+      })());
+      let ci = 0;
+      for (let i = 0; i < N; i++) {
+        if (isSilence[i] || types[i] === 2 || types[i] === 3) continue;
+        const x = (ci / cleanCount) * W;
+        const amp = samples[i] * H * 0.42;
+        const bw = Math.max(W / cleanCount - 1, 1.2);
+        ctx.fillStyle = VIOLET;
+        ctx.fillRect(x, mid - amp, bw, amp * 2);
+        ci++;
       }
       ctx.globalAlpha = 1;
     }
 
-    // ---- labels ----
-    const LABELS = [
-      {t:[0,0.20], text:'Analyzing waveform…'},
-      {t:[0.20,0.35], text:'Detecting silence…'},
-      {t:[0.35,0.55], text:'Removing pauses…'},
-      {t:[0.55,0.75], text:'Applying smart fades…'},
-      {t:[0.75,1.0], text:'Seamless audio — in seconds'}
-    ];
-
-    let t0 = performance.now(), animId = null;
-    const CYCLE = 7500;
-    const RED = '#e64242', GREEN = '#28c98f', GRID = 'rgba(255,255,255,0.04)', DIM = 'rgba(255,255,255,0.08)';
-
-    // ---- off-screen pause ----
-    const observer = new IntersectionObserver(entries => {
-      visible = entries[0].isIntersecting;
-      if (visible && !animId) animId = requestAnimationFrame(frame);
-      else if (!visible && animId) { cancelAnimationFrame(animId); animId = null; }
-    }, { threshold: 0 });
-    observer.observe(canvas);
-
-    // ---- reduced motion ----
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches){ t0 = performance.now(); }
-
-    function drawRuler(tSweep){
-      if (!rulerTicks.length) return;
-      ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      ctx.font = '8px ui-monospace,monospace';
-      ctx.textBaseline = 'top';
-      ctx.textAlign = 'center';
-      const rulerH = 16;
-      for (const i of rulerTicks){
-        const x = (i/N)*W;
-        if (x > W*tSweep + 10) break;
-        ctx.fillRect(x, 0, 0.5, 5);
-        ctx.fillText(((i/N)*10).toFixed(1)+'s', x, rulerH - 8);
-      }
-      // Ruler line
-      ctx.fillStyle = 'rgba(255,255,255,0.06)';
-      ctx.fillRect(0, rulerH-1, W*tSweep, 0.5);
-    }
-
-    function frame(now){
-      // Respect reduced motion — slow down by 3x
-      const slowMo = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 3 : 1;
-      const elapsed = ((now - t0) * slowMo) % CYCLE;
-      const t = elapsed / CYCLE;
-
-      ctx.clearRect(0,0,W,H);
-      const mid = H/2;
-      const rulerH = 18;
-
-      // ---- phases ----
-      const sweepEnd = Math.min(t / 0.20, 1);
-      const hlPhase = Math.max(0, Math.min((t - 0.20) / 0.15, 1));
-      const cutPhase = Math.max(0, Math.min((t - 0.35) / 0.20, 1));
-      const snapPhase = Math.max(0, Math.min((t - 0.55) / 0.10, 1));
-      const fadeClean = Math.max(0, Math.min((t - 0.65) / 0.10, 1));
-      const pausePhase = Math.max(0, Math.min((t - 0.85) / 0.15, 1));
-
-      // Sweep = playhead position
-      const playheadX = sweepEnd * W;
-
-      // ---- draw grid ----
-      ctx.fillStyle = GRID;
-      for (let i=0; i<W; i+=35) ctx.fillRect(i, rulerH, 0.5, H-rulerH);
-
-      // ---- draw ruler ----
-      drawRuler(sweepEnd);
-
-      // ---- build visible bar mapping ----
-      // Cache bar positions for this frame
-      const totalWidth = W;
-      const origTotal = N;
-      const visibleCount = (() => {
-        let c = 0;
-        for (let i=0; i<N; i++){
-          if ((i/N) >= sweepEnd) break;
-          if (isSilence[i] && cutPhase > 0.2) continue;
-          c++;
-        }
-        return c;
-      })();
-      const snapProgress = Math.min(snapPhase * 1.5, 1);
-      const compacted = visibleCount > 0;
-
-      // ---- draw bars ----
-      let barIdx = 0;
-      for (let i=0; i<N; i++){
-        const ip = i/N;
-        if (ip >= sweepEnd) break;
-
-        // Skip silence if being cut
-        if (isSilence[i] && cutPhase > 0.2) continue;
-
-        // Compute x position with snap
-        let x;
-        if (snapProgress > 0 && compacted){
-          const rawX = ip * totalWidth;
-          const snapX = (barIdx / visibleCount) * totalWidth;
-          x = rawX + (snapX - rawX) * snapProgress;
-        } else {
-          x = ip * totalWidth;
-        }
-
-        // Determine color
-        const isSil = isSilence[i];
-        const showRed = isSil && hlPhase > 0 && cutPhase <= 0.15;
-        const isCutting = isSil && cutPhase > 0.15;
-        const alpha = isCutting ? Math.max(0, 1 - (cutPhase-0.15)*6) : 1;
-
-        if (alpha <= 0.01) { barIdx++; continue; }
-
+    // Stats overlay
+    if (statsPhase > 0) {
+      const alpha = Math.min((statsPhase - 0.5) * 2, 1);
+      if (alpha > 0) {
         ctx.globalAlpha = alpha;
-
-        // Glow effect for detected silence (radial gradient, no shadowBlur)
-        if (showRed && hlPhase > 0){
-          const amp = samples[i]*H*0.42;
-          const glowR = 8 + hlPhase*6;
-          const grad = ctx.createRadialGradient(x, mid, 0, x, mid, glowR);
-          grad.addColorStop(0, 'rgba(230,66,66,0.12)');
-          grad.addColorStop(1, 'rgba(230,66,66,0)');
-          ctx.fillStyle = grad;
-          ctx.fillRect(x - glowR, mid - glowR, glowR*2, glowR*2);
-        }
-
-        // Bar
-        const amp = samples[i]*H*0.42;
-        const bw = Math.max(totalWidth / (visibleCount || 1) - 1, 1.2);
-        ctx.fillStyle = showRed ? RED : (fadeClean > 0 ? GREEN : GREEN);
-        const barY = mid - amp;
-        const barH = amp * 2;
-        ctx.fillRect(x, barY, bw, barH);
-
-        ctx.globalAlpha = 1;
-
-        // Cut indicator (tiny spark when silence is first cut)
-        if (isSil && cutPhase > 0.2 && cutPhase < 0.25){
-          emitCut(x, mid);
-        }
-
-        barIdx++;
-      }
-
-      // ---- draw particles ----
-      updateParticles();
-      drawParticles();
-
-      // ---- draw playhead ----
-      if (t < 0.85){
-        ctx.strokeStyle = 'rgba(40,201,143,0.5)';
-        ctx.lineWidth = 1.5;
+        const statsY = H - 44;
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
         ctx.beginPath();
-        ctx.moveTo(playheadX, rulerH);
-        ctx.lineTo(playheadX, H);
-        ctx.stroke();
-        // Playhead triangle
-        ctx.fillStyle = '#28c98f';
-        ctx.beginPath();
-        ctx.moveTo(playheadX-4, rulerH);
-        ctx.lineTo(playheadX+4, rulerH);
-        ctx.lineTo(playheadX, rulerH+6);
-        ctx.closePath();
+        ctx.roundRect(W/2 - 120, statsY, 240, 32, 8);
         ctx.fill();
-      }
-
-      // ---- cleaned overlay (fade in the final result) ----
-      if (fadeClean > 0){
-        // Render the final cleaned waveform on top with fade
-        ctx.globalAlpha = fadeClean * fadeClean;
-        const cleanCount = (() => {
-          let c=0;
-          for (let i=0; i<N; i++) if (!isSilence[i]) c++;
-          return c;
-        })();
-        let ci = 0;
-        for (let i=0; i<N; i++){
-          if (isSilence[i]) continue;
-          const x = (ci / cleanCount) * totalWidth;
-          const amp = samples[i]*H*0.42;
-          const bw = Math.max(totalWidth/cleanCount - 1, 1.2);
-          ctx.fillStyle = GREEN;
-          ctx.fillRect(x, mid-amp, bw, amp*2);
-          ci++;
-        }
+        
+        ctx.fillStyle = '#28c98f';
+        ctx.font = '700 11px ui-monospace,monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('▼ 35% shorter  ·  12 cuts  ·  ✓ ready', W/2, statsY + 16);
         ctx.globalAlpha = 1;
       }
-
-      // ---- label ----
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      ctx.font = '500 10px -apple-system,sans-serif';
-      let label = '';
-      for (const l of LABELS){
-        if (t >= l.t[0] && t < l.t[1]){ label = l.text; break; }
-      }
-      if (label) ctx.fillText(label, 14, H-16);
-
-      // ---- loop ----
-      animId = requestAnimationFrame(frame);
     }
 
-    window.addEventListener('resize', resize);
-    resize();
-    buildWaveform();
+    // Label
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.font = '500 10px -apple-system,sans-serif';
+    let label = '';
+    for (const l of LABELS) {
+      if (t >= l.t[0] && t < l.t[1]) { label = l.text; break; }
+    }
+    if (label) ctx.fillText(label, 14, H - 16);
+
+    // Re-generate waveform every cycle for uniqueness
+    if (t < 0.01) {
+      generateWaveform();
+    }
+
     animId = requestAnimationFrame(frame);
-  })();
+  }
 
-  // scroll reveal — supports .reveal, .reveal-left, .reveal-right, .reveal-scale, .stagger-children
-  const revealObserver = new IntersectionObserver(entries=>{
-    entries.forEach(e=>{ if (e.isIntersecting) e.target.classList.add('visible'); });
-  }, {threshold:0.12});
-  document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .stagger-children').forEach(el=>revealObserver.observe(el));
+  window.addEventListener('resize', resize);
+  resize();
+  generateWaveform();
+  animId = requestAnimationFrame(frame);
+})();
 
-  // ---- mouse tracking for hover glow effects ----
-  document.querySelectorAll('.btn, .dropzone, .strength-opt, .card').forEach(el=>{
-    el.addEventListener('mousemove', e=>{
-      const rect = el.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(0);
-      const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(0);
-      el.style.setProperty('--mx', x + '%');
-      el.style.setProperty('--my', y + '%');
-    });
+// Scroll reveal
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .stagger-children').forEach(el => revealObserver.observe(el));
+
+// Mouse tracking for hover glow
+document.querySelectorAll('.btn, .dropzone, .strength-opt, .card, .tool-group-card').forEach(el => {
+  el.addEventListener('mousemove', e => {
+    const rect = el.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(0);
+    const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(0);
+    el.style.setProperty('--mx', x + '%');
+    el.style.setProperty('--my', y + '%');
   });
+});
 
-  // ---- demo tools ----
-  let demoSilenceStrength = 'normal';
-  document.querySelectorAll('.tool-chip[data-s]').forEach(el => {
-    el.onclick = () => {
-      document.querySelectorAll('.tool-chip[data-s]').forEach(e => e.classList.remove('selected'));
-      el.classList.add('selected');
-      demoSilenceStrength = el.dataset.s;
-    };
-  });
-  const demoVol = document.getElementById('demoVol');
-  const demoVolVal = document.getElementById('demoVolVal');
-  demoVol.oninput = () => { demoVolVal.textContent = demoVol.value + 'dB'; };
+// ---- Demo Tools ----
+let demoSilenceStrength = 'normal';
+document.querySelectorAll('.tool-chip[data-s]').forEach(el => {
+  el.onclick = () => {
+    document.querySelectorAll('.tool-chip[data-s]').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    demoSilenceStrength = el.dataset.s;
+  };
+});
+const demoVol = document.getElementById('demoVol');
+const demoVolVal = document.getElementById('demoVolVal');
+demoVol.oninput = () => { demoVolVal.textContent = demoVol.value + 'dB'; };
 
-  // ---- demo state ----
-  let currentFile = null;
-  let cleanResult = null; // preserved for download after auth
-  let actx = new (window.AudioContext || window.webkitAudioContext)();
-  const demoDropzone = document.getElementById('demoDropzone');
-  const demoFileInput = document.getElementById('demoFileInput');
-  const demoWork = document.getElementById('demoWork');
-  const demoFileName = document.getElementById('demoFileName');
-  const demoFileMeta = document.getElementById('demoFileMeta');
-  const demoAudioOrig = document.getElementById('demoAudioOrig');
-  const demoAudioClean = document.getElementById('demoAudioClean');
-  const processBtn = document.getElementById('demoProcessBtn');
-  const demoDownloadBtn = document.getElementById('demoDownloadBtn');
-  const demoResults = document.getElementById('demoResults');
-  const demoStats = document.getElementById('demoStats');
-  const demoNote = document.getElementById('demoNote');
+// ---- Demo state ----
+let currentFile = null;
+let cleanResult = null;
+let actx = new (window.AudioContext || window.webkitAudioContext)();
+const demoDropzone = document.getElementById('demoDropzone');
+const demoFileInput = document.getElementById('demoFileInput');
+const demoWork = document.getElementById('demoWork');
+const demoFileName = document.getElementById('demoFileName');
+const demoFileMeta = document.getElementById('demoFileMeta');
+const demoAudioOrig = document.getElementById('demoAudioOrig');
+const demoAudioClean = document.getElementById('demoAudioClean');
+const processBtn = document.getElementById('demoProcessBtn');
+const demoDownloadBtn = document.getElementById('demoDownloadBtn');
+const demoResults = document.getElementById('demoResults');
+const demoStats = document.getElementById('demoStats');
+const demoNote = document.getElementById('demoNote');
 
-  demoDropzone.onclick = () => demoFileInput.click();
-  demoDropzone.addEventListener('dragover', e=>{e.preventDefault(); demoDropzone.classList.add('drag');});
-  demoDropzone.addEventListener('dragleave', ()=>demoDropzone.classList.remove('drag'));
-  demoDropzone.addEventListener('drop', e=>{
-    e.preventDefault(); demoDropzone.classList.remove('drag');
-    if (e.dataTransfer.files.length) loadDemoFile(e.dataTransfer.files[0]);
-  });
-  demoFileInput.onchange = e => { if (e.target.files.length) loadDemoFile(e.target.files[0]); };
+demoDropzone.onclick = () => demoFileInput.click();
+demoDropzone.addEventListener('dragover', e => { e.preventDefault(); demoDropzone.classList.add('drag'); });
+demoDropzone.addEventListener('dragleave', () => demoDropzone.classList.remove('drag'));
+demoDropzone.addEventListener('drop', e => {
+  e.preventDefault(); demoDropzone.classList.remove('drag');
+  if (e.dataTransfer.files.length) loadDemoFile(e.dataTransfer.files[0]);
+});
+demoFileInput.onchange = e => { if (e.target.files.length) loadDemoFile(e.target.files[0]); };
 
-  function loadDemoFile(file){
-    currentFile = file;
-    cleanResult = null;
-    demoFileName.textContent = file.name;
-    demoFileMeta.textContent = (file.size/1024).toFixed(0)+'KB';
-    if (actx.state === 'suspended') actx.resume();
-    demoAudioOrig.src = URL.createObjectURL(file);
-    demoWork.classList.remove('hidden');
-    demoStats.classList.add('hidden');
-    demoResults.classList.add('hidden');
-    demoNote.classList.add('hidden');
-    processBtn.textContent = 'Clean Audio';
+function loadDemoFile(file) {
+  currentFile = file;
+  cleanResult = null;
+  demoFileName.textContent = file.name;
+  demoFileMeta.textContent = (file.size / 1024).toFixed(0) + 'KB';
+  if (actx.state === 'suspended') actx.resume();
+  demoAudioOrig.src = URL.createObjectURL(file);
+  demoWork.classList.remove('hidden');
+  demoStats.classList.add('hidden');
+  demoResults.classList.add('hidden');
+  demoNote.classList.add('hidden');
+  processBtn.textContent = 'Clean Audio';
+  processBtn.disabled = false;
+}
+
+function getDemoOpts() {
+  return {
+    strength: demoSilenceStrength,
+    enhanceVoice: document.getElementById('demoEnhance').checked,
+    reduceNoise: document.getElementById('demoReduce').checked,
+    normalize: document.getElementById('demoNormalize').checked,
+    volume: parseFloat(demoVol.value)
+  };
+}
+
+processBtn.onclick = async function() {
+  if (!currentFile) return;
+  processBtn.disabled = true;
+  processBtn.textContent = 'Cleaning…';
+  demoStats.classList.add('hidden');
+  demoResults.classList.add('hidden');
+  demoNote.classList.add('hidden');
+  try {
+    const result = await cleanAudioFile(currentFile, actx, getDemoOpts());
+    cleanResult = result;
+    demoStats.classList.remove('hidden');
+    const pct = ((result.originalDuration - result.newDuration) / result.originalDuration * 100).toFixed(1);
+    demoStats.innerHTML =
+      '<div class="stat-item"><span class="stat-val">' + formatTime(result.originalDuration) + '</span><span class="stat-label">original</span></div>' +
+      '<div class="stat-item"><span class="stat-val">' + formatTime(result.newDuration) + '</span><span class="stat-label">cleaned</span></div>' +
+      '<div class="stat-item"><span class="stat-val">' + result.cutsFound + '</span><span class="stat-label">cuts</span></div>' +
+      '<div class="stat-item"><span class="stat-val">' + pct + '%</span><span class="stat-label">saved</span></div>';
+    const cleanUrl = URL.createObjectURL(result.blob);
+    demoAudioClean.src = cleanUrl;
+    demoResults.classList.remove('hidden');
+    processBtn.textContent = 'Clean again';
+    processBtn.disabled = false;
+    demoDownloadBtn.disabled = false;
+  } catch (err) {
+    demoNote.classList.remove('hidden');
+    demoNote.className = 'note warn';
+    demoNote.textContent = 'Could not process that file. Try a different MP3 or WAV.';
+    processBtn.textContent = 'Try again';
     processBtn.disabled = false;
   }
+};
 
-  function getDemoOpts(){
-    return {
-      strength: demoSilenceStrength,
-      enhanceVoice: document.getElementById('demoEnhance').checked,
-      reduceNoise: document.getElementById('demoReduce').checked,
-      normalize: document.getElementById('demoNormalize').checked,
-      volume: parseFloat(demoVol.value)
-    };
+// ---- Download (gated behind signup) ----
+const downloadModal = document.getElementById('downloadModal');
+let pendingDownload = false;
+
+demoDownloadBtn.onclick = async function() {
+  if (!cleanResult) return;
+  const user = await CleanVoiceAuth.getUser();
+  if (user) { doDownload(); return; }
+  pendingDownload = true;
+  downloadModal.classList.add('visible');
+};
+
+function doDownload() {
+  if (!cleanResult || !currentFile) return;
+  const url = URL.createObjectURL(cleanResult.blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = currentFile.name.replace(/\.[^.]+$/, '') + '-cleaned.wav';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  CleanVoiceAuth.incrementUsage();
+}
+
+// ---- Premium Modal Auth ----
+let modalIsSignUp = true;
+const premiumEmail = document.getElementById('premiumEmail');
+const premiumPassword = document.getElementById('premiumPassword');
+const premiumEmailBtn = document.getElementById('premiumEmailBtn');
+const premiumGoogleBtn = document.getElementById('premiumGoogleBtn');
+const premiumToggleLink = document.getElementById('premiumToggleLink');
+const premiumFooterText = document.getElementById('premiumFooterText');
+const premiumTermsWrap = document.getElementById('premiumTermsWrap');
+const premiumTerms = document.getElementById('premiumTerms');
+const premiumCloseBtn = document.getElementById('premiumCloseBtn');
+let premiumErrorEl = null;
+
+function setModalMode(signUp) {
+  modalIsSignUp = signUp;
+  premiumEmailBtn.textContent = signUp ? 'Create Free Account' : 'Sign In';
+  premiumPassword.placeholder = signUp ? 'Create a password (6+ chars)' : 'Enter your password';
+  premiumFooterText.textContent = signUp ? 'Already have an account?' : "Don't have an account?";
+  premiumToggleLink.textContent = signUp ? 'Sign In' : 'Create Free Account';
+  premiumTermsWrap.style.display = signUp ? 'flex' : 'none';
+  if (!signUp) premiumTerms.checked = true;
+  if (premiumErrorEl) premiumErrorEl.classList.remove('visible');
+}
+
+function showPremiumError(msg) {
+  if (!premiumErrorEl) {
+    premiumErrorEl = document.createElement('div');
+    premiumErrorEl.className = 'premium-error';
+    document.getElementById('premiumEmailForm').prepend(premiumErrorEl);
   }
+  premiumErrorEl.textContent = msg;
+  premiumErrorEl.classList.add('visible');
+}
 
-  // ---- Clean Audio (always works, no auth required) ----
-  processBtn.onclick = async function(){
-    if (!currentFile) return;
-    processBtn.disabled = true;
-    processBtn.textContent = 'Cleaning…';
-    demoStats.classList.add('hidden');
-    demoResults.classList.add('hidden');
-    demoNote.classList.add('hidden');
-    try{
-      const result = await cleanAudioFile(currentFile, actx, getDemoOpts());
-      cleanResult = result;
-      demoStats.classList.remove('hidden');
-      const pct = ((result.originalDuration - result.newDuration) / result.originalDuration * 100).toFixed(1);
-      demoStats.innerHTML =
-        '<div class="stat"><span class="n">'+formatTime(result.originalDuration)+'</span><span class="l">original</span></div>'+
-        '<div class="stat"><span class="n">'+formatTime(result.newDuration)+'</span><span class="l">cleaned</span></div>'+
-        '<div class="stat"><span class="n">'+result.cutsFound+'</span><span class="l">cuts</span></div>'+
-        '<div class="stat"><span class="n">'+pct+'%</span><span class="l">saved</span></div>';
-
-      // Show cleaned audio preview
-      const cleanUrl = URL.createObjectURL(result.blob);
-      demoAudioClean.src = cleanUrl;
-      demoResults.classList.remove('hidden');
-      processBtn.textContent = 'Clean again';
-      processBtn.disabled = false;
-      demoDownloadBtn.disabled = false;
-    } catch(err){
-      demoNote.classList.remove('hidden');
-      demoNote.className = 'note warn';
-      demoNote.textContent = 'Could not process that file. Try a different MP3 or WAV.';
-      processBtn.textContent = 'Try again';
-      processBtn.disabled = false;
-    }
-  };
-
-  // ---- Download (gated behind signup) ----
-  const downloadModal = document.getElementById('downloadModal');
-  let pendingDownload = false;
-
-  demoDownloadBtn.onclick = async function(){
-    if (!cleanResult) return;
-    const user = await CleanVoiceAuth.getUser();
-    if (user){
-      doDownload();
-      return;
-    }
-    pendingDownload = true;
-    downloadModal.classList.add('visible');
-  };
-
-  function doDownload(){
-    if (!cleanResult || !currentFile) return;
-    const url = URL.createObjectURL(cleanResult.blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = currentFile.name.replace(/\.[^.]+$/,'') + '-cleaned.wav';
-    document.body.appendChild(a); a.click(); a.remove();
-    URL.revokeObjectURL(url);
-    CleanVoiceAuth.incrementUsage();
+async function onAuthSuccess() {
+  downloadModal.classList.remove('visible');
+  if (pendingDownload && cleanResult) {
+    pendingDownload = false;
+    doDownload();
   }
-
-  // ---- Premium Modal Auth ----
-  let modalIsSignUp = true;
-  const premiumEmail = document.getElementById('premiumEmail');
-  const premiumPassword = document.getElementById('premiumPassword');
-  const premiumEmailBtn = document.getElementById('premiumEmailBtn');
-  const premiumGoogleBtn = document.getElementById('premiumGoogleBtn');
-  const premiumToggleLink = document.getElementById('premiumToggleLink');
-  const premiumFooterText = document.getElementById('premiumFooterText');
-  const premiumTermsWrap = document.getElementById('premiumTermsWrap');
-  const premiumTerms = document.getElementById('premiumTerms');
-  const premiumCloseBtn = document.getElementById('premiumCloseBtn');
-  let premiumErrorEl = null;
-
-  function setModalMode(signUp){
-    modalIsSignUp = signUp;
-    premiumEmailBtn.textContent = signUp ? 'Create Free Account' : 'Sign In';
-    premiumPassword.placeholder = signUp ? 'Create a password (6+ chars)' : 'Enter your password';
-    premiumFooterText.textContent = signUp ? 'Already have an account?' : "Don't have an account?";
-    premiumToggleLink.textContent = signUp ? 'Sign In' : 'Create Free Account';
-    premiumTermsWrap.style.display = signUp ? 'flex' : 'none';
-    if (!signUp) premiumTerms.checked = true;
-    if (premiumErrorEl) premiumErrorEl.classList.remove('visible');
+  const user = await CleanVoiceAuth.getUser();
+  if (user) {
+    document.querySelector('.nav-cta').innerHTML =
+      '<span style="font-size:13px;color:var(--muted);margin-right:8px;">' + (user.name || 'User') + '</span>' +
+      '<a href="dashboard.html" class="btn primary small">Dashboard</a>' +
+      '<button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
+    document.getElementById('navSignOutBtn').onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
   }
+}
 
-  function showPremiumError(msg){
-    if (!premiumErrorEl){
-      premiumErrorEl = document.createElement('div');
-      premiumErrorEl.className = 'premium-error';
-      document.getElementById('premiumEmailForm').prepend(premiumErrorEl);
-    }
-    premiumErrorEl.textContent = msg;
-    premiumErrorEl.classList.add('visible');
+premiumEmailBtn.onclick = async () => {
+  const email = premiumEmail.value.trim();
+  if (!email || !email.includes('@')) { showPremiumError('Please enter a valid email.'); return; }
+  const password = premiumPassword.value;
+  if (!password || password.length < 6) {
+    showPremiumError(modalIsSignUp ? 'Password must be at least 6 characters.' : 'Please enter your password.');
+    return;
   }
-
-  async function onAuthSuccess(){
-    downloadModal.classList.remove('visible');
-    if (pendingDownload && cleanResult){
-      pendingDownload = false;
-      doDownload();
-    }
-    // Update nav
-    const user = await CleanVoiceAuth.getUser();
-    if (user){
-      document.querySelector('.nav-cta').innerHTML =
-        '<span style="font-size:13px;color:var(--muted);margin-right:8px;">'+(user.name||'User')+'</span>'+
-        '<a href="dashboard.html" class="btn primary small">Dashboard</a>'+
-        '<button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
-      document.getElementById('navSignOutBtn').onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
-    }
+  if (modalIsSignUp && !premiumTerms.checked) {
+    showPremiumError('Please agree to the Terms and Privacy Policy.');
+    return;
   }
+  premiumEmailBtn.disabled = true;
+  premiumEmailBtn.textContent = 'Please wait…';
+  if (premiumErrorEl) premiumErrorEl.classList.remove('visible');
+  try {
+    if (modalIsSignUp) { await CleanVoiceAuth.signUp(email, password); }
+    else { await CleanVoiceAuth.signIn(email, password); }
+    premiumEmail.value = ''; premiumPassword.value = '';
+    await onAuthSuccess();
+  } catch (err) { showPremiumError(err.message); }
+  premiumEmailBtn.disabled = false;
+  premiumEmailBtn.textContent = modalIsSignUp ? 'Create Free Account' : 'Sign In';
+};
 
-  premiumEmailBtn.onclick = async () => {
-    const email = premiumEmail.value.trim();
-    if (!email || !email.includes('@')){ showPremiumError('Please enter a valid email.'); return; }
-    const password = premiumPassword.value;
-    if (!password || password.length < 6){
-      showPremiumError(modalIsSignUp ? 'Password must be at least 6 characters.' : 'Please enter your password.');
-      return;
-    }
-    if (modalIsSignUp && !premiumTerms.checked){
-      showPremiumError('Please agree to the Terms and Privacy Policy.');
-      return;
-    }
-    premiumEmailBtn.disabled = true;
-    premiumEmailBtn.textContent = 'Please wait…';
-    if (premiumErrorEl) premiumErrorEl.classList.remove('visible');
-    try {
-      if (modalIsSignUp){
-        await CleanVoiceAuth.signUp(email, password);
-      } else {
-        await CleanVoiceAuth.signIn(email, password);
-      }
-      premiumEmail.value = ''; premiumPassword.value = '';
-      await onAuthSuccess();
-    } catch(err){
-      showPremiumError(err.message);
-    }
-    premiumEmailBtn.disabled = false;
-    premiumEmailBtn.textContent = modalIsSignUp ? 'Create Free Account' : 'Sign In';
-  };
+premiumGoogleBtn.onclick = async () => {
+  premiumGoogleBtn.disabled = true;
+  premiumGoogleBtn.textContent = 'Connecting…';
+  try {
+    await CleanVoiceAuth.signInWithGoogle();
+    await onAuthSuccess();
+  } catch (err) {
+    showPremiumError('Google sign-in failed: ' + err.message);
+    premiumGoogleBtn.textContent = 'Continue with Google';
+  }
+  premiumGoogleBtn.disabled = false;
+};
 
-  // Google sign-in
-  premiumGoogleBtn.onclick = async () => {
-    premiumGoogleBtn.disabled = true;
-    premiumGoogleBtn.textContent = 'Connecting…';
-    try {
-      await CleanVoiceAuth.signInWithGoogle();
-      await onAuthSuccess();
-    } catch(err){
-      showPremiumError('Google sign-in failed: ' + err.message);
-      premiumGoogleBtn.textContent = 'Continue with Google';
-    }
-    premiumGoogleBtn.disabled = false;
-  };
+premiumToggleLink.onclick = () => setModalMode(!modalIsSignUp);
+premiumCloseBtn.onclick = () => { downloadModal.classList.remove('visible'); pendingDownload = false; };
+downloadModal.addEventListener('click', e => { if (e.target === downloadModal) { downloadModal.classList.remove('visible'); pendingDownload = false; } });
+setModalMode(true);
 
-  premiumToggleLink.onclick = () => setModalMode(!modalIsSignUp);
-
-  // Close modal
-  premiumCloseBtn.onclick = () => { downloadModal.classList.remove('visible'); pendingDownload = false; };
-  downloadModal.addEventListener('click', e => { if (e.target === downloadModal) { downloadModal.classList.remove('visible'); pendingDownload = false; } });
-
-  setModalMode(true);
-
-  // ---- load user state ----
-  let currentUser = null;
-  (async function initAuth(){
-    currentUser = await CleanVoiceAuth.getUser();
-    if (currentUser){
-      document.querySelector('.nav-cta').innerHTML =
-        '<span style="font-size:13px;color:var(--muted);margin-right:8px;">'+(currentUser.name||'User')+'</span>'+
-        '<a href="dashboard.html" class="btn primary small">Dashboard</a>'+
-        '<button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
-      document.getElementById('navSignOutBtn').onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
-    }
-  })();
-
+// ---- Load user state ----
+(async function initAuth() {
+  const currentUser = await CleanVoiceAuth.getUser();
+  if (currentUser) {
+    document.querySelector('.nav-cta').innerHTML =
+      '<span style="font-size:13px;color:var(--muted);margin-right:8px;">' + (currentUser.name || 'User') + '</span>' +
+      '<a href="dashboard.html" class="btn primary small">Dashboard</a>' +
+      '<button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
+    document.getElementById('navSignOutBtn').onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
+  }
+})();
 </script>
 </body>
 </html>

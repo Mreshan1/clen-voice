@@ -5,70 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sign in — Clean Voice</title>
 <link rel="stylesheet" href="styles.css">
-<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <style>
-.login-body{
-  min-height:100vh; display:flex; align-items:center; justify-content:center;
-  background:var(--bg); position:relative; overflow:hidden;
-}
-.login-card{position:relative; z-index:1; width:100%; max-width:420px; margin:20px;}
-.login-card-inner{
-  background:var(--card); border:1px solid var(--border); border-radius:20px;
-  padding:40px 36px 36px; box-shadow:0 30px 80px rgba(0,0,0,0.4);
-}
-.login-logo{display:flex; align-items:center; gap:10px; margin-bottom:24px;}
-.login-logo img{width:28px; height:28px; border-radius:7px;}
-.login-logo span{font-weight:800; font-size:16px;}
-.login-card h1{font-size:22px; margin:0 0 4px;}
-.login-sub{font-size:13px; color:var(--muted); margin:0 0 26px;}
-.google-btn{
-  width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
-  padding:12px; border-radius:10px; border:1.5px solid var(--border);
-  background:var(--bg2); color:var(--ink); font-size:14px; font-weight:600;
-  cursor:pointer; transition:all 0.2s; font-family:inherit;
-}
-.google-btn:hover{background:var(--card-hi); border-color:var(--border-hi);}
-.google-btn:disabled{opacity:0.5; cursor:default;}
-.google-btn.g_id_signin{
-  display:none;
-}
-.or-divider{
-  text-align:center; font-size:11px; color:var(--muted); margin:16px 0;
-  display:flex; align-items:center; gap:12px;
-}
-.or-divider::before,.or-divider::after{content:''; flex:1; height:1px; background:var(--border);}
-.btn.ghost{background:transparent; border:1.5px solid var(--border); color:var(--ink);}
-.btn.ghost:hover{background:var(--card-hi);}
-.email-form{display:none; flex-direction:column; gap:14px;}
-.email-form.visible{display:flex;}
-.email-form label{font-size:13px; font-weight:700; color:var(--muted);}
-.email-form input{
-  width:100%; padding:12px 14px; border-radius:10px; border:1.5px solid var(--border);
-  background:var(--bg2); color:var(--ink); font-size:14px; outline:none;
-  transition:border-color .2s; box-sizing:border-box;
-}
-.email-form input:focus{border-color:var(--violet);}
-.email-form input::placeholder{color:var(--muted);}
-.email-submit{width:100%; justify-content:center; padding:12px; font-size:14px;}
-.login-footer{text-align:center; margin-top:20px; font-size:12.5px; color:var(--muted);}
-.login-footer a{color:var(--violet); font-weight:600; cursor:pointer;}
-.login-footer a:hover{text-decoration:underline;}
-.login-terms{font-size:11px; color:var(--muted); text-align:center; margin-top:20px; line-height:1.5;}
-.login-terms a{color:var(--violet);}
-.login-error{
-  font-size:13px; color:var(--bad); text-align:center;
-  background:rgba(240,102,91,0.1); border:1px solid rgba(240,102,91,0.15);
-  border-radius:8px; padding:10px; margin-bottom:14px; display:none;
-}
-.login-error.visible{display:block;}
-.spinner{
-  width:18px; height:18px; border:2px solid rgba(255,255,255,0.3);
-  border-top-color:#fff; border-radius:50%; animation:spin 0.6s linear infinite;
-  display:inline-block;
-}
-@keyframes spin{to{transform:rotate(360deg);}}
-#gisContainer{width:100%; display:flex; justify-content:center; min-height:44px; align-items:center;}
+.login-body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden}
+.login-body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(122,107,240,0.12) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(40,201,143,0.04) 0%,transparent 60%);pointer-events:none}
+.login-card{position:relative;z-index:1;width:100%;max-width:420px;margin:20px;animation:fadeUp 0.6s cubic-bezier(.22,1,.36,1)}
+.login-card-inner{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px 36px 36px;box-shadow:0 30px 80px rgba(0,0,0,0.4)}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.login-logo img{width:28px;height:28px;border-radius:7px}
+.login-logo span{font-weight:800;font-size:16px;letter-spacing:-.3px}
+.login-card h1{font-size:22px;margin:0 0 4px;letter-spacing:-.5px}
+.login-sub{font-size:13px;color:var(--muted);margin:0 0 26px;line-height:1.5}
+.login-error{font-size:13px;color:var(--bad);text-align:center;background:rgba(240,102,91,0.1);border:1px solid rgba(240,102,91,0.15);border-radius:8px;padding:10px;margin-bottom:14px;display:none}
+.login-error.visible{display:block}
+.or-divider{text-align:center;font-size:11px;color:var(--muted);margin:16px 0;display:flex;align-items:center;gap:12px}
+.or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+#gisContainer{width:100%;min-height:44px;display:flex;justify-content:center;align-items:center}
+#gisContainer > div{width:100% !important;max-width:100% !important}
+#gisContainer iframe{max-width:100% !important;width:100% !important;min-width:auto !important}
+.email-form{display:none;flex-direction:column;gap:14px}
+.email-form.visible{display:flex}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.2px}
+.form-group input{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--ink);font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;box-sizing:border-box;font-family:inherit}
+.form-group input:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(122,107,240,0.1)}
+.form-group input::placeholder{color:var(--muted);opacity:.5}
+.form-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 6px}
+.remember-me{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer}
+.remember-me input{accent-color:var(--violet);width:15px;height:15px;margin:0;cursor:pointer}
+.forgot-password{font-size:12px;color:var(--violet);font-weight:600;cursor:pointer;background:none;border:none;padding:0;font-family:inherit}
+.forgot-password:hover{text-decoration:underline}
+.email-submit{width:100%;justify-content:center;padding:12px;font-size:14px;border-radius:10px}
+.login-footer{text-align:center;margin-top:20px;font-size:12.5px;color:var(--muted)}
+.login-footer a{color:var(--violet);font-weight:600;cursor:pointer}
+.login-footer a:hover{text-decoration:underline}
+.login-terms{font-size:11px;color:var(--muted);text-align:center;margin-top:20px;line-height:1.5}
+.login-terms a{color:var(--violet)}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.google-btn-fallback{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
+.google-btn-fallback:hover{background:var(--card-hi);border-color:var(--border-hi);transform:translateY(-1px)}
+.google-btn-fallback:disabled{opacity:.5;cursor:default;transform:none}
 </style>
 </head>
 <body class="login-body">
@@ -79,36 +58,46 @@
       <img src="assets/logo.png" alt="Clean Voice">
       <span>Clean Voice</span>
     </div>
-    <h1>Welcome back</h1>
-    <p class="login-sub">Sign in to continue to your dashboard</p>
+    <h1 id="loginHeading">Welcome back</h1>
+    <p class="login-sub" id="loginSubtext">Sign in to continue to your dashboard</p>
 
     <div class="login-error" id="loginError"></div>
 
+    <!-- Google Sign-In (rendered by GIS) -->
     <div id="gisContainer"></div>
 
     <div class="or-divider">or</div>
 
-    <button class="btn ghost" id="emailToggleBtn" style="width:100%; justify-content:center;">
-      Sign in with email instead
+    <button class="btn ghost" id="emailToggleBtn" style="width:100%;justify-content:center;">
+      Continue with Email
     </button>
 
     <div class="email-form" id="emailForm">
-      <label for="emailInput">Email address</label>
-      <input type="email" id="emailInput" placeholder="you@example.com" autocomplete="email">
-      <div id="passwordField">
-        <label for="passwordInput">Password</label>
-        <input type="password" id="passwordInput" placeholder="At least 6 characters" autocomplete="new-password">
+      <div class="form-group">
+        <label for="emailInput">Email address</label>
+        <input type="email" id="emailInput" placeholder="you@example.com" autocomplete="email">
       </div>
-      <label class="tool-check" id="termsCheckWrap" style="display:none;font-size:12px;gap:8px;align-items:flex-start;">
-        <input type="checkbox" id="termsCheck" style="margin-top:2px;accent-color:var(--violet);width:15px;height:15px;">
-        <span>I agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a></span>
+      <div class="form-group" id="passwordField">
+        <label for="passwordInput">Password</label>
+        <input type="password" id="passwordInput" placeholder="At least 6 characters" autocomplete="current-password">
+      </div>
+      <div class="form-row">
+        <label class="remember-me">
+          <input type="checkbox" id="rememberMe">
+          <span>Remember me</span>
+        </label>
+        <button class="forgot-password" id="forgotPasswordBtn">Forgot password?</button>
+      </div>
+      <label class="remember-me" id="termsCheckWrap" style="display:none;">
+        <input type="checkbox" id="termsCheck">
+        <span>I agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy Policy</a></span>
       </label>
-      <button class="btn primary email-submit" id="emailSignInBtn">Create account</button>
+      <button class="btn primary email-submit" id="emailSignInBtn">Sign in</button>
     </div>
 
     <div class="login-footer">
       <span id="loginFooterText">Don't have an account?</span>
-      <a id="createAccountLink"><span id="loginToggleLink">Create one</span></a>
+      <a id="createAccountLink"><span id="loginToggleLink">Create account</span></a>
     </div>
 
     <div class="login-terms">
@@ -120,9 +109,11 @@
 <script src="https://accounts.google.com/gsi/client"></script>
 <script src="auth.js"></script>
 <script>
-(async function(){
-  const session = await CleanVoiceAuth.getUser();
-  if (session){ window.location.href = 'dashboard.html'; return; }
+(function(){
+  const session = CleanVoiceAuth.getUser();
+  session.then(s => {
+    if (s) { window.location.href = 'dashboard.html'; return; }
+  });
 
   let isSignUp = false;
   const termsCheckWrap = document.getElementById('termsCheckWrap');
@@ -138,25 +129,33 @@
   const createLink = document.getElementById('createAccountLink');
   const loginToggleLink = document.getElementById('loginToggleLink');
   const loginFooterText = document.getElementById('loginFooterText');
-  const heading = document.querySelector('.login-card h1');
-  const subtext = document.querySelector('.login-card .login-sub');
+  const heading = document.getElementById('loginHeading');
+  const subtext = document.getElementById('loginSubtext');
+  const rememberMe = document.getElementById('rememberMe');
+  const forgotBtn = document.getElementById('forgotPasswordBtn');
 
-  const termsCheckWrap = document.getElementById('termsCheckWrap');
-  const termsCheck = document.getElementById('termsCheck');
+  // Restore remembered email
+  const remembered = localStorage.getItem('cv_remembered_email');
+  if (remembered) {
+    emailInput.value = remembered;
+    rememberMe.checked = true;
+  }
 
   function setMode(signUp){
     isSignUp = signUp;
     heading.textContent = signUp ? 'Create your account' : 'Welcome back';
     subtext.textContent = signUp ? 'Free forever. No credit card needed.' : 'Sign in to continue to your dashboard';
     loginFooterText.textContent = signUp ? 'Already have an account?' : "Don't have an account?";
-    loginToggleLink.textContent = signUp ? 'Sign in' : 'Create one';
+    loginToggleLink.textContent = signUp ? 'Sign in' : 'Create account';
     emailSignInBtn.textContent = signUp ? 'Create account' : 'Sign in';
     passwordInput.placeholder = signUp ? 'Create a password (6+ chars)' : 'Enter your password';
+    passwordInput.autocomplete = signUp ? 'new-password' : 'current-password';
     emailForm.classList.add('visible');
     emailToggleBtn.textContent = 'Use Google instead';
     termsCheckWrap.style.display = signUp ? 'flex' : 'none';
     termsCheck.checked = false;
-    emailSignInBtn.disabled = signUp;
+    forgotBtn.style.display = signUp ? 'none' : 'block';
+    if (!signUp) termsCheck.checked = true;
   }
 
   termsCheck.onchange = () => {
@@ -169,58 +168,27 @@
   }
 
   function redirectDashboard(){
+    // Save remember me
+    if (rememberMe.checked) {
+      localStorage.setItem('cv_remembered_email', emailInput.value.trim());
+    } else {
+      localStorage.removeItem('cv_remembered_email');
+    }
     window.location.href = 'dashboard.html';
   }
 
   // ---- Google Identity Services ----
-  let googleInitialized = false;
-  function initGoogle(){
-    try {
-      if (typeof google === 'undefined' || !google.accounts) return;
-      google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: async (response) => {
-          try {
-            await CleanVoiceAuth.signInWithGoogle(response.credential);
-            redirectDashboard();
-          } catch(err){
-            showError('Google sign-in failed: ' + err.message);
-          }
-        },
-        cancel_on_tap_outside: false
-      });
-      google.accounts.id.renderButton(gisContainer, {
-        theme: 'outline', size: 'large', width: 340,
-        text: 'signin_with', shape: 'rectangular', logo_alignment: 'left'
-      });
-      googleInitialized = true;
-    } catch(e){
-      console.warn('GIS init failed:', e);
-    }
-  }
+  CleanVoiceAuth.initGoogleButton('gisContainer', (err, user) => {
+    if (err) { showError('Google sign-in failed: ' + err.message); return; }
+    redirectDashboard();
+  });
 
-  // Try GIS with retry
-  function tryGis(){
-    if (typeof google !== 'undefined' && google.accounts) {
-      initGoogle();
-      return true;
-    }
-    return false;
-  }
-  if (!tryGis()){
-    const check = setInterval(() => {
-      if (tryGis()) clearInterval(check);
-    }, 300);
-    setTimeout(() => clearInterval(check), 5000);
-  }
-
-  // Fallback if GIS fails after 5s
+  // Fallback if GIS doesn't render after 5s
   setTimeout(() => {
-    if (googleInitialized) return;
     if (gisContainer.children.length > 0) return;
-    gisContainer.innerHTML = '<button class="google-btn" id="googleFallbackBtn">' +
+    gisContainer.innerHTML = '<button class="google-btn-fallback" id="googleFallbackBtn">' +
       '<svg width="22" height="22" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>' +
-      '<span class="g-label">Continue as Guest</span></button>';
+      '<span>Continue with Google</span></button>';
     document.getElementById('googleFallbackBtn').onclick = async () => {
       await CleanVoiceAuth.signInWithGoogle();
       redirectDashboard();
@@ -232,7 +200,7 @@
     const show = !emailForm.classList.contains('visible');
     if (show) setMode(false);
     emailForm.classList.toggle('visible');
-    emailToggleBtn.textContent = show ? 'Use Google instead' : 'Sign in with email instead';
+    emailToggleBtn.textContent = show ? 'Use Google instead' : 'Continue with Email';
   };
 
   // ---- Email sign-up/sign-in ----
@@ -252,6 +220,7 @@
     }
     errorEl.classList.remove('visible');
     emailSignInBtn.disabled = true;
+    emailSignInBtn.innerHTML = '<span class="spinner"></span>';
     try {
       if (isSignUp){
         await CleanVoiceAuth.signUp(email, password);
@@ -263,6 +232,25 @@
       showError(err.message);
     }
     emailSignInBtn.disabled = false;
+    emailSignInBtn.textContent = isSignUp ? 'Create account' : 'Sign in';
+  };
+
+  // Enter key to submit
+  passwordInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') emailSignInBtn.click();
+  });
+  emailInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') passwordInput.focus();
+  });
+
+  // Forgot password
+  forgotBtn.onclick = () => {
+    const email = emailInput.value.trim();
+    if (!email) {
+      showError('Please enter your email address first.');
+      return;
+    }
+    showError('Password reset is not yet available in this browser-only version. Please sign in with Google or create a new account.');
   };
 
   createLink.onclick = () => setMode(!isSignUp);

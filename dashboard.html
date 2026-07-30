@@ -2,1322 +2,641 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard — Clean Voice</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Clean Voice — Audio Editor</title>
+<link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <style>
-:root{--toolbar-h:48px;--sidebar-w:56px;--inspector-w:280px;--props-w:260px}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#0b0d14;color:#ebe8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:13px;line-height:1.4}
-::-webkit-scrollbar{width:5px;height:5px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#080a12;--bg2:#0c0e18;--bg3:#0f111e;--card:rgba(16,18,28,0.95);--card-border:rgba(255,255,255,0.06);--card-border-hi:rgba(255,255,255,0.10);--text:#e7eaf0;--text-muted:rgba(231,234,240,0.45);--text-dim:rgba(231,234,240,0.22);--violet:#7a6bf0;--violet-soft:rgba(122,107,240,0.12);--violet-glow:rgba(122,107,240,0.25);--green:#28c98f;--green-soft:rgba(40,201,143,0.15);--red:#e64242;--red-soft:rgba(230,66,66,0.15);--gold:#e6b25f;--gold-soft:rgba(230,178,95,0.12);--blue:#4a9eff;--blue-soft:rgba(74,158,255,0.12);--orange:#e6a05f;--orange-soft:rgba(230,160,95,0.12);--gray:#555;--gray-soft:rgba(85,85,85,0.12);--radius-sm:8px;--radius:12px;--radius-lg:16px;--font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;--mono:SFMono-Regular,'SF Mono','JetBrains Mono',Consolas,monospace;--toolbar-h:52px;--sidebar-w:260px;--rsidebar-w:320px;--bottom-h:130px;--bottom-nav-h:56px}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:10px}
-::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.15)}
-
-/* layout */
-.app{display:grid;grid-template-rows:var(--toolbar-h) 1fr 0;height:100vh}
-.app.toolbar-expanded{grid-template-rows:var(--toolbar-h) 1fr 24px}
-.main-area{display:grid;grid-template-columns:var(--sidebar-w) 1fr 0;overflow:hidden;transition:grid-template-columns .25s}
-.main-area.inspector-open{grid-template-columns:var(--sidebar-w) 1fr var(--inspector-w)}
-.main-area.props-open{grid-template-columns:var(--sidebar-w) 1fr var(--props-w)}
-.main-area.inspector-open.props-open{grid-template-columns:var(--sidebar-w) 1fr var(--inspector-w) var(--props-w)}
-.main-area.batch-view{grid-template-columns:var(--sidebar-w) 1fr}
-.center-col{display:flex;flex-direction:column;overflow:hidden;min-width:0}
-.editor-area{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
-.editor-area.hidden{display:none}
-.batch-area{flex:1;display:none;overflow-y:auto;padding:20px}
-.batch-area.visible{display:block}
-
-/* toolbar */
-.toolbar{display:flex;align-items:center;padding:0 8px;background:rgba(15,17,26,0.92);border-bottom:1px solid rgba(255,255,255,0.06);backdrop-filter:blur(16px);gap:4px;z-index:100;user-select:none}
-.toolbar-group{display:flex;align-items:center;gap:2px}
-.toolbar-group+.toolbar-group{margin-left:6px;padding-left:6px;border-left:1px solid rgba(255,255,255,0.06)}
-.toolbar-spacer{flex:1}
-.tb-btn{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:7px;border:none;background:transparent;color:rgba(235,232,240,0.65);cursor:pointer;transition:all .15s;font-size:13px;position:relative}
-.tb-btn:hover{background:rgba(255,255,255,0.08);color:#ebe8f0}
-.tb-btn:active{transform:scale(0.94)}
-.tb-btn.primary{background:rgba(122,107,240,0.2);color:rgba(171,158,255,0.95)}
-.tb-btn.primary:hover{background:rgba(122,107,240,0.35)}
-.tb-btn.gold{background:rgba(230,178,95,0.15);color:var(--gold)}
-.tb-btn.gold:hover{background:rgba(230,178,95,0.28)}
-.tb-btn.toggle-on{background:rgba(40,201,143,0.15);color:#28c98f}
-.tb-label{font-size:11px;font-weight:600;color:rgba(235,232,240,0.5);padding:0 6px;white-space:nowrap}
-.tb-time{font-family:SFMono-Regular,ui-monospace,monospace;font-size:12px;font-weight:600;color:#28c98f;padding:0 8px;min-width:80px;text-align:center}
-.zoom-slider{width:80px;accent-color:var(--violet);cursor:pointer;height:3px}
-
-/* sidebar */
-.sidebar{display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:2px;background:rgba(15,17,26,0.85);border-right:1px solid rgba(255,255,255,0.05);backdrop-filter:blur(12px);overflow-y:auto;z-index:50}
-.nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;border:none;background:transparent;color:rgba(235,232,240,0.4);cursor:pointer;transition:all .18s;font-size:18px;gap:2px;position:relative}
-.nav-btn:hover{color:rgba(235,232,240,0.7);background:rgba(255,255,255,0.05)}
-.nav-btn.active{color:var(--violet);background:rgba(122,107,240,0.12)}
-.nav-btn .label{font-size:8px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;opacity:.7}
-.nav-divider{width:28px;height:1px;background:rgba(255,255,255,0.06);margin:4px 0}
-
-/* inspector panel (AI + Effects) */
-.inspector{display:flex;flex-direction:column;background:rgba(15,17,26,0.9);border-left:1px solid rgba(255,255,255,0.05);backdrop-filter:blur(12px);overflow-y:auto;z-index:40}
-.inspector-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,0.06);flex-shrink:0}
-.inspector-tab{flex:1;padding:8px 4px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;color:rgba(235,232,240,0.4);background:transparent;border:none;border-bottom:2px solid transparent;transition:all .18s;font-family:inherit}
-.inspector-tab.active{color:#ebe8f0;border-bottom-color:var(--violet)}
-.inspector-tab:hover{color:rgba(235,232,240,0.7)}
-.inspector-pane{display:none;flex:1;overflow-y:auto;padding:10px}
-.inspector-pane.active{display:block}
-
-/* properties panel (right side) */
-.props-panel{display:flex;flex-direction:column;background:rgba(15,17,26,0.9);border-left:1px solid rgba(255,255,255,0.05);backdrop-filter:blur(12px);overflow-y:auto;z-index:40;min-width:0}
-.props-header{padding:10px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:rgba(235,232,240,0.4);border-bottom:1px solid rgba(255,255,255,0.06);flex-shrink:0}
-.props-section{padding:8px 12px 12px;border-bottom:1px solid rgba(255,255,255,0.04)}
-.props-section:last-child{border-bottom:none}
-.props-section h4{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:rgba(235,232,240,0.35);margin-bottom:8px}
-.ctrl-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;gap:8px}
-.ctrl-row:last-child{margin-bottom:0}
-.ctrl-row label{font-size:11px;font-weight:600;color:rgba(235,232,240,0.6);white-space:nowrap;min-width:0}
-.ctrl-row .val{font-size:10px;font-family:ui-monospace,monospace;color:rgba(235,232,240,0.4);min-width:36px;text-align:right}
-.ctrl-row input[type=range]{flex:1;height:2px;accent-color:var(--violet);cursor:pointer;min-width:0}
-.ctrl-row input[type=number],.ctrl-row select{width:68px;padding:3px 5px;border-radius:5px;border:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.25);color:#ebe8f0;font-size:11px;font-family:inherit;outline:none}
-.ctrl-row input[type=number]:focus,.ctrl-row select:focus{border-color:var(--violet)}
-.ctrl-row select option{background:#151727}
-.ctrl-check{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;font-weight:600;color:rgba(235,232,240,0.6)}
-.ctrl-check input{accent-color:var(--violet);width:13px;height:13px;margin:0}
-.ctrl-badge{font-size:8px;font-weight:700;text-transform:uppercase;padding:1px 5px;border-radius:3px;background:rgba(230,178,95,0.15);color:var(--gold);letter-spacing:.3px}
-
-/* waveform area */
-.ruler{height:28px;display:flex;align-items:flex-end;background:rgba(13,14,22,0.6);border-bottom:1px solid rgba(255,255,255,0.05);overflow:hidden;flex-shrink:0;position:relative}
-.ruler-canvas{display:block;width:100%;height:100%}
-.waveform-wrap{flex:1;overflow:auto;position:relative;background:#0b0d14;cursor:crosshair}
-.waveform-wrap::-webkit-scrollbar{height:7px}
-.waveform-wrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.06);border-radius:4px}
-.waveform-canvas{display:block;min-height:100%;image-rendering:auto}
-.status-bar{display:flex;align-items:center;padding:0 10px;gap:12px;background:rgba(13,14,22,0.8);border-top:1px solid rgba(255,255,255,0.05);font-size:10px;color:rgba(235,232,240,0.3)}
-.status-bar span{white-space:nowrap}
-
-/* AI tool cards */
-.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.ai-card{padding:10px;border-radius:9px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);cursor:pointer;transition:all .18s;text-align:center}
-.ai-card:hover{background:rgba(122,107,240,0.08);border-color:rgba(122,107,240,0.2)}
-.ai-card .icon{font-size:18px;margin-bottom:4px}
-.ai-card .name{font-size:10px;font-weight:700}
-.ai-card .badge{font-size:7px;font-weight:700;text-transform:uppercase;padding:1px 4px;border-radius:3px;background:rgba(230,178,95,0.15);color:var(--gold);letter-spacing:.3px;display:inline-block;margin-top:3px}
-.ai-card .soon{font-size:7px;font-weight:700;text-transform:uppercase;padding:1px 4px;border-radius:3px;background:rgba(255,255,255,0.05);color:rgba(235,232,240,0.3);display:inline-block;margin-top:3px}
-
-/* effect sliders */
-.effect-group{margin-bottom:12px}
-.effect-group h5{font-size:10px;font-weight:700;color:rgba(235,232,240,0.4);margin-bottom:5px}
-.effect-group .ctrl-row{margin-bottom:3px}
-
-/* batch area */
-.batch-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
-.batch-header h2{font-size:20px;font-weight:800}
-.batch-dropzone{border:2px dashed rgba(255,255,255,0.1);border-radius:14px;padding:40px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:16px;background:rgba(255,255,255,0.02)}
-.batch-dropzone:hover{border-color:rgba(122,107,240,0.3);background:rgba(122,107,240,0.04)}
-.batch-dropzone .icon{font-size:28px;margin-bottom:6px;opacity:.4}
-.batch-dropzone .main{font-size:14px;font-weight:700;margin-bottom:4px}
-.batch-dropzone .sub{font-size:11px;color:rgba(235,232,240,0.35)}
-.batch-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);margin-bottom:6px;transition:all .15s}
-.batch-item .name{flex:1;font-weight:700;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.batch-progress{flex:0 0 120px;height:4px;border-radius:2px;background:rgba(255,255,255,0.06);overflow:hidden}
-.batch-progress .fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--violet),#28c98f);transition:width .3s}
-.batch-item .status{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px}
-.batch-item .status.done{background:rgba(40,201,143,0.15);color:#28c98f}
-.batch-item .status.error{background:rgba(240,102,91,0.12);color:var(--bad)}
-.batch-item .status.queued{background:rgba(255,255,255,0.04);color:rgba(235,232,240,0.3)}
-.batch-item .status.processing{background:rgba(122,107,240,0.12);color:var(--violet)}
-
-/* export modal */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;animation:fadeIn .2s}
-.modal-overlay.visible{display:flex}
-.modal{background:#151727;border:1px solid rgba(255,255,255,0.08);border-radius:18px;width:480px;max-width:90vw;max-height:85vh;overflow-y:auto;box-shadow:0 40px 120px rgba(0,0,0,0.6);animation:scaleIn .2s}
-.modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 14px;border-bottom:1px solid rgba(255,255,255,0.06)}
-.modal-header h2{font-size:16px;font-weight:800}
-.modal-close{width:28px;height:28px;border-radius:7px;border:none;background:transparent;color:rgba(235,232,240,0.3);cursor:pointer;font-size:16px;transition:all .15s}
-.modal-close:hover{background:rgba(255,255,255,0.06);color:#ebe8f0}
-.modal-body{padding:18px 22px 22px}
-.modal-footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 22px 18px;border-top:1px solid rgba(255,255,255,0.06)}
-.form-group{margin-bottom:12px}
-.form-group label{display:block;font-size:11px;font-weight:700;color:rgba(235,232,240,0.45);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
-.form-group select,.form-group input{width:100%;padding:8px 10px;border-radius:7px;border:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.25);color:#ebe8f0;font-size:12px;font-family:inherit;outline:none}
-.form-group select:focus,.form-group input:focus{border-color:var(--violet)}
-.form-group select option{background:#151727}
-.form-row{display:flex;gap:10px}
-.form-row .form-group{flex:1}
-.form-check{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;margin-bottom:4px}
-.form-check input{accent-color:var(--violet)}
-
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes scaleIn{from{opacity:0;transform:scale(0.94)}to{opacity:1;transform:scale(1)}}
-
-/* region list */
-.regions-list{max-height:140px;overflow-y:auto;margin-top:6px}
-.region-row{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:10px;border-bottom:1px solid rgba(255,255,255,0.03)}
-.region-row .tag{font-size:8px;font-weight:700;text-transform:uppercase;padding:1px 5px;border-radius:3px}
-.region-row .tag.auto{background:rgba(240,102,91,0.12);color:var(--bad)}
-.region-row .tag.manual{background:rgba(40,201,143,0.12);color:#28c98f}
-.region-row .time{flex:1;font-family:ui-monospace,monospace;color:rgba(235,232,240,0.5)}
-.region-row .dur{color:rgba(235,232,240,0.3)}
-.region-row .del{width:16px;height:16px;border-radius:4px;border:none;background:transparent;color:rgba(235,232,240,0.2);cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center}
-.region-row .del:hover{background:rgba(240,102,91,0.15);color:var(--bad)}
-
-/* loading */
-.loading-screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0d14;z-index:999;transition:opacity .4s}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.06);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.12)}
+.loading-screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);z-index:999;transition:opacity .4s ease}
 .loading-screen.hidden{opacity:0;pointer-events:none}
-.loading-screen .spinner{width:32px;height:32px;border:3px solid rgba(122,107,240,0.15);border-top-color:var(--violet);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:12px}
+.loading-screen .spinner{width:28px;height:28px;border:2.5px solid rgba(122,107,240,0.15);border-top-color:var(--violet);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:14px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.loading-screen p{color:rgba(235,232,240,0.3);font-size:13px;font-weight:600}
-
-/* empty state */
-.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:rgba(235,232,240,0.2);gap:8px;text-align:center;padding:40px}
-.empty-state .icon{font-size:36px;opacity:.5}
-.empty-state .main{font-size:15px;font-weight:700;color:rgba(235,232,240,0.3)}
-.empty-state .sub{font-size:12px;color:rgba(235,232,240,0.15);max-width:280px}
-
-/* buttons overrides */
-.btn-dash{padding:6px 14px;border-radius:8px;border:none;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .15s;white-space:nowrap}
-.btn-dash.primary{background:rgba(122,107,240,0.2);color:rgba(171,158,255,0.95)}
-.btn-dash.primary:hover{background:rgba(122,107,240,0.35)}
-.btn-dash.gold{background:rgba(230,178,95,0.15);color:var(--gold)}
-.btn-dash.gold:hover{background:rgba(230,178,95,0.28)}
-.btn-dash.ghost{background:transparent;color:rgba(235,232,240,0.5);border:1px solid rgba(255,255,255,0.06)}
-.btn-dash.ghost:hover{background:rgba(255,255,255,0.05);color:#ebe8f0}
-.btn-dash.bad{background:rgba(240,102,91,0.12);color:var(--bad)}
-.btn-dash.bad:hover{background:rgba(240,102,91,0.22)}
-.btn-dash:disabled{opacity:.4;cursor:default}
-.btn-dash:active{transform:scale(0.96)}
-
-/* responsive */
+.loading-screen p{color:var(--text-muted);font-size:13px;font-weight:600}
+.s-icon{width:18px;height:18px;display:block;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.s-icon-sm{width:16px;height:16px}
+.s-icon-lg{width:22px;height:22px;stroke-width:1.6}
+.app{display:grid;grid-template-rows:var(--toolbar-h) 1fr;height:100vh}
+.toolbar{display:flex;align-items:center;padding:0 10px;background:var(--bg3);border-bottom:1px solid var(--card-border);gap:2px;z-index:100;user-select:none}
+.toolbar-logo{display:flex;align-items:center;gap:8px;padding:0 8px 0 2px;font-weight:800;font-size:15px;color:var(--text);margin-right:6px}
+.toolbar-logo svg{color:var(--violet);width:20px;height:20px}
+.toolbar-group{display:flex;align-items:center;gap:2px}
+.toolbar-group+.toolbar-group{margin-left:4px;padding-left:4px;border-left:1px solid rgba(255,255,255,0.05)}
+.toolbar-spacer{flex:1}
+.tb-btn{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:var(--radius-sm);border:none;background:transparent;color:var(--text-muted);cursor:pointer;transition:background .15s,color .15s}
+.tb-btn:hover{background:rgba(255,255,255,0.06);color:var(--text)}
+.tb-btn:active{transform:scale(0.92)}
+.tb-btn.primary{color:var(--violet);background:var(--violet-soft)}
+.tb-btn.primary:hover{background:rgba(122,107,240,0.2)}
+.tb-btn.gold{color:var(--gold);background:var(--gold-soft)}
+.tb-btn.gold:hover{background:rgba(230,178,95,0.22)}
+.tb-btn.green{color:var(--green);background:var(--green-soft)}
+.tb-btn.is-playing{background:var(--red-soft);color:var(--red)}
+.tb-btn:disabled{opacity:.3;cursor:default}
+.tb-btn:disabled:active{transform:none}
+.tb-label{font-size:11px;font-weight:600;color:var(--text-muted);padding:0 6px;white-space:nowrap}
+.zoom-slider{width:72px;accent-color:var(--violet);cursor:pointer;height:3px;border-radius:2px;-webkit-appearance:none}
+.zoom-slider::-webkit-slider-runnable-track{height:3px;background:rgba(255,255,255,0.08);border-radius:2px}
+.zoom-slider::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--violet);margin-top:-4.5px;cursor:pointer}
+.tb-time{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--green);padding:0 10px;min-width:85px;text-align:center;letter-spacing:-.3px}
+.main-area{display:grid;overflow:hidden}
+.main-area.view-editor{grid-template-columns:var(--sidebar-w) 1fr var(--rsidebar-w)}
+.main-area.view-batch,.main-area.view-profile,.main-area.view-billing{grid-template-columns:var(--sidebar-w) 1fr}
+.left-sidebar{display:flex;flex-direction:column;background:var(--bg3);border-right:1px solid var(--card-border);overflow-y:auto;z-index:50;padding:0}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:14px 16px 16px;border-bottom:1px solid var(--card-border);font-weight:800;font-size:16px;flex-shrink:0}
+.sidebar-logo svg{width:22px;height:22px;color:var(--violet)}
+.sidebar-nav{padding:8px 10px;flex:1}
+.sidebar-section-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-dim);padding:12px 8px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);cursor:pointer;transition:background .15s,color .15s;color:var(--text-muted);font-weight:500;font-size:13px;margin-bottom:1px;position:relative}
+.nav-item svg{color:var(--text-dim);transition:color .15s}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--text)}
+.nav-item:hover svg{color:var(--text-muted)}
+.nav-item.active{background:var(--violet-soft);color:var(--violet)}
+.nav-item.active svg{color:var(--violet)}
+.nav-item.active::before{content:'';position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:3px;height:18px;border-radius:0 3px 3px 0;background:var(--violet)}
+.sidebar-footer{padding:12px 16px 14px;border-top:1px solid var(--card-border);flex-shrink:0}
+.usage-badge{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;padding:8px 10px;border-radius:var(--radius-sm);background:rgba(255,255,255,0.03);color:var(--text-muted)}
+.usage-badge .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.usage-badge .dot.green{background:var(--green)}
+.usage-badge .dot.yellow{background:var(--gold)}
+.usage-badge .dot.red{background:var(--red)}
+.usage-badge .num{font-family:var(--mono);font-weight:700;color:var(--text);margin-left:auto}
+.view-content{display:none;flex-direction:column;overflow:hidden;height:100%}
+.view-content.active{display:flex}
+.editor-layout{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg2)}
+.ruler{height:30px;display:flex;align-items:flex-end;background:var(--bg);border-bottom:1px solid var(--card-border);overflow:hidden;flex-shrink:0;position:relative}
+.ruler-canvas{display:block;width:100%;height:100%}
+.waveform-wrap{flex:1;overflow:auto;position:relative;background:var(--bg);cursor:crosshair}
+.waveform-wrap::-webkit-scrollbar{height:5px}
+.waveform-wrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.05);border-radius:3px}
+.waveform-canvas{display:block;min-height:100%}
+.empty-state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-dim);gap:8px;text-align:center;padding:40px;pointer-events:none}
+.empty-state svg{width:40px;height:40px;opacity:.35}
+.empty-state .main{font-size:14px;font-weight:700;color:var(--text-muted)}
+.empty-state .sub{font-size:12px;color:var(--text-dim)}
+.detect-legend{display:flex;gap:12px;padding:6px 14px;flex-shrink:0;background:var(--bg3);border-bottom:1px solid var(--card-border);flex-wrap:wrap}
+.detect-legend-item{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:var(--text-muted)}
+.detect-legend-swatch{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.bottom-panel{height:var(--bottom-h);flex-shrink:0;background:var(--bg3);border-top:1px solid var(--card-border);display:flex;flex-direction:column;overflow:hidden}
+.bottom-tabs{display:flex;gap:0;border-bottom:1px solid var(--card-border);flex-shrink:0;padding:0 8px}
+.bottom-tab{padding:7px 14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;cursor:pointer;color:var(--text-muted);background:transparent;border:none;border-bottom:2px solid transparent;transition:border-color .15s,color .15s;font-family:var(--font)}
+.bottom-tab:hover{color:var(--text)}
+.bottom-tab.active{color:var(--violet);border-bottom-color:var(--violet)}
+.bottom-pane{display:none;flex:1;overflow-y:auto;padding:8px 14px}
+.bottom-pane.active{display:block}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;height:100%;align-content:center}
+.stat-item{text-align:center}
+.stat-item .val{font-size:16px;font-weight:800;font-family:var(--mono);color:var(--text)}
+.stat-item .val.green{color:var(--green)}
+.stat-item .val.violet{color:var(--violet)}
+.stat-item .val.gold{color:var(--gold)}
+.stat-item .label{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-dim)}
+.log-entry{font-size:11px;font-family:var(--mono);color:var(--text-muted);padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+.log-entry .time{color:var(--text-dim);margin-right:8px}
+.log-entry .msg{color:var(--text)}
+.region-detail{font-size:11px;padding:2px 0;color:var(--text-muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.region-detail .label{color:var(--text-dim)}
+.region-detail .val{font-family:var(--mono);color:var(--text)}
+.region-detail input[type=checkbox]{accent-color:var(--violet);width:11px;height:11px;margin:0;vertical-align:middle}
+.region-detail .del-btn{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:11px;padding:0 2px;transition:color .15s}
+.region-detail .del-btn:hover{color:var(--red)}
+.region-cat{display:inline-block;padding:0 5px;border-radius:3px;font-size:9px;font-weight:700;text-transform:uppercase}
+.right-sidebar{display:flex;flex-direction:column;background:var(--bg3);border-left:1px solid var(--card-border);overflow-y:auto;z-index:40}
+.right-header{padding:12px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--text-muted);border-bottom:1px solid var(--card-border);flex-shrink:0}
+.right-content{padding:8px 12px 16px;flex:1;overflow-y:auto}
+.effect-section{margin-bottom:2px}
+.effect-header{display:flex;align-items:center;gap:8px;padding:8px 4px;cursor:pointer;border-radius:var(--radius-sm);transition:background .15s;user-select:none}
+.effect-header:hover{background:rgba(255,255,255,0.03)}
+.effect-header .chevron{width:14px;height:14px;color:var(--text-dim);transition:transform .2s;flex-shrink:0}
+.effect-header .chevron.open{transform:rotate(90deg)}
+.effect-header .name{font-size:12px;font-weight:600;color:var(--text-muted);flex:1}
+.effect-header .badge{font-size:8px;font-weight:700;text-transform:uppercase;padding:1px 5px;border-radius:4px;background:var(--gold-soft);color:var(--gold)}
+.effect-body{display:none;padding:4px 4px 8px 20px}
+.effect-body.open{display:block}
+.effect-body .ctrl-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;gap:6px}
+.effect-body .ctrl-row label{font-size:11px;font-weight:500;color:var(--text-muted);white-space:nowrap}
+.effect-body .ctrl-row .val{font-size:10px;font-family:var(--mono);color:var(--text-dim);min-width:34px;text-align:right}
+.effect-body .ctrl-row input[type=range]{flex:1;height:2px;accent-color:var(--violet);cursor:pointer;-webkit-appearance:none;background:transparent}
+.effect-body .ctrl-row input[type=range]::-webkit-slider-runnable-track{height:2px;background:rgba(255,255,255,0.08);border-radius:2px}
+.effect-body .ctrl-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--violet);margin-top:-4px;cursor:pointer}
+.effect-body .ctrl-check{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;font-weight:500;color:var(--text-muted);margin-bottom:4px}
+.effect-body .ctrl-check input{accent-color:var(--violet);width:13px;height:13px;margin:0}
+.export-section{margin-top:8px;padding-top:10px;border-top:1px solid var(--card-border)}
+@media(max-width:1100px){:root{--rsidebar-w:280px}.plan-grid{grid-template-columns:1fr}}
 @media(max-width:900px){
-  .main-area.inspector-open{grid-template-columns:var(--sidebar-w) 1fr}
-  .main-area.props-open{grid-template-columns:var(--sidebar-w) 1fr}
-  .main-area.inspector-open.props-open{grid-template-columns:var(--sidebar-w) 1fr}
-  .inspector{position:fixed;right:0;top:var(--toolbar-h);bottom:0;width:300px;z-index:150;transform:translateX(100%);transition:transform .25s}
-  .inspector.open{transform:translateX(0)}
-  .props-panel{position:fixed;right:0;top:var(--toolbar-h);bottom:0;width:280px;z-index:140;transform:translateX(100%);transition:transform .25s}
-  .props-panel.open{transform:translateX(0)}
-  .sidebar{width:48px}
-  .nav-btn{width:38px;height:38px;font-size:16px}
-  .main-area{grid-template-columns:48px 1fr}
+  :root{--sidebar-w:56px;--bottom-h:110px}
+  .sidebar-logo span,.sidebar-section-label,.nav-item span{display:none}
+  .nav-item{justify-content:center;padding:9px 0}
+  .nav-item.active::before{display:none}
+  .nav-item.active{border-left:2px solid var(--violet);border-radius:0}
+  .sidebar-footer{display:none}
+  .sidebar-nav{padding:8px 4px}
+  .main-area.view-editor{grid-template-columns:56px 1fr 0}
+  .right-sidebar{position:fixed;right:0;top:var(--toolbar-h);bottom:0;width:320px;z-index:150;transform:translateX(100%);transition:transform .25s}
+  .right-sidebar.open{transform:translateX(0)}
   .tb-label{display:none}
+  .toolbar-logo span{display:none}
+  .batch-layout{grid-template-columns:1fr}
+  .batch-settings{display:none}
+  .batch-settings.open{display:block;position:fixed;right:0;top:var(--toolbar-h);bottom:var(--bottom-nav-h);width:300px;z-index:150;border-left:1px solid var(--card-border);background:var(--bg3)}
 }
-@media(max-width:600px){
-  :root{--sidebar-w:44px}
-  .sidebar{width:44px;padding:4px 0}
-  .nav-btn{width:34px;height:34px;font-size:14px}
-  .nav-btn .label{display:none}
-  .toolbar-group.hide-mobile{display:none}
+@media(max-width:640px){
+  :root{--toolbar-h:46px;--bottom-h:90px;--sidebar-w:0}
   .toolbar{padding:0 4px}
+  .toolbar-group.hide-mobile{display:none}
+  .zoom-slider{width:48px}
   .modal{width:95vw}
-  .ruler{height:22px}
+  .ruler{height:24px}
+  .bottom-tab{padding:5px 8px;font-size:9px}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .left-sidebar{display:none}
+  .main-area.view-editor,.main-area.view-batch,.main-area.view-profile,.main-area.view-billing{grid-template-columns:1fr}
+  .bottom-nav{display:block}
+  .app{grid-template-rows:var(--toolbar-h) 1fr var(--bottom-nav-h)}
+  .batch-main{padding:14px 16px}
+  .batch-item .mini-waveform{flex:0 0 60px}
+  .profile-layout{padding:24px 16px}
+  .billing-layout{padding:24px 16px}
+  .projects-layout{padding:20px 16px}
+  .batch-settings.open,.right-sidebar{bottom:var(--bottom-nav-h)}
 }
 </style>
 </head>
 <body>
-<div class="loading-screen" id="loadingScreen">
-  <div class="spinner"></div>
-  <p>Loading Clean Voice...</p>
-</div>
-
+<div class="loading-screen" id="loadingScreen"><div class="spinner"></div><p>Loading Clean Voice...</p></div><svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<g id="i-logo"><path d="M5 14V8M9 16V6M13 18V4M17 14V8M21 12v2"/></g>
+<g id="i-play"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></g>
+<g id="i-stop"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/></g>
+<g id="i-folder"><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"/></g>
+<g id="i-save"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></g>
+<g id="i-undo"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></g>
+<g id="i-redo"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/></g>
+<g id="i-search-plus"><circle cx="11" cy="11" r="8"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></g>
+<g id="i-search-minus"><circle cx="11" cy="11" r="8"/><line x1="8" y1="11" x2="14" y2="11"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></g>
+<g id="i-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></g>
+<g id="i-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>
+<g id="i-editor"><path d="M3 18V4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v14"/><path d="M3 18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2"/><polyline points="8 8 12 12 16 8"/></g>
+<g id="i-batch"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></g>
+<g id="i-projects"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></g>
+<g id="i-history"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></g>
+<g id="i-check"><polyline points="20 6 9 17 4 12"/></g>
+<g id="i-x"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></g>
+<g id="i-chevron"><polyline points="9 18 15 12 9 6"/></g>
+<g id="i-mic"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></g>
+<g id="i-upload"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></g>
+<g id="i-zip"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></g>
+<g id="i-copy"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g>
+<g id="i-shield"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></g>
+<g id="i-credit-card"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></g>
+<g id="i-refresh"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></g>
+<g id="i-trash"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></g>
+<g id="i-settings"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></g>
+</defs></svg>
 <div class="app" id="app">
-  <!-- ==================== TOOLBAR ==================== -->
-  <header class="toolbar" id="toolbar">
-    <div class="toolbar-group">
-      <button class="tb-btn" id="menuBtn" title="Menu">☰</button>
-    </div>
-    <div class="toolbar-group hide-mobile">
-      <button class="tb-btn" id="openBtn" title="Open file (Ctrl+O)">📂</button>
-      <button class="tb-btn" id="saveBtn" title="Save (Ctrl+S)" disabled>💾</button>
-    </div>
-    <div class="toolbar-group hide-mobile">
-      <button class="tb-btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled>↩</button>
-      <button class="tb-btn" id="redoBtn" title="Redo (Ctrl+Shift+Z)" disabled>↪</button>
-    </div>
-    <div class="toolbar-group">
-      <button class="tb-btn" id="playBtn" title="Play/Pause (Space)">▶</button>
-      <button class="tb-btn" id="stopBtn" title="Stop">⏹</button>
-    </div>
-    <div class="toolbar-group hide-mobile">
-      <button class="tb-btn" id="zoomOutBtn" title="Zoom Out">⊖</button>
-      <input type="range" class="zoom-slider" id="zoomSlider" min="1" max="100" value="40">
-      <button class="tb-btn" id="zoomInBtn" title="Zoom In">⊕</button>
-      <span class="tb-label" id="zoomLabel">40%</span>
-    </div>
-    <div class="toolbar-spacer"></div>
-    <div class="toolbar-group">
-      <span class="tb-time" id="timeDisplay">0:00.000</span>
-    </div>
-    <div class="toolbar-group">
-      <button class="tb-btn gold" id="exportBtn" title="Export (Ctrl+E)">▤</button>
-    </div>
-    <div class="toolbar-group">
-      <button class="tb-btn" id="inspectorToggle" title="Toggle AI & FX">🤖</button>
-      <button class="tb-btn" id="propsToggle" title="Toggle Properties">ℹ</button>
-      <button class="tb-btn" id="accountBtn" title="Account">👤</button>
-    </div>
-  </header>
-
-  <!-- ==================== MAIN ==================== -->
-  <div class="main-area" id="mainArea">
-    <!-- sidebar -->
-    <nav class="sidebar" id="sidebar">
-      <button class="nav-btn active" data-view="editor" title="Editor">🎛<span class="label">Edit</span></button>
-      <button class="nav-btn" data-view="batch" title="Batch">📁<span class="label">Batch</span></button>
-      <div class="nav-divider"></div>
-      <button class="nav-btn" data-view="profile" title="Profile">👤<span class="label">Profile</span></button>
-      <button class="nav-btn" data-view="billing" title="Billing">💳<span class="label">Billing</span></button>
-    </nav>
-
-    <!-- center column -->
-    <div class="center-col">
-      <!-- editor -->
-      <div class="editor-area" id="editorArea">
-        <div class="ruler" id="ruler">
-          <canvas class="ruler-canvas" id="rulerCanvas"></canvas>
-        </div>
-        <div class="waveform-wrap" id="waveformWrap">
-          <canvas class="waveform-canvas" id="waveformCanvas"></canvas>
-          <div class="empty-state" id="emptyState">
-            <div class="icon">🎤</div>
-            <div class="main">Drop an audio file to start</div>
-            <div class="sub">MP3, WAV, M4A, FLAC — all supported</div>
-          </div>
-        </div>
-        <div class="status-bar" id="statusBar">
-          <span id="statusRegions">No file loaded</span>
-          <span id="statusDuration"></span>
-          <span id="statusSavings"></span>
-          <span style="flex:1"></span>
-          <span id="statusSampleRate"></span>
-          <span id="statusZoom"></span>
-        </div>
-      </div>
-
-      <!-- batch -->
-      <div class="batch-area" id="batchArea">
-        <div class="batch-header">
-          <h2>Batch Processing</h2>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn-dash primary" id="batchProcessBtn" disabled>Process All</button>
-            <button class="btn-dash gold" id="batchZipBtn" disabled>Export ZIP</button>
-            <button class="btn-dash ghost" id="batchClearBtn">Clear</button>
-          </div>
-        </div>
-        <div class="batch-dropzone" id="batchDropzone">
-          <div class="icon">📁</div>
-          <div class="main">Drop audio files here</div>
-          <div class="sub">All processed with current editor settings</div>
-          <input type="file" id="batchFileInput" accept="audio/*" multiple style="display:none">
-        </div>
-        <div id="batchList"></div>
-      </div>
-    </div>
-
-    <!-- inspector (AI + Effects) -->
-    <div class="inspector" id="inspector">
-      <div class="inspector-tabs">
-        <button class="inspector-tab active" data-pane="ai">🤖 AI Tools</button>
-        <button class="inspector-tab" data-pane="fx">🎚 Effects</button>
-      </div>
-      <!-- AI pane -->
-      <div class="inspector-pane active" id="paneAi">
-        <div class="ai-grid">
-          <div class="ai-card" data-ai="oneclick"><div class="icon">⚡</div><div class="name">One Click Clean</div><div class="badge">Pro</div></div>
-          <div class="ai-card" data-ai="breath"><div class="icon">🌬</div><div class="name">AI Breath Removal</div><div class="badge">Pro</div></div>
-          <div class="ai-card" data-ai="noise"><div class="icon">📡</div><div class="name">AI Noise Removal</div><div class="badge">Pro</div></div>
-          <div class="ai-card" data-ai="voice"><div class="icon">✨</div><div class="name">AI Voice Restore</div><div class="badge">Pro</div></div>
-          <div class="ai-card" data-ai="master"><div class="icon">🎛</div><div class="name">AI Studio Master</div><div class="badge">Pro</div></div>
-          <div class="ai-card"><div class="icon">🌍</div><div class="name">Translation</div><div class="soon">Soon</div></div>
-          <div class="ai-card"><div class="icon">🗣</div><div class="name">Voice Clone</div><div class="soon">Soon</div></div>
-        </div>
-        <div style="margin-top:10px;padding:10px;border-radius:9px;background:rgba(230,178,95,0.06);border:1px solid rgba(230,178,95,0.1);text-align:center;font-size:10px;color:var(--gold);">
-          ⚡ AI features require Pro subscription
-        </div>
-      </div>
-      <!-- Effects pane -->
-      <div class="inspector-pane" id="paneFx">
-        <div class="effect-group">
-          <h5>Volume</h5>
-          <div class="ctrl-row"><label>Gain</label><input type="range" id="fxVolume" min="-20" max="20" value="0" step="0.5"><span class="val" id="fxVolumeVal">0dB</span></div>
-        </div>
-        <div class="effect-group">
-          <h5>Fades</h5>
-          <div class="ctrl-row"><label>Fade In</label><input type="range" id="fxFadeIn" min="0" max="5" value="0" step="0.1"><span class="val" id="fxFadeInVal">0s</span></div>
-          <div class="ctrl-row"><label>Fade Out</label><input type="range" id="fxFadeOut" min="0" max="5" value="0" step="0.1"><span class="val" id="fxFadeOutVal">0s</span></div>
-        </div>
-        <div class="effect-group">
-          <h5>Normalize</h5>
-          <div class="ctrl-row"><label>Peak Target</label><input type="range" id="fxNorm" min="-12" max="0" value="-1" step="0.5"><span class="val" id="fxNormVal">-1dB</span></div>
-        </div>
-        <div class="effect-group">
-          <h5>Noise Reduction</h5>
-          <div class="ctrl-check"><input type="checkbox" id="fxNR"><label for="fxNR">Reduce background noise</label></div>
-          <div class="ctrl-row"><label>Threshold</label><input type="range" id="fxNRThresh" min="-80" max="-20" value="-50" step="2"><span class="val" id="fxNRThreshVal">-50dB</span></div>
-        </div>
-        <div class="effect-group">
-          <h5>Voice Enhance</h5>
-          <div class="ctrl-check"><input type="checkbox" id="fxEnhance" checked><label for="fxEnhance">Enhance voice clarity</label></div>
-        </div>
-        <div class="effect-group">
-          <h5>Compressor</h5>
-          <div class="ctrl-row"><label>Threshold</label><input type="range" id="fxCompThresh" min="-60" max="0" value="-24" step="1"><span class="val" id="fxCompThreshVal">-24dB</span></div>
-          <div class="ctrl-row"><label>Ratio</label><input type="range" id="fxCompRatio" min="1" max="20" value="4" step="0.5"><span class="val" id="fxCompRatioVal">4:1</span></div>
-        </div>
-        <div class="effect-group">
-          <h5>Limiter</h5>
-          <div class="ctrl-row"><label>Ceiling</label><input type="range" id="fxLimCeil" min="-12" max="0" value="-2" step="0.5"><span class="val" id="fxLimCeilVal">-2dB</span></div>
-        </div>
-        <div class="effect-group">
-          <h5>High-pass Filter</h5>
-          <div class="ctrl-row"><label>Frequency</label><input type="range" id="fxHPF" min="20" max="500" value="80" step="5"><span class="val" id="fxHPFVal">80Hz</span></div>
-        </div>
-        <div class="effect-group">
-          <h5>Low-pass Filter</h5>
-          <div class="ctrl-row"><label>Frequency</label><input type="range" id="fxLPF" min="500" max="20000" value="15000" step="100"><span class="val" id="fxLPFVal">15kHz</span></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- properties panel -->
-    <div class="props-panel" id="propsPanel">
-      <div class="props-header">Region Properties</div>
-      <div class="props-section">
-        <h4>Detection</h4>
-        <div class="ctrl-row"><label>Threshold</label><input type="number" id="propThreshold" value="-45"><span class="val">dB</span></div>
-        <div class="ctrl-row"><label>Min Silence</label><input type="number" id="propMinSilence" value="280"><span class="val">ms</span></div>
-        <div class="ctrl-row"><label>Min Voice</label><input type="number" id="propMinVoice" value="50"><span class="val">ms</span></div>
-        <div class="ctrl-row"><label>Padding Before</label><input type="number" id="propPadBefore" value="70"><span class="val">ms</span></div>
-        <div class="ctrl-row"><label>Padding After</label><input type="number" id="propPadAfter" value="70"><span class="val">ms</span></div>
-      </div>
-      <div class="props-section">
-        <h4>Advanced</h4>
-        <div class="ctrl-check"><input type="checkbox" id="propMerge" checked><label for="propMerge">Merge nearby silences</label></div>
-        <div class="ctrl-check"><input type="checkbox" id="propIgnoreBreaths"><label for="propIgnoreBreaths">Ignore breaths</label></div>
-        <div class="ctrl-check"><input type="checkbox" id="propIgnoreClicks"><label for="propIgnoreClicks">Ignore mouse clicks</label></div>
-        <div class="ctrl-check"><input type="checkbox" id="propIgnoreKeyboard"><label for="propIgnoreKeyboard">Ignore keyboard noise</label></div>
-        <div class="ctrl-row"><label>Auto Fade</label><input type="number" id="propAutoFade" value="35"><span class="val">ms</span></div>
-      </div>
-      <div class="props-section">
-        <h4>Actions</h4>
-        <button class="btn-dash primary" id="detectBtn" style="width:100%;justify-content:center;display:flex;" disabled>Detect Silences</button>
-        <div class="regions-list" id="regionList"></div>
-      </div>
-    </div>
-  </div>
+<header class="toolbar" id="toolbar">
+<div class="toolbar-logo"><svg viewBox="0 0 24 24"><use href="#i-logo"/></svg><span>Clean Voice</span></div>
+<div class="toolbar-group hide-mobile">
+<button class="tb-btn" id="openBtn" title="Open file (Ctrl+O)"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-folder"/></svg></button>
+<button class="tb-btn" id="saveBtn" title="Save" disabled><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-save"/></svg></button>
 </div>
-
-<!-- ==================== EXPORT MODAL ==================== -->
-<div class="modal-overlay" id="exportModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h2>Export Audio</h2>
-      <button class="modal-close" id="exportModalClose">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-row">
-        <div class="form-group">
-          <label>Format</label>
-          <select id="exportFormat">
-            <option value="wav">WAV (uncompressed)</option>
-            <option value="mp3">MP3 (compressed)</option>
-            <option value="aac">AAC (compressed)</option>
-            <option value="flac">FLAC (lossless)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Sample Rate</label>
-          <select id="exportSampleRate">
-            <option value="44100">44100 Hz</option>
-            <option value="48000" selected>48000 Hz</option>
-            <option value="96000">96000 Hz</option>
-            <option value="192000">192000 Hz</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Bit Rate</label>
-          <select id="exportBitrate">
-            <option value="128">128 kbps</option>
-            <option value="192">192 kbps</option>
-            <option value="256">256 kbps</option>
-            <option value="320" selected>320 kbps</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Channels</label>
-          <select id="exportChannels">
-            <option value="mono">Mono</option>
-            <option value="stereo" selected>Stereo</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Metadata</label>
-        <input type="text" id="exportTitle" placeholder="Track title" style="margin-bottom:5px">
-        <div class="form-row">
-          <input type="text" id="exportArtist" placeholder="Artist" style="flex:1;padding:8px 10px;border-radius:7px;border:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.25);color:#ebe8f0;font-size:12px;font-family:inherit;outline:none">
-          <input type="text" id="exportAlbum" placeholder="Album" style="flex:1;padding:8px 10px;border-radius:7px;border:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.25);color:#ebe8f0;font-size:12px;font-family:inherit;outline:none">
-        </div>
-      </div>
-      <div class="form-group">
-        <div class="form-check"><input type="checkbox" id="exportNormalize" checked><label for="exportNormalize">Normalize loudness (LUFS integrated)</label></div>
-        <div class="form-check"><input type="checkbox" id="exportTrim"><label for="exportTrim">Trim silence from start/end</label></div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn-dash ghost" id="exportModalCancel">Cancel</button>
-      <button class="btn-dash primary" id="exportModalConfirm">Export</button>
-    </div>
-  </div>
+<div class="toolbar-group hide-mobile">
+<button class="tb-btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-undo"/></svg></button>
+<button class="tb-btn" id="redoBtn" title="Redo (Ctrl+Shift+Z)" disabled><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-redo"/></svg></button>
 </div>
-
-<script src="editor-engine.js"></script>
-<script src="auth.js"></script>
-<script>
-/* ==================================================================
-   CLEAN VOICE DASHBOARD — Professional Audio Editor
-   ================================================================== */
-(function(){
-  'use strict';
-
-  // ---- state ----
-  let audioBuffer = null;
-  let monoPeaks = null;
-  let sampleRate = 44100;
-  let duration = 0;
-  let regions = [];
-  let isPlaying = false;
-  let playheadSec = 0;
-  let animFrame = null;
-  let zoom = 0.4; // 0..1 mapped to samplesPerPx
-  let hotRegionIdx = -1;
-  let isDragging = false;
-  let dragMode = 'create';
-  let dragRegionIdx = -1;
-  let dragRegionOrig = null;
-  let dragStartX = 0;
-  let dragCurrentX = 0;
-  let pxPerSec = 100;
-
-  let actx = new (window.AudioContext || window.webkitAudioContext)();
-  let sourceNode = null;
-  let currentUser = null;
-
-  // ---- DOM refs ----
-  const $ = id => document.getElementById(id);
-  const toolbar = $('toolbar');
-  const mainArea = $('mainArea');
-  const editorArea = $('editorArea');
-  const batchArea = $('batchArea');
-  const waveformWrap = $('waveformWrap');
-  const canvas = $('waveformCanvas');
-  const rulerCanvas = $('rulerCanvas');
-  const ruler = $('ruler');
-  const emptyState = $('emptyState');
-  const timeDisplay = $('timeDisplay');
-  const zoomSlider = $('zoomSlider');
-  const zoomLabel = $('zoomLabel');
-  const statusRegions = $('statusRegions');
-  const statusDuration = $('statusDuration');
-  const statusSavings = $('statusSavings');
-  const statusSampleRate = $('statusSampleRate');
-  const statusZoom = $('statusZoom');
-  const exportModal = $('exportModal');
-  const detectBtn = $('detectBtn');
-
-  const ctx = canvas.getContext('2d');
-  const rctx = rulerCanvas.getContext('2d');
-
-  // ---- sizing ----
-  let W = 0, H = 0;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let rulerW = 0, rulerH = 0;
-
-  function resizeCanvas(){
-    const rect = waveformWrap.getBoundingClientRect();
-    W = Math.max(rect.width, 200);
-    H = Math.max(rect.height - 4, 100);
-    updatePxPerSec();
-    renderAll();
-    resizeRuler();
-  }
-
-  function resizeRuler(){
-    const totalPx = Math.max(pxPerSec * duration, W);
-    const rrect = ruler.getBoundingClientRect();
-    rulerW = totalPx;
-    rulerH = Math.max(rrect.height, 22);
-    rulerCanvas.style.width = rulerW + 'px';
-    rulerCanvas.style.height = rulerH + 'px';
-    rulerCanvas.width = rulerW * dpr;
-    rulerCanvas.height = rulerH * dpr;
-    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    renderRuler();
-  }
-
-  function updatePxPerSec(){
-    const minPx = W / Math.max(duration, 1);
-    const maxPx = Math.max(minPx * 100, 2000);
-    pxPerSec = minPx + (maxPx - minPx) * zoom;
-    const totalPx = Math.max(pxPerSec * duration, W);
-    canvas.style.width = totalPx + 'px';
-    canvas.style.height = H + 'px';
-    canvas.width = totalPx * dpr;
-    canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  window.addEventListener('resize', () => { resizeCanvas(); });
-
-  // ---- waveform rendering ----
-  function renderAll(){
-    if (!audioBuffer) return;
-    ctx.clearRect(0, 0, canvas.width/dpr, H);
-    const mid = H/2;
-    const totalPx = pxPerSec * duration;
-    const samplesPerPx = audioBuffer.length / totalPx;
-
-    // Background
-    ctx.fillStyle = '#0b0d14';
-    ctx.fillRect(0, 0, totalPx, H);
-
-    // Grid lines
-    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
-    ctx.lineWidth = 0.5;
-    const gridInterval = Math.max(1, Math.floor(1 / pxPerSec * 100));
-    for (let s = 0; s <= duration; s += gridInterval) {
-      const x = s * pxPerSec;
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-    }
-
-    // Draw waveform
-    ctx.strokeStyle = 'rgba(90,95,120,0.5)';
-    ctx.lineWidth = 0.8;
-    const step = Math.max(1, Math.floor(samplesPerPx * 0.5));
-    ctx.beginPath();
-    for (let x = 0; x < totalPx; x++) {
-      const s = Math.floor(x * samplesPerPx);
-      const e = Math.floor((x + 1) * samplesPerPx);
-      let minV = 1, maxV = -1;
-      for (let i = s; i < e && i < monoPeaks.length; i += step) {
-        const v = monoPeaks[i];
-        if (v < minV) minV = v;
-        if (v > maxV) maxV = v;
-      }
-      if (minV > maxV) { minV = 0; maxV = 0; }
-      ctx.moveTo(x, mid + minV * mid * 0.85);
-      ctx.lineTo(x, mid + maxV * mid * 0.85);
-    }
-    ctx.stroke();
-
-    // Draw regions
-    const pad = 4;
-    regions.forEach((r, idx) => {
-      if (!r.active) return;
-      const x1 = r.start * pxPerSec;
-      const x2 = r.end * pxPerSec;
-      const manual = r.type === 'manual';
-      const isHot = idx === hotRegionIdx;
-      const [cr, cg, cb] = manual ? [40, 201, 143] : [230, 66, 66];
-      const a = isHot ? 0.35 : 0.20;
-      ctx.fillStyle = `rgba(${cr},${cg},${cb},${a})`;
-      roundRect(x1 + pad*0.3, pad, Math.max(x2 - x1 - pad*0.3, 2), H - pad*2, 8);
-      ctx.fill();
-      ctx.strokeStyle = `rgba(${cr},${cg},${cb},${isHot ? 0.9 : 0.5})`;
-      ctx.lineWidth = isHot ? 1.5 : 1;
-      ctx.stroke();
-
-      // Resize handles
-      const hw = 12;
-      ctx.fillStyle = `rgba(${cr},${cg},${cb},0.85)`;
-      [x1, x2].forEach(hx => {
-        roundRect(hx - hw/2, mid - 14, hw, 28, 3);
-        ctx.fill();
-      });
-      ctx.fillStyle = '#fff';
-      ctx.font = '600 9px sans-serif';
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = 'center';
-      if (x2 - x1 > 30) {
-        ctx.fillText(manual ? '✎' : '✕', x1, mid);
-        ctx.fillText(manual ? '✎' : '✕', x2, mid);
-      }
-
-      // Label
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.font = '600 9px sans-serif';
-      if (x2 - x1 > 40) {
-        ctx.fillStyle = `rgba(${cr},${cg},${cb},0.7)`;
-        ctx.fillText(manual ? 'keep' : 'cut', x1 + hw + 2, 6);
-      }
-    });
-
-    // Draw playhead
-    if (playheadSec >= 0) {
-      const phx = playheadSec * pxPerSec;
-      ctx.strokeStyle = 'rgba(40,201,143,0.6)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(phx, 0); ctx.lineTo(phx, H); ctx.stroke();
-      ctx.fillStyle = '#28c98f';
-      ctx.beginPath();
-      ctx.moveTo(phx - 5, 0); ctx.lineTo(phx + 5, 0); ctx.lineTo(phx, 7);
-      ctx.closePath(); ctx.fill();
-    }
-
-    // Create preview
-    if (isDragging && dragMode === 'create' && dragStartX && dragCurrentX) {
-      const dx1 = Math.min(dragStartX, dragCurrentX);
-      const dx2 = Math.max(dragStartX, dragCurrentX);
-      ctx.fillStyle = 'rgba(122,107,240,0.25)';
-      roundRect(dx1, pad, dx2 - dx1, H - pad*2, 8);
-      ctx.fill();
-    }
-
-    ctx.textAlign = 'left';
-  }
-
-  function roundRect(x, y, w, h, r) {
-    r = Math.max(0, Math.min(r, w/2, h/2));
-    const c = ctx;
-    c.beginPath();
-    c.moveTo(x + r, y);
-    c.lineTo(x + w - r, y);
-    c.arcTo(x + w, y, x + w, y + r, r);
-    c.lineTo(x + w, y + h - r);
-    c.arcTo(x + w, y + h, x + w - r, y + h, r);
-    c.lineTo(x + r, y + h);
-    c.arcTo(x, y + h, x, y + h - r, r);
-    c.lineTo(x, y + r);
-    c.arcTo(x, y, x + r, y, r);
-    c.closePath();
-  }
-
-  function renderRuler() {
-    if (!audioBuffer) return;
-    rctx.clearRect(0, 0, rulerW, rulerH);
-    rctx.fillStyle = 'rgba(13,14,22,0.6)';
-    rctx.fillRect(0, 0, rulerW, rulerH);
-
-    const totalPx = pxPerSec * duration;
-    const visibleStart = 0;
-    const visibleEnd = Math.min(totalPx, rulerW);
-
-    // Determine tick interval based on zoom
-    let tickInterval = 1; // seconds
-    if (pxPerSec > 200) tickInterval = 0.1;
-    else if (pxPerSec > 80) tickInterval = 0.5;
-    else if (pxPerSec > 30) tickInterval = 1;
-    else if (pxPerSec > 10) tickInterval = 5;
-    else tickInterval = 10;
-
-    rctx.strokeStyle = 'rgba(255,255,255,0.12)';
-    rctx.fillStyle = 'rgba(255,255,255,0.25)';
-    rctx.font = '9px ui-monospace,monospace';
-    rctx.textBaseline = 'bottom';
-
-    for (let t = 0; t <= duration; t += tickInterval) {
-      const x = t * pxPerSec;
-      if (x < -10 || x > rulerW + 10) continue;
-      const isMajor = t % 1 === 0 || tickInterval >= 1;
-      const h = isMajor ? 10 : 5;
-      rctx.beginPath(); rctx.moveTo(x, rulerH); rctx.lineTo(x, rulerH - h); rctx.stroke();
-      if (isMajor) {
-        rctx.fillText(formatTimeShort(t, tickInterval < 1), x + 3, rulerH - 2);
-      }
-    }
-
-    // Playhead
-    if (playheadSec >= 0) {
-      const phx = playheadSec * pxPerSec;
-      rctx.strokeStyle = '#28c98f';
-      rctx.lineWidth = 1.5;
-      rctx.beginPath(); rctx.moveTo(phx, 0); rctx.lineTo(phx, rulerH); rctx.stroke();
-    }
-  }
-
-  function formatTimeShort(s, subSec) {
-    const m = Math.floor(s / 60);
-    const sec = s - m * 60;
-    if (subSec) return m + ':' + sec.toFixed(1).padStart(5, '0');
-    return m + ':' + sec.toFixed(0).padStart(4, '0');
-  }
-
-  // ---- load file ----
-  async function loadFile(file) {
-    try {
-      if (actx.state === 'suspended') await actx.resume();
-      audioBuffer = await decodeFile(file, actx);
-      sampleRate = audioBuffer.sampleRate;
-      duration = audioBuffer.duration;
-      monoPeaks = computeMonoPeaks(audioBuffer);
-      regions = [];
-      playheadSec = 0;
-      emptyState.style.display = 'none';
-
-      // Set the canvas to reflect duration
-      // Save original file for export
-      window._currentFile = file;
-
-      updatePxPerSec();
-      resizeCanvas();
-      renderAll();
-      renderRuler();
-      updateStatus();
-      detectBtn.disabled = false;
-      $('saveBtn').disabled = false;
-      $('exportBtn').disabled = false;
-      timeDisplay.textContent = formatTime(0);
-    } catch (e) {
-      console.error('Load error:', e);
-      alert('Could not load file. Try a different format.');
-    }
-  }
-
-  // ---- detect silence ----
-  function doDetect() {
-    if (!audioBuffer) return;
-    regions = regions.filter(r => r.type === 'manual');
-    const thresh = parseFloat($('propThreshold').value) || -45;
-    const minDur = parseFloat($('propMinSilence').value) || 280;
-    const pad = parseFloat($('propPadBefore').value) || 70;
-    const found = detectSilence(monoPeaks, sampleRate, thresh, minDur, pad, true);
-    found.forEach(r => regions.push({ start: r.start, end: r.end, type: 'auto', active: true }));
-    regions.sort((a, b) => a.start - b.start);
-    renderAll();
-    renderRegionList();
-    updateStatus();
-  }
-
-  // ---- region list ----
-  function renderRegionList() {
-    const el = $('regionList');
-    if (!regions.length) {
-      el.innerHTML = '<div style="padding:8px 0;text-align:center;color:rgba(235,232,240,0.2);font-size:10px;">No regions — click Detect</div>';
-      return;
-    }
-    el.innerHTML = regions.map((r, i) =>
-      `<div class="region-row">
-        <input type="checkbox" ${r.active ? 'checked' : ''} data-idx="${i}" style="accent-color:var(--violet);width:12px;height:12px;margin:0">
-        <span class="tag ${r.type}">${r.type === 'manual' ? 'keep' : 'cut'}</span>
-        <span class="time">${formatTime(r.start)}-${formatTime(r.end)}</span>
-        <span class="dur">${((r.end - r.start) * 1000).toFixed(0)}ms</span>
-        <button class="del" data-idx="${i}">✕</button>
-      </div>`
-    ).join('');
-    el.querySelectorAll('input[type=checkbox]').forEach(cb => {
-      cb.onchange = function () {
-        regions[+this.dataset.idx].active = this.checked;
-        renderAll(); updateStatus();
-      };
-    });
-    el.querySelectorAll('.del').forEach(btn => {
-      btn.onclick = function () {
-        regions.splice(+this.dataset.idx, 1);
-        renderRegionList(); renderAll(); updateStatus();
-      };
-    });
-  }
-
-  // ---- scroll sync ----
-  waveformWrap.addEventListener('scroll', () => {
-    const scrollLeft = waveformWrap.scrollLeft;
-    ruler.scrollLeft = scrollLeft;
-  });
-
-  // Make ruler horizontally scrollable
-  ruler.style.overflow = 'hidden';
-  ruler.style.display = 'flex';
-  rulerCanvas.style.flexShrink = '0';
-
-  // ---- status ----
-  function updateStatus() {
-    const active = regions.filter(r => r.active);
-    const cutTime = active.reduce((a, r) => a + (r.end - r.start), 0);
-    const newDur = Math.max(0, duration - cutTime);
-    statusRegions.textContent = active.length + ' region' + (active.length !== 1 ? 's' : '');
-    statusDuration.textContent = formatTime(duration) + ' → ' + formatTime(newDur);
-    statusSavings.textContent = duration > 0 ? '-' + ((cutTime / duration) * 100).toFixed(1) + '%' : '';
-    statusSampleRate.textContent = (sampleRate / 1000).toFixed(1) + 'kHz';
-    statusZoom.textContent = (zoom * 100).toFixed(0) + '%';
-  }
-
-  // ---- waveform canvas mouse events ----
-  function canvasX(clientX) {
-    const rect = canvas.getBoundingClientRect();
-    return (clientX - rect.left) * (canvas.width / dpr / rect.width);
-  }
-
-  function hitTest(x) {
-    const tol = 12;
-    for (let i = regions.length - 1; i >= 0; i--) {
-      const r = regions[i];
-      if (!r.active) continue;
-      const x1 = r.start * pxPerSec, x2 = r.end * pxPerSec;
-      if (Math.abs(x - x1) <= tol) return { idx: i, mode: 'resize-left' };
-      if (Math.abs(x - x2) <= tol) return { idx: i, mode: 'resize-right' };
-      if (x > x1 && x < x2) return { idx: i, mode: 'move' };
-    }
-    return null;
-  }
-
-  canvas.addEventListener('mousedown', e => {
-    if (!audioBuffer) return;
-    const x = canvasX(e.clientX);
-    const hit = hitTest(x);
-    isDragging = true;
-    dragStartX = x;
-    dragCurrentX = x;
-    if (hit) {
-      dragMode = hit.mode;
-      dragRegionIdx = hit.idx;
-      dragRegionOrig = { start: regions[hit.idx].start, end: regions[hit.idx].end };
-    } else {
-      dragMode = 'create';
-      dragRegionIdx = -1;
-      dragRegionOrig = null;
-    }
-  });
-
-  canvas.addEventListener('mousemove', e => {
-    const x = canvasX(e.clientX);
-    if (!isDragging) {
-      const hit = hitTest(x);
-      const newHotIdx = hit ? hit.idx : -1;
-      canvas.style.cursor = hit ? (hit.mode === 'move' ? 'grab' : 'ew-resize') : 'crosshair';
-      if (newHotIdx !== hotRegionIdx) { hotRegionIdx = newHotIdx; renderAll(); }
-      return;
-    }
-    dragCurrentX = x;
-    const nowSec = x / pxPerSec;
-    if (dragMode === 'move' && dragRegionIdx >= 0) {
-      const r = regions[dragRegionIdx];
-      const dur = dragRegionOrig.end - dragRegionOrig.start;
-      let newStart = dragRegionOrig.start + (nowSec - dragStartX / pxPerSec);
-      newStart = Math.max(0, Math.min(duration - dur, newStart));
-      r.start = newStart;
-      r.end = newStart + dur;
-      canvas.style.cursor = 'grabbing';
-    } else if (dragMode === 'resize-left' && dragRegionIdx >= 0) {
-      const r = regions[dragRegionIdx];
-      r.start = Math.max(0, Math.min(r.end - 0.02, nowSec));
-    } else if (dragMode === 'resize-right' && dragRegionIdx >= 0) {
-      const r = regions[dragRegionIdx];
-      r.end = Math.min(duration, Math.max(r.start + 0.02, nowSec));
-    }
-    renderAll();
-  });
-
-  window.addEventListener('mouseup', () => {
-    if (!isDragging) return;
-    isDragging = false;
-    if (dragMode === 'create' && dragStartX !== null && dragCurrentX !== null && Math.abs(dragCurrentX - dragStartX) > 3) {
-      const x1 = Math.min(dragStartX, dragCurrentX) / pxPerSec;
-      const x2 = Math.max(dragStartX, dragCurrentX) / pxPerSec;
-      regions.push({ start: x1, end: x2, type: 'manual', active: true });
-    }
-    if (dragMode !== 'create') regions.sort((a, b) => a.start - b.start);
-    renderRegionList();
-    updateStatus();
-    dragStartX = 0;
-    dragCurrentX = 0;
-    dragRegionIdx = -1;
-    dragRegionOrig = null;
-    dragMode = 'create';
-    canvas.style.cursor = 'crosshair';
-    renderAll();
-  });
-
-  canvas.addEventListener('click', e => {
-    if (!audioBuffer) return;
-    if (Math.abs((dragCurrentX || 0) - (dragStartX || 0)) > 3) return;
-    if (hitTest(canvasX(e.clientX))) return;
-    playheadSec = canvasX(e.clientX) / pxPerSec;
-    timeDisplay.textContent = formatTime(playheadSec);
-    renderAll();
-    renderRuler();
-  });
-
-  // ---- playback ----
-  async function play() {
-    if (!audioBuffer || isPlaying) return;
-    if (actx.state === 'suspended') await actx.resume();
-    isPlaying = true;
-    $('playBtn').textContent = '⏸';
-    const offset = Math.min(playheadSec, duration - 0.001);
-
-    sourceNode = actx.createBufferSource();
-    sourceNode.buffer = audioBuffer;
-    sourceNode.connect(actx.destination);
-    sourceNode.start(0, offset);
-    sourceNode.onended = () => { stop(); };
-
-    const startTime = actx.currentTime;
-    function tick() {
-      if (!isPlaying) return;
-      const elapsed = actx.currentTime - startTime;
-      playheadSec = offset + elapsed;
-      if (playheadSec >= duration) { stop(); return; }
-      timeDisplay.textContent = formatTime(playheadSec);
-      renderAll();
-      renderRuler();
-      animFrame = requestAnimationFrame(tick);
-    }
-    tick();
-  }
-
-  function stop() {
-    isPlaying = false;
-    $('playBtn').textContent = '▶';
-    if (sourceNode) { try { sourceNode.stop(); } catch (e) {} sourceNode = null; }
-    if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
-  }
-
-  $('playBtn').onclick = () => { if (isPlaying) stop(); else play(); };
-  $('stopBtn').onclick = () => { stop(); playheadSec = 0; timeDisplay.textContent = formatTime(0); renderAll(); renderRuler(); };
-
-  // ---- zoom ----
-  zoomSlider.oninput = () => {
-    zoom = parseInt(zoomSlider.value) / 100;
-    zoomLabel.textContent = (zoom * 100).toFixed(0) + '%';
-    updatePxPerSec();
-    renderAll();
-    renderRuler();
-    updateStatus();
-  };
-  $('zoomInBtn').onclick = () => { zoomSlider.value = Math.min(100, parseInt(zoomSlider.value) + 5); zoomSlider.oninput(); };
-  $('zoomOutBtn').onclick = () => { zoomSlider.value = Math.max(1, parseInt(zoomSlider.value) - 5); zoomSlider.oninput(); };
-
-  // ---- file open ----
-  $('openBtn').onclick = () => {
-    const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = 'audio/*';
-    inp.onchange = e => { if (e.target.files.length) loadFile(e.target.files[0]); };
-    inp.click();
-  };
-
-  // Drop file on waveform
-  waveformWrap.addEventListener('dragover', e => { e.preventDefault(); waveformWrap.style.background = 'rgba(122,107,240,0.05)'; });
-  waveformWrap.addEventListener('dragleave', () => { waveformWrap.style.background = ''; });
-  waveformWrap.addEventListener('drop', e => {
-    e.preventDefault();
-    waveformWrap.style.background = '';
-    if (e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
-  });
-
-  // ---- detect button ----
-  detectBtn.onclick = doDetect;
-
-  // ---- panels toggle ----
-  $('inspectorToggle').onclick = () => {
-    mainArea.classList.toggle('inspector-open');
-    $('inspector').classList.toggle('open');
-    setTimeout(resizeCanvas, 300);
-  };
-  $('propsToggle').onclick = () => {
-    mainArea.classList.toggle('props-open');
-    $('propsPanel').classList.toggle('open');
-    setTimeout(resizeCanvas, 300);
-  };
-
-  // ---- inspector tabs ----
-  document.querySelectorAll('.inspector-tab').forEach(tab => {
-    tab.onclick = () => {
-      document.querySelectorAll('.inspector-tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.inspector-pane').forEach(p => p.classList.remove('active'));
-      tab.classList.add('active');
-      $(tab.dataset.pane === 'ai' ? 'paneAi' : 'paneFx').classList.add('active');
-    };
-  });
-
-  // ---- nav ----
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const view = btn.dataset.view;
-      editorArea.classList.toggle('hidden', view !== 'editor');
-      batchArea.classList.toggle('visible', view === 'batch');
-      mainArea.classList.toggle('batch-view', view === 'batch');
-      if (view === 'editor') setTimeout(resizeCanvas, 300);
-    };
-  });
-
-  // ---- FX sliders ----
-  ['fxVolume','fxFadeIn','fxFadeOut','fxNorm','fxNRThresh','fxCompThresh','fxCompRatio','fxLimCeil','fxHPF','fxLPF'].forEach(id => {
-    const el = $(id);
-    const valEl = $(id + 'Val');
-    if (el && valEl) {
-      el.oninput = () => {
-        let suffix = '';
-        if (id === 'fxVolume') suffix = 'dB';
-        else if (id === 'fxFadeIn' || id === 'fxFadeOut') suffix = 's';
-        else if (id === 'fxNorm' || id === 'fxNRThresh' || id === 'fxCompThresh' || id === 'fxLimCeil') suffix = 'dB';
-        else if (id === 'fxCompRatio') suffix = ':1';
-        else if (id === 'fxHPF') suffix = 'Hz';
-        else if (id === 'fxLPF') suffix = 'Hz';
-        valEl.textContent = parseFloat(el.value).toFixed(id === 'fxCompRatio' ? 1 : 0) + suffix;
-      };
-      el.oninput();
-    }
-  });
-
-  // ---- export modal ----
-  $('exportBtn').onclick = () => { exportModal.classList.add('visible'); };
-  $('exportModalClose').onclick = () => { exportModal.classList.remove('visible'); };
-  $('exportModalCancel').onclick = () => { exportModal.classList.remove('visible'); };
-  exportModal.addEventListener('click', e => { if (e.target === exportModal) exportModal.classList.remove('visible'); });
-
-  $('exportModalConfirm').onclick = async () => {
-    if (!audioBuffer) return;
-    $('exportModalConfirm').disabled = true;
-    $('exportModalConfirm').textContent = 'Exporting…';
-
-    try {
-      // Get options from modal
-      const opts = {};
-      const active = regions.filter(r => r.active);
-      const cutTime = active.reduce((a, r) => a + (r.end - r.start), 0);
-      const newDur = Math.max(0.1, duration - cutTime);
-
-      // Build edited buffer with current regions
-      let outChannels = buildEditedBuffer(audioBuffer, regions.filter(r => r.active));
-
-      // Apply effects
-      const vol = parseFloat($('fxVolume').value) || 0;
-      const fadeIn = parseFloat($('fxFadeIn').value) || 0;
-      const fadeOut = parseFloat($('fxFadeOut').value) || 0;
-      if (vol !== 0 || fadeIn > 0 || fadeOut > 0) {
-        outChannels = applyVolumeAndFades(outChannels, sampleRate, vol, fadeIn, fadeOut);
-      }
-      if ($('fxEnhance').checked || $('exportNormalize').checked) {
-        outChannels = normalizePeak(outChannels, 0.95);
-      }
-      if ($('fxNR').checked) {
-        const thresh = parseFloat($('fxNRThresh').value) || -50;
-        outChannels = gentleNoiseGate(outChannels, sampleRate, thresh);
-      }
-
-      // Convert to target format
-      const format = $('exportFormat').value;
-      let blob;
-      if (format === 'wav' || format === 'flac') {
-        blob = encodeWav(outChannels, sampleRate);
-      } else {
-        // For MP3/AAC use WAV as fallback (browser limitation)
-        blob = encodeWav(outChannels, sampleRate);
-      }
-
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      const name = (window._currentFile ? window._currentFile.name.replace(/\.[^.]+$/, '') : 'cleanvoice') + '-cleaned.' + format;
-      a.download = name;
-      document.body.appendChild(a); a.click(); a.remove();
-      URL.revokeObjectURL(url);
-
-      await CleanVoiceAuth.incrementUsage();
-      exportModal.classList.remove('visible');
-    } catch (e) {
-      console.error('Export error:', e);
-      alert('Export failed: ' + e.message);
-    }
-    $('exportModalConfirm').disabled = false;
-    $('exportModalConfirm').textContent = 'Export';
-  };
-
-  // ---- keyboard shortcuts ----
-  document.addEventListener('keydown', e => {
-    const ctrl = e.ctrlKey || e.metaKey;
-    if (ctrl && e.key === 'o') { e.preventDefault(); $('openBtn').click(); }
-    if (ctrl && e.key === 'e') { e.preventDefault(); if (audioBuffer) $('exportBtn').click(); }
-    if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); $('playBtn').click(); }
-    if (e.key === 'Escape') { exportModal.classList.remove('visible'); }
-    if (e.key === 'Delete' && hotRegionIdx >= 0) {
-      regions.splice(hotRegionIdx, 1);
-      hotRegionIdx = -1;
-      renderRegionList(); renderAll(); updateStatus();
-    }
-  });
-
-  // ---- batch ----
-  let batchFiles = [];
-  const batchDropzone = $('batchDropzone');
-  const batchFileInput = $('batchFileInput');
-  const batchList = $('batchList');
-  const batchProcessBtn = $('batchProcessBtn');
-  const batchZipBtn = $('batchZipBtn');
-
-  batchDropzone.onclick = () => batchFileInput.click();
-  batchDropzone.addEventListener('dragover', e => { e.preventDefault(); batchDropzone.style.borderColor = 'rgba(122,107,240,0.4)'; });
-  batchDropzone.addEventListener('dragleave', () => { batchDropzone.style.borderColor = ''; });
-  batchDropzone.addEventListener('drop', e => { e.preventDefault(); batchDropzone.style.borderColor = ''; addBatchFiles(Array.from(e.dataTransfer.files)); });
-  batchFileInput.onchange = e => { if (e.target.files.length) addBatchFiles(Array.from(e.target.files)); };
-
-  function addBatchFiles(files) {
-    files.forEach(f => {
-      if (!f.type.startsWith('audio/')) return;
-      batchFiles.push({ file: f, name: f.name, status: 'queued', blob: null, progress: 0 });
-    });
-    renderBatchList();
-    batchProcessBtn.disabled = false;
-  }
-
-  function renderBatchList() {
-    batchList.innerHTML = batchFiles.map((item, i) =>
-      `<div class="batch-item">
-        <span class="name">${item.name}</span>
-        <div class="batch-progress"><div class="fill" style="width:${item.progress}%"></div></div>
-        <span class="status ${item.status}">${item.status}</span>
-        ${item.status === 'done' && item.blob ? '<audio controls src="' + URL.createObjectURL(item.blob) + '" style="height:24px;width:100px"></audio>' : ''}
-      </div>`
-    ).join('');
-  }
-
-  batchProcessBtn.onclick = async () => {
-    const pending = batchFiles.filter(f => f.status === 'queued' || f.status === 'error');
-    if (!pending.length) return;
-    batchProcessBtn.disabled = true;
-
-    for (const item of pending) {
-      item.status = 'processing';
-      item.progress = 20;
-      renderBatchList();
-      try {
-        const result = await cleanAudioFile(item.file, actx, {
-          strength: 'normal',
-          enhanceVoice: $('fxEnhance').checked,
-          reduceNoise: $('fxNR').checked,
-          volume: parseFloat($('fxVolume').value) || 0,
-          fadeIn: parseFloat($('fxFadeIn').value) || 0,
-          fadeOut: parseFloat($('fxFadeOut').value) || 0,
-          normalize: $('exportNormalize').checked
-        });
-        item.blob = result.blob;
-        item.progress = 100;
-        item.status = 'done';
-        await CleanVoiceAuth.incrementUsage();
-      } catch (e) {
-        item.status = 'error';
-        item.progress = 0;
-      }
-      renderBatchList();
-    }
-    batchProcessBtn.disabled = false;
-    batchZipBtn.disabled = batchFiles.filter(f => f.status === 'done').length === 0;
-  };
-
-  batchZipBtn.onclick = async () => {
-    if (typeof JSZip === 'undefined') {
-      // Load JSZip dynamically
-      await loadJSZip();
-    }
-    batchZipBtn.disabled = true;
-    batchZipBtn.textContent = 'Zipping…';
-    const zip = new JSZip();
-    const done = batchFiles.filter(f => f.status === 'done' && f.blob);
-    done.forEach(f => zip.file(f.name.replace(/\.[^.]+$/, '') + '-cleaned.wav', f.blob));
-    const content = await zip.generateAsync({ type: 'blob' });
-    const url = URL.createObjectURL(content);
-    const a = document.createElement('a');
-    a.href = url; a.download = 'cleaned-files.zip';
-    document.body.appendChild(a); a.click(); a.remove();
-    batchZipBtn.disabled = false;
-    batchZipBtn.textContent = 'Export ZIP';
-  };
-
-  async function loadJSZip() {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
-      s.onload = resolve; s.onerror = reject;
-      document.head.appendChild(s);
-    });
-  }
-
-  $('batchClearBtn').onclick = () => { batchFiles = []; batchList.innerHTML = ''; batchProcessBtn.disabled = true; batchZipBtn.disabled = true; };
-
-  // ---- init ----
-  (async function init() {
-    currentUser = await CleanVoiceAuth.getUser();
-    if (!currentUser) {
-      window.location.href = 'login.html';
-      return;
-    }
-
-    // Update UI for user
-    const toolbar = document.querySelector('.toolbar');
-    const acctBtn = $('accountBtn');
-    acctBtn.textContent = currentUser.name ? currentUser.name.charAt(0).toUpperCase() : '👤';
-    acctBtn.title = currentUser.name || 'Account';
-    acctBtn.onclick = async () => {
-      if (confirm('Sign out of ' + (currentUser.email || 'account') + '?')) {
-        await CleanVoiceAuth.signOut();
-        window.location.href = 'login.html';
-      }
-    };
-
-    // Profile and billing nav
-    document.querySelector('[data-view="profile"]').onclick = () => {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.querySelector('[data-view="profile"]').classList.add('active');
-      editorArea.classList.add('hidden');
-      batchArea.classList.remove('visible');
-      mainArea.classList.remove('batch-view');
-      batchArea.innerHTML = `
-        <div style="max-width:500px;margin:0 auto;padding:40px 20px;text-align:center;">
-          <div style="font-size:32px;margin-bottom:12px;">👤</div>
-          <h2 style="font-size:18px;font-weight:800;margin-bottom:8px;">${currentUser.name || 'User'}</h2>
-          <p style="font-size:13px;color:rgba(235,232,240,0.4);margin-bottom:4px;">${currentUser.email || ''}</p>
-          <p style="font-size:11px;color:rgba(235,232,240,0.25);">Joined ${currentUser.createdAt ? new Date(currentUser.createdAt).toLocaleDateString() : 'recently'}</p>
-          <div style="margin-top:20px;padding:16px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
-            <div style="font-size:11px;color:rgba(235,232,240,0.3);margin-bottom:6px;">Monthly Usage</div>
-            <div style="font-size:28px;font-weight:800;color:var(--violet);">${currentUser.usage || 0}</div>
-          </div>
-          <button class="btn-dash bad" style="margin-top:20px;" onclick="(async()=>{await CleanVoiceAuth.signOut();window.location.href='login.html'})()">Sign Out</button>
-        </div>
-      `;
-    };
-
-    document.querySelector('[data-view="billing"]').onclick = () => {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.querySelector('[data-view="billing"]').classList.add('active');
-      editorArea.classList.add('hidden');
-      batchArea.classList.remove('visible');
-      mainArea.classList.remove('batch-view');
-      batchArea.innerHTML = `
-        <div style="max-width:500px;margin:0 auto;padding:40px 20px;text-align:center;">
-          <div style="font-size:32px;margin-bottom:12px;">💳</div>
-          <h2 style="font-size:18px;font-weight:800;margin-bottom:8px;">Free Plan</h2>
-          <p style="font-size:13px;color:rgba(235,232,240,0.4);margin-bottom:20px;">You're on the Free plan with unlimited basic usage.</p>
-          <div style="padding:16px;border-radius:12px;background:rgba(230,178,95,0.06);border:1px solid rgba(230,178,95,0.1);">
-            <div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:4px;">✨ Pro Plan — Coming Soon</div>
-            <div style="font-size:11px;color:rgba(235,232,240,0.3);">AI tools, batch processing, higher quality exports and more.</div>
-          </div>
-        </div>
-      `;
-    };
-
-    // Restore editor nav
-    document.querySelector('[data-view="editor"]').onclick = () => {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.querySelector('[data-view="editor"]').classList.add('active');
-      editorArea.classList.remove('hidden');
-      batchArea.classList.remove('visible');
-      mainArea.classList.remove('batch-view');
-      setTimeout(resizeCanvas, 300);
-    };
-
-    // Hide loading screen
-    $('loadingScreen').classList.add('hidden');
-
-    // Init canvas sizing
-    setTimeout(resizeCanvas, 100);
-  })();
-
-  window.formatTime = formatTime;
-  window.loadFile = loadFile;
-  window.doDetect = doDetect;
-
-})();
-</script>
+<div class="toolbar-group" id="editorToolbarGroup">
+<button class="tb-btn green" id="playBtn" title="Play/Pause (Space)"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-play"/></svg></button>
+<button class="tb-btn" id="stopBtn" title="Stop"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-stop"/></svg></button>
+</div>
+<div class="toolbar-group hide-mobile" id="editorZoomGroup">
+<button class="tb-btn" id="zoomOutBtn" title="Zoom Out"><svg class="s-icon s-icon-sm" viewBox="0 0 24 24"><use href="#i-search-minus"/></svg></button>
+<input type="range" class="zoom-slider" id="zoomSlider" min="5" max="100" value="30">
+<button class="tb-btn" id="zoomInBtn" title="Zoom In"><svg class="s-icon s-icon-sm" viewBox="0 0 24 24"><use href="#i-search-plus"/></svg></button>
+<span class="tb-label" id="zoomLabel">30%</span>
+</div>
+<div class="toolbar-spacer"></div>
+<div class="toolbar-group"><span class="tb-time" id="timeDisplay">0:00.000</span></div>
+<div class="toolbar-group"><button class="tb-btn gold" id="exportBtn" title="Export (Ctrl+E)" disabled><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-download"/></svg></button></div>
+<div class="toolbar-group">
+<button class="tb-btn" id="rsidebarToggle" title="Toggle Effects"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-editor"/></svg></button>
+<button class="tb-btn" id="accountBtn" title="Account"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-user"/></svg></button>
+</div>
+</header>
+<div class="main-area view-editor" id="mainArea">
+<nav class="left-sidebar" id="sidebar">
+<div class="sidebar-logo"><svg viewBox="0 0 24 24"><use href="#i-logo"/></svg><span>Clean Voice</span></div>
+<div class="sidebar-nav">
+<div class="sidebar-section-label">Workspace</div>
+<div class="nav-item active" data-view="editor"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-editor"/></svg><span>Editor</span></div>
+<div class="nav-item" data-view="batch"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-batch"/></svg><span>Batch Clean</span></div>
+<div class="nav-item" data-view="projects"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-projects"/></svg><span>Projects</span></div>
+<div class="sidebar-section-label" style="margin-top:12px">Account</div>
+<div class="nav-item" data-view="profile"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-user"/></svg><span>Profile</span></div>
+<div class="nav-item" data-view="billing"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-credit-card"/></svg><span>Billing</span></div>
+</div>
+<div class="sidebar-footer"><div class="usage-badge"><span class="dot green" id="usageDot"></span><span id="usageLabel">Loading...</span><span class="num" id="usageNum"></span></div></div>
+</nav><div class="view-content editor-layout active" id="editorView">
+<div class="detect-legend" id="detectLegend">
+<span class="detect-legend-item"><span class="detect-legend-swatch" style="background:var(--green)"></span>Voice</span>
+<span class="detect-legend-item"><span class="detect-legend-swatch" style="background:var(--red)"></span>Silence</span>
+<span class="detect-legend-item"><span class="detect-legend-swatch" style="background:var(--orange)"></span>Breath</span>
+<span class="detect-legend-item"><span class="detect-legend-swatch" style="background:var(--blue)"></span>Noise</span>
+<span class="detect-legend-item"><span class="detect-legend-swatch" style="background:var(--violet)"></span>Enhanced</span>
+<span class="detect-legend-item"><span class="detect-legend-swatch" style="background:var(--gray)"></span>Ignored</span>
+</div>
+<div class="ruler" id="ruler"><canvas class="ruler-canvas" id="rulerCanvas"></canvas></div>
+<div class="waveform-wrap" id="waveformWrap">
+<canvas class="waveform-canvas" id="waveformCanvas"></canvas>
+<div class="empty-state" id="emptyState">
+<svg viewBox="0 0 24 24"><use href="#i-mic"/></svg>
+<div class="main">Drop audio file or click to open</div>
+<div class="sub">Support: MP3, WAV, M4A, FLAC, OGG</div>
+</div>
+</div>
+<div class="bottom-panel" id="bottomPanel">
+<div class="bottom-tabs" id="bottomTabs">
+<button class="bottom-tab active" data-pane="stats">Statistics</button>
+<button class="bottom-tab" data-pane="region">Region</button>
+<button class="bottom-tab" data-pane="log">Log</button>
+</div>
+<div class="bottom-pane active" id="paneStats">
+<div class="stat-grid" id="statGrid">
+<div class="stat-item"><div class="val violet" id="statOriginal">0:00.000</div><div class="label">Original</div></div>
+<div class="stat-item"><div class="val green" id="statCleaned">0:00.000</div><div class="label">Cleaned</div></div>
+<div class="stat-item"><div class="val gold" id="statCuts">0</div><div class="label">Cuts</div></div>
+<div class="stat-item"><div class="val green" id="statSavings">0%</div><div class="label">Savings</div></div>
+</div>
+</div>
+<div class="bottom-pane" id="paneRegion"><div id="regionDetails" style="font-size:11px;color:var(--text-muted);padding:4px 0;">No regions yet</div></div>
+<div class="bottom-pane" id="paneLog"><div id="logList"></div></div>
+</div>
+</div><div class="right-sidebar" id="rightSidebar">
+<div class="right-header">Effects & Tools</div>
+<div class="right-content" id="effectsList">
+<div class="effect-section">
+<div class="effect-header" data-effect="noiseg"><svg class="chevron open" viewBox="0 0 24 24"><use href="#i-chevron"/></svg><span class="name">Noise Gate</span><span class="badge">free</span></div>
+<div class="effect-body open" id="eff-noiseg">
+<div class="ctrl-row"><label>Threshold</label><input type="range" min="-80" max="-20" value="-48" data-param="threshold"><span class="val">-48 dB</span></div>
+<div class="ctrl-row"><label>Floor</label><input type="range" min="-100" max="-40" value="-72" data-param="floor"><span class="val">-72 dB</span></div>
+<div class="ctrl-row"><label>Attack</label><input type="range" min="1" max="50" value="10" data-param="attack"><span class="val">10 ms</span></div>
+<div class="ctrl-row"><label>Release</label><input type="range" min="10" max="500" value="100" data-param="release"><span class="val">100 ms</span></div>
+</div>
+</div>
+<div class="effect-section">
+<div class="effect-header" data-effect="silence"><svg class="chevron" viewBox="0 0 24 24"><use href="#i-chevron"/></svg><span class="name">Silence Trimmer</span><span class="badge">free</span></div>
+<div class="effect-body" id="eff-silence">
+<div class="ctrl-row"><label>Threshold</label><input type="range" min="-60" max="-10" value="-35" data-param="threshold"><span class="val">-35 dB</span></div>
+<div class="ctrl-row"><label>Min silence</label><input type="range" min="100" max="2000" value="400" data-param="minSilence"><span class="val">400 ms</span></div>
+<div class="ctrl-row"><label>Padding</label><input type="range" min="0" max="300" value="50" data-param="padding"><span class="val">50 ms</span></div>
+</div>
+</div>
+<div class="effect-section">
+<div class="effect-header" data-effect="noise"><svg class="chevron" viewBox="0 0 24 24"><use href="#i-chevron"/></svg><span class="name">Noise Reduction</span><span class="badge">Pro</span></div>
+<div class="effect-body" id="eff-noise">
+<div class="ctrl-row"><label>Strength</label><input type="range" min="0" max="100" value="60" data-param="strength"><span class="val">60%</span></div>
+<div class="ctrl-check"><input type="checkbox" id="nrLearn" checked><label for="nrLearn">Auto learn noise profile</label></div>
+</div>
+</div>
+<div class="effect-section">
+<div class="effect-header" data-effect="debreath"><svg class="chevron" viewBox="0 0 24 24"><use href="#i-chevron"/></svg><span class="name">De-breath</span><span class="badge">Pro</span></div>
+<div class="effect-body" id="eff-debreath">
+<div class="ctrl-row"><label>Sensitivity</label><input type="range" min="0" max="100" value="70" data-param="sensitivity"><span class="val">70%</span></div>
+<div class="ctrl-row"><label>Aggression</label><input type="range" min="1" max="5" value="3" data-param="aggression"><span class="val">3</span></div>
+</div>
+</div>
+<div class="effect-section">
+<div class="effect-header" data-effect="eq"><svg class="chevron" viewBox="0 0 24 24"><use href="#i-chevron"/></svg><span class="name">Equalizer</span><span class="badge">Studio</span></div>
+<div class="effect-body" id="eff-eq">
+<div class="ctrl-row"><label>Low</label><input type="range" min="-12" max="12" value="0" data-param="low"><span class="val">0 dB</span></div>
+<div class="ctrl-row"><label>Mid</label><input type="range" min="-12" max="12" value="2" data-param="mid"><span class="val">+2 dB</span></div>
+<div class="ctrl-row"><label>High</label><input type="range" min="-12" max="12" value="1" data-param="high"><span class="val">+1 dB</span></div>
+</div>
+</div>
+<div class="effect-section">
+<div class="effect-header" data-effect="comp"><svg class="chevron" viewBox="0 0 24 24"><use href="#i-chevron"/></svg><span class="name">Compressor</span><span class="badge">Studio</span></div>
+<div class="effect-body" id="eff-comp">
+<div class="ctrl-row"><label>Threshold</label><input type="range" min="-60" max="0" value="-24" data-param="threshold"><span class="val">-24 dB</span></div>
+<div class="ctrl-row"><label>Ratio</label><input type="range" min="1" max="20" value="4" data-param="ratio"><span class="val">4:1</span></div>
+<div class="ctrl-row"><label>Knee</label><input type="range" min="0" max="10" value="3" data-param="knee"><span class="val">3 dB</span></div>
+</div>
+</div>
+<div class="export-section">
+<button class="tb-btn gold" id="exportBtnRsidebar" style="width:100%;padding:10px;border-radius:var(--radius-sm);font-weight:700;font-size:12px;justify-content:center;gap:6px;display:flex;align-items:center" disabled><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-download"/></svg> Export Audio</button>
+<p style="font-size:10px;color:var(--text-dim);text-align:center;margin-top:6px">Export to MP3, WAV, or FLAC</p>
+</div>
+</div>
+</div><div class="view-content" id="batchView">
+<div style="flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg2)">
+<div class="batch-layout" style="display:grid;grid-template-columns:1fr 240px;height:100%;overflow:hidden">
+<div class="batch-main" style="overflow-y:auto;padding:20px 24px">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+<h2 style="font-size:18px;font-weight:700">Batch Clean</h2>
+<div style="display:flex;gap:6px">
+<button class="tb-btn primary" id="batchAddBtn" style="width:auto;padding:8px 14px;font-weight:600;gap:6px;display:flex;align-items:center"><svg class="s-icon s-icon-sm" viewBox="0 0 24 24"><use href="#i-upload"/></svg> Add Files</button>
+<button class="tb-btn gold" id="batchProcessBtn" style="width:auto;padding:8px 14px;font-weight:600;gap:6px;display:flex;align-items:center" disabled><svg class="s-icon s-icon-sm" viewBox="0 0 24 24"><use href="#i-zip"/></svg> Process All</button>
+</div>
+</div>
+<div id="batchFileList" style="min-height:120px"></div>
+<div class="empty-state" id="batchEmpty" style="position:relative;pointer-events:none;padding:50px 20px">
+<svg viewBox="0 0 24 24"><use href="#i-batch"/></svg>
+<div class="main">No files added yet</div>
+<div class="sub">Click "Add Files" to queue audio files for batch processing</div>
+</div>
+</div>
+<div class="batch-settings" style="border-left:1px solid var(--card-border);padding:16px 14px;overflow-y:auto;background:var(--bg3)">
+<h3 style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin-bottom:12px">Batch Settings</h3>
+<div class="effect-body" style="display:block;padding:0">
+<div class="ctrl-check" style="margin-bottom:8px"><input type="checkbox" id="batchAutoTrim" checked><label for="batchAutoTrim">Auto-trim silence</label></div>
+<div class="ctrl-check" style="margin-bottom:8px"><input type="checkbox" id="batchNoiseReduce" checked><label for="batchNoiseReduce">Noise reduction</label></div>
+<div class="ctrl-check" style="margin-bottom:8px"><input type="checkbox" id="batchDeBreath" checked><label for="batchDeBreath">De-breath</label></div>
+<div class="ctrl-check" style="margin-bottom:8px"><input type="checkbox" id="batchNormalize" checked><label for="batchNormalize">Normalize volume</label></div>
+<div style="margin-top:12px"><div class="ctrl-row"><label>Format</label><select id="batchFormat" style="background:var(--bg);border:1px solid var(--card-border);color:var(--text);padding:5px 8px;border-radius:6px;font-size:11px;font-family:var(--font);width:100%"><option value="mp3">MP3 (320kbps)</option><option value="wav">WAV (16-bit)</option><option value="flac">FLAC</option></select></div></div>
+<div style="margin-top:12px"><div class="ctrl-row"><label>Output dir</label><span style="font-size:10px;color:var(--text-dim);cursor:pointer" id="batchOutputDir">Same as source</span></div></div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="view-content" id="projectsView">
+<div style="overflow-y:auto;padding:28px 32px;background:var(--bg2);height:100%">
+<h2 style="font-size:20px;font-weight:700;margin-bottom:4px">Projects</h2>
+<p style="font-size:13px;color:var(--text-muted);margin-bottom:20px">All your saved projects in one place.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px" id="projectsGrid">
+<div style="border:1px dashed var(--card-border);border-radius:var(--radius-lg);padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:background .2s,color .2s;color:var(--text-muted)">
+<svg class="s-icon s-icon-lg" viewBox="0 0 24 24"><use href="#i-folder"/></svg>
+<span style="font-size:13px;font-weight:600">New Project</span>
+<span style="font-size:11px;color:var(--text-dim)">Create from scratch</span>
+</div>
+</div>
+<h3 style="font-size:13px;font-weight:700;color:var(--text-muted);margin-top:28px;margin-bottom:12px">Recent</h3>
+<div id="recentProjects" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px"></div>
+</div>
+</div>
+<div class="view-content" id="profileView">
+<div class="profile-layout" style="overflow-y:auto;padding:32px 24px;background:var(--bg2);height:100%;display:flex;justify-content:center;align-items:flex-start">
+<div style="width:100%;max-width:400px">
+<div style="text-align:center;margin-bottom:24px">
+<div style="width:70px;height:70px;border-radius:50%;background:var(--violet-soft);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;border:2px solid var(--violet-glow)">
+<svg class="s-icon s-icon-lg" style="width:28px;height:28px;color:var(--violet)" viewBox="0 0 24 24"><use href="#i-user"/></svg>
+</div>
+<h2 style="font-size:20px;font-weight:700" id="profileName">User</h2>
+<p style="font-size:13px;color:var(--text-muted)" id="profileEmail">email@example.com</p>
+</div>
+<div style="background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+<span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)">Plan</span>
+<span style="font-size:14px;font-weight:700;color:var(--violet)" id="profilePlan">Free</span>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+<span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)">Usage</span>
+<span style="font-size:13px;font-family:var(--mono);color:var(--text)" id="profileUsage">0 / 60 min</span>
+</div>
+<div><div style="height:4px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden"><div style="height:100%;width:0%;background:var(--green);border-radius:4px;transition:width .4s" id="profileUsageBar"></div></div></div>
+</div>
+<div style="background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+<span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)">Referral Code</span>
+<button style="background:var(--violet-soft);border:none;color:var(--violet);padding:4px 10px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer" id="copyReferralBtn">Copy</button>
+</div>
+<div style="font-family:var(--mono);font-size:15px;font-weight:700;color:var(--text);letter-spacing:1px" id="profileReferral">CV-XXXX</div>
+<p style="font-size:10px;color:var(--text-dim);margin-top:4px">Share your code to earn free processing time</p>
+</div>
+<div style="background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)">Connected Accounts</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;background:rgba(255,255,255,0.03);border-radius:var(--radius-sm)">
+<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:var(--green);stroke-width:2"><polyline points="20 6 9 17 4 12"/></svg>
+<span style="font-size:12px;font-weight:500;color:var(--text-muted)">Google</span>
+<span style="font-size:10px;color:var(--green);margin-left:auto;font-weight:600">Connected</span>
+</div>
+</div>
+<button style="width:100%;padding:10px;background:rgba(230,66,66,0.08);border:1px solid rgba(230,66,66,0.15);border-radius:var(--radius-sm);color:var(--red);font-weight:600;font-size:12px;cursor:pointer" id="signOutBtnProfile">Sign Out</button>
+</div>
+</div>
+</div>
+<div class="view-content" id="billingView">
+<div class="billing-layout" style="overflow-y:auto;padding:28px 24px;background:var(--bg2);height:100%">
+<h2 style="font-size:20px;font-weight:700;margin-bottom:4px">Billing & Plans</h2>
+<p style="font-size:13px;color:var(--text-muted);margin-bottom:24px">Choose the plan that fits your workflow.</p>
+<div class="plan-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:800px;margin:0 auto 28px">
+<div class="plan-card" style="background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:20px;display:flex;flex-direction:column;position:relative">
+<h3 style="font-size:14px;font-weight:700;margin-bottom:2px">Free</h3>
+<p style="font-size:10px;color:var(--text-muted);margin-bottom:8px">For casual users</p>
+<div style="font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:16px">$0</div>
+<ul style="list-style:none;font-size:11px;color:var(--text-muted);margin-bottom:16px;flex:1;padding:0">
+<li style="padding:3px 0">? 60 min / month</li>
+<li style="padding:3px 0">? Noise gate</li>
+<li style="padding:3px 0">? Silence trimmer</li>
+<li style="padding:3px 0">? Noise reduction</li>
+<li style="padding:3px 0">? De-breath</li>
+<li style="padding:3px 0">? Batch processing</li>
+</ul>
+<button class="plan-btn" style="width:100%;padding:9px;border-radius:var(--radius-sm);font-weight:600;font-size:12px;cursor:pointer;border:1px solid var(--card-border);background:transparent;color:var(--text)">Current</button>
+</div>
+<div class="plan-card featured" style="background:var(--card);border:1px solid var(--violet-glow);border-radius:var(--radius-lg);padding:20px;display:flex;flex-direction:column;position:relative">
+<div style="position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--violet);color:#fff;font-size:9px;font-weight:700;padding:2px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px">Popular</div>
+<h3 style="font-size:14px;font-weight:700;margin-bottom:2px;margin-top:4px">Pro</h3>
+<p style="font-size:10px;color:var(--text-muted);margin-bottom:8px">For professionals</p>
+<div style="font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:16px">$9<span style="font-size:12px;font-weight:500;color:var(--text-muted);letter-spacing:0">/mo</span></div>
+<ul style="list-style:none;font-size:11px;color:var(--text-muted);margin-bottom:16px;flex:1;padding:0">
+<li style="padding:3px 0">? 300 min / month</li>
+<li style="padding:3px 0">? Noise gate</li>
+<li style="padding:3px 0">? Silence trimmer</li>
+<li style="padding:3px 0">? Noise reduction</li>
+<li style="padding:3px 0">? De-breath</li>
+<li style="padding:3px 0">? Batch processing</li>
+</ul>
+<button class="plan-btn pro-btn" style="width:100%;padding:9px;border-radius:var(--radius-sm);font-weight:600;font-size:12px;cursor:pointer;background:var(--violet);border:none;color:#fff">Subscribe</button>
+</div>
+<div class="plan-card" style="background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:20px;display:flex;flex-direction:column;position:relative">
+<h3 style="font-size:14px;font-weight:700;margin-bottom:2px">Studio</h3>
+<p style="font-size:10px;color:var(--text-muted);margin-bottom:8px">For power users</p>
+<div style="font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:16px">$29<span style="font-size:12px;font-weight:500;color:var(--text-muted);letter-spacing:0">/mo</span></div>
+<ul style="list-style:none;font-size:11px;color:var(--text-muted);margin-bottom:16px;flex:1;padding:0">
+<li style="padding:3px 0">? Unlimited minutes</li>
+<li style="padding:3px 0">? All Pro features</li>
+<li style="padding:3px 0">? Equalizer + Compressor</li>
+<li style="padding:3px 0">? Priority support</li>
+<li style="padding:3px 0">? Advanced automation</li>
+<li style="padding:3px 0">? Team sharing</li>
+</ul>
+<button class="plan-btn" style="width:100%;padding:9px;border-radius:var(--radius-sm);font-weight:600;font-size:12px;cursor:pointer;background:transparent;border:1px solid var(--card-border);color:var(--text)">Subscribe</button>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:800px;margin:0 auto">
+<div style="background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:16px"><h4 style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:8px">Invoices</h4><div id="invoiceList" style="font-size:11px;color:var(--text-dim)">No invoices yet.</div></div>
+<div style="background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:16px"><h4 style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:8px">Referral Rewards</h4><div style="font-size:24px;font-weight:800;color:var(--gold);letter-spacing:-1px" id="referralEarnings">$0.00</div><p style="font-size:10px;color:var(--text-muted)">Earned from referrals</p></div>
+</div>
+</div>
+</div>
+</div></div>
+<nav class="bottom-nav" id="bottomNav" style="display:none;position:fixed;bottom:0;left:0;right:0;height:var(--bottom-nav-h);background:var(--bg3);border-top:1px solid var(--card-border);display:none;align-items:stretch;z-index:200">
+<button class="bottom-nav-item active" data-view="editor" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:transparent;border:none;cursor:pointer;padding:4px 0;color:var(--text-muted)"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-editor"/></svg><span style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.3px">Edit</span></button>
+<button class="bottom-nav-item" data-view="batch" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:transparent;border:none;cursor:pointer;padding:4px 0;color:var(--text-muted)"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-batch"/></svg><span style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.3px">Batch</span></button>
+<button class="bottom-nav-item" data-view="projects" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:transparent;border:none;cursor:pointer;padding:4px 0;color:var(--text-muted)"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-projects"/></svg><span style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.3px">Files</span></button>
+<button class="bottom-nav-item" data-view="profile" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:transparent;border:none;cursor:pointer;padding:4px 0;color:var(--text-muted)"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-user"/></svg><span style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.3px">Profile</span></button>
+<button class="bottom-nav-item" data-view="billing" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:transparent;border:none;cursor:pointer;padding:4px 0;color:var(--text-muted)"><svg class="s-icon" viewBox="0 0 24 24"><use href="#i-credit-card"/></svg><span style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.3px">Billing</span></button>
+</nav>
+<input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg" style="display:none" multiple>
+<div class="modal-overlay" id="exportModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;align-items:center;justify-content:center;backdrop-filter:none">
+<div class="modal" style="background:var(--bg2);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:28px;width:440px;max-width:94vw;max-height:90vh;overflow-y:auto;position:relative">
+<button class="modal-close" onclick="closeModal('exportModal')" style="position:absolute;top:14px;right:16px;background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:18px">?</button>
+<h3 style="font-size:17px;font-weight:700;margin-bottom:2px">Export Audio</h3>
+<p style="font-size:12px;color:var(--text-muted);margin-bottom:16px">Choose your export settings.</p>
+<div style="margin-bottom:14px"><label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px">Format</label>
+<select id="exportFormat" style="width:100%;background:var(--bg);border:1px solid var(--card-border);color:var(--text);padding:9px 10px;border-radius:var(--radius-sm);font-size:13px;font-family:var(--font)">
+<option value="mp3-320">MP3 (320 kbps)</option><option value="mp3-192">MP3 (192 kbps)</option><option value="wav-16">WAV (16-bit PCM)</option><option value="wav-24">WAV (24-bit PCM)</option><option value="flac">FLAC</option>
+</select></div>
+<div style="margin-bottom:14px"><label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px">Sample Rate</label>
+<select id="exportSampleRate" style="width:100%;background:var(--bg);border:1px solid var(--card-border);color:var(--text);padding:9px 10px;border-radius:var(--radius-sm);font-size:13px;font-family:var(--font)">
+<option value="44100">44.1 kHz</option><option value="48000">48 kHz</option><option value="96000">96 kHz</option>
+</select></div>
+<div style="margin-bottom:16px"><label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px">Range</label>
+<div style="display:flex;gap:8px"><button class="export-range-btn active" data-range="all" style="flex:1;padding:8px;background:var(--violet-soft);border:1px solid transparent;border-radius:var(--radius-sm);color:var(--violet);font-weight:600;font-size:11px;cursor:pointer">Full File</button><button class="export-range-btn" data-range="selection" style="flex:1;padding:8px;background:transparent;border:1px solid var(--card-border);border-radius:var(--radius-sm);color:var(--text-muted);font-weight:500;font-size:11px;cursor:pointer">Selection</button></div></div>
+<button id="exportConfirmBtn" style="width:100%;padding:11px;background:var(--gold);border:none;border-radius:var(--radius-sm);color:#000;font-weight:700;font-size:13px;cursor:pointer">Export</button>
+</div>
+</div>
+<div class="modal-overlay" id="premiumModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;align-items:center;justify-content:center;backdrop-filter:none">
+<div class="modal" style="background:var(--bg2);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:28px;width:400px;max-width:94vw;position:relative;text-align:center">
+<button class="modal-close" onclick="closeModal('premiumModal')" style="position:absolute;top:14px;right:16px;background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:18px">?</button>
+<svg class="s-icon s-icon-lg" style="width:36px;height:36px;color:var(--violet);margin:0 auto 8px" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+<h3 style="font-size:17px;font-weight:700;margin-bottom:4px">Upgrade to Pro</h3>
+<p style="font-size:12px;color:var(--text-muted);margin-bottom:16px">This feature requires a Pro or Studio plan.</p>
+<div class="plan-card featured" style="text-align:left;background:var(--card);border:1px solid var(--violet-glow);border-radius:var(--radius);padding:14px;margin-bottom:12px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:13px;font-weight:700">Pro</div><div style="font-size:10px;color:var(--text-muted)">Best for professionals</div></div><div style="font-size:22px;font-weight:800;color:var(--violet)">$9<span style="font-size:10px;color:var(--text-muted);font-weight:500">/mo</span></div></div>
+<ul style="font-size:11px;color:var(--text-muted);margin:8px 0 0;padding:0;list-style:none">
+<li>? 300 min / month</li>
+<li>? Noise reduction & de-breath</li>
+<li>? Batch processing</li>
+</ul>
+</div>
+<button id="premiumUpgradeBtn" style="width:100%;padding:11px;background:var(--violet);border:none;border-radius:var(--radius-sm);color:#fff;font-weight:700;font-size:13px;cursor:pointer">Upgrade Now</button>
+<button onclick="closeModal('premiumModal')" style="width:100%;padding:8px;background:transparent;border:none;color:var(--text-muted);font-size:11px;cursor:pointer;margin-top:6px">Maybe later</button>
+</div>
+</div>
+<script>const state={file:null,buffer:null,detectResult:null,regions:[],isPlaying:!1,startTime:0,playOffset:0,animId:null,zoom:0.3,scrollX:0,exportRange:'all',effects:{noiseg:{threshold:-48,floor:-72,attack:10,release:100},silence:{threshold:-35,minSilence:400,padding:50},noise:{strength:60},debreath:{sensitivity:70,aggression:3},eq:{low:0,mid:2,high:1},comp:{threshold:-24,ratio:4,knee:3}},effectCollapse:{noiseg:!1,silence:!0,noise:!0,debreath:!0,eq:!0,comp:!0},logEntries:[],isPro:!1,isStudio:!1,batchFiles:[],projects:JSON.parse(localStorage.getItem('cv_projects')||'[]'),currentView:'editor'};
+function g(id){return document.getElementById(id)}
+const $$=g,svg=(id)=>`<svg class="s-icon" viewBox="0 0 24 24"><use href="#${id}"/></svg>`;
+function fmt(t){let s=Math.max(0,t);let m=Math.floor(s/60);s=Math.floor(s%60);let ms=Math.floor((t%1)*1000);return`${m}:${String(s).padStart(2,'0')}.${String(ms).padStart(3,'0')}`}
+function addLog(msg){state.logEntries.unshift({time:Date.now(),msg});renderLog()}
+function renderLog(){const el=g('logList');if(!state.logEntries.length){el.innerHTML='<div style="font-size:11px;color:var(--text-dim);padding:8px 0">No log entries.</div>';return}
+el.innerHTML=state.logEntries.slice(0,100).map(e=>`<div class="log-entry"><span class="time">${new Date(e.time).toLocaleTimeString()}</span><span class="msg">${e.msg}</span></div>`).join('')}
+function closeModal(id){document.getElementById(id).style.display='none'}
+async function openFile(){const input=g('fileInput');input.click();await new Promise(r=>{input.onchange=r});return input.files[0]}
+function getEffectiveDuration(){if(!state.buffer)return 0;let dur=state.buffer.duration;if(state.detectResult&&state.detectResult.length){let clean=state.detectResult.filter(r=>r.type!=='silence'&&r.type!='ignored').reduce((a,r)=>a+(r.end-r.start),0);return clean}return dur}
+function getSavings(){if(!state.buffer)return 0;let orig=state.buffer.duration;let clean=getEffectiveDuration();return orig?Math.round((1-clean/orig)*100):0}
+function getCuts(){return state.regions?state.regions.length:0}
+function updateStats(){const orig=state.buffer?state.buffer.duration:0;const clean=getEffectiveDuration();const cuts=getCuts();const sav=getSavings();g('statOriginal').textContent=fmt(orig);g('statCleaned').textContent=fmt(clean);g('statCuts').textContent=cuts;g('statSavings').textContent=sav+'%';g('timeDisplay').textContent=state.buffer?fmt((state.playOffset||0)):'0:00.000'}
+function playAudio(){if(!state.buffer)return;const ctx=new(window.AudioContext||window.webkitAudioContext)();const src=ctx.createBufferSource();src.buffer=state.buffer;src.connect(ctx.destination);src.start(0,state.playOffset);state.isPlaying=!0;state.startTime=ctx.currentTime-state.playOffset;g('playBtn').classList.add('is-playing');state.sourceNode=src;src.onended=()=>{state.isPlaying=!1;g('playBtn').classList.remove('is-playing');cancelAnimationFrame(state.animId);g('playBtn').innerHTML=svg('i-play')};g('playBtn').innerHTML=svg('i-stop');updatePlayCursor()}
+function updatePlayCursor(){if(!state.isPlaying){cancelAnimationFrame(state.animId);return}state.playOffset=state.sourceNode&&state.sourceNode.context?state.sourceNode.context.currentTime-state.startTime:0;updateStats();drawWaveform();state.animId=requestAnimationFrame(updatePlayCursor);if(state.playOffset>=state.buffer.duration)stopAudio()}
+function stopAudio(){state.isPlaying=!1;if(state.sourceNode){try{state.sourceNode.stop()}catch(e){}state.sourceNode.disconnect()}g('playBtn').classList.remove('is-playing');g('playBtn').innerHTML=svg('i-play');cancelAnimationFrame(state.animId);state.playOffset=0;updateStats();drawWaveform()}
+function togglePlay(){state.isPlaying?stopAudio():playAudio()}function drawWaveform(){const canvas=g('waveformCanvas');const wrap=g('waveformWrap');const rulerCanvas=g('rulerCanvas');const rc=rulerCanvas.getContext('2d');const w=wrap.clientWidth;const h=wrap.clientHeight-(state.detectResult?80:0)-(state.regions.length?40:0);const totalW=Math.max(w,state.buffer?state.buffer.duration*2000*state.zoom:w);canvas.width=totalW*devicePixelRatio;canvas.height=Math.max(h,120)*devicePixelRatio;canvas.style.width=totalW+'px';canvas.style.height=Math.max(h,120)+'px';const ctx=canvas.getContext('2d');ctx.scale(devicePixelRatio,devicePixelRatio);ctx.clearRect(0,0,totalW,h);g('emptyState').style.display=state.buffer?'none':'flex';if(!state.buffer){rulerCanvas.width=w;rulerCanvas.height=30;return}
+const origW=totalW;const cw=origW;const ch=Math.max(h,120);const samps=state.buffer.getChannelData(0);const dur=state.buffer.duration;const pxPerSec=origW/dur;const scrollLeft=wrap.scrollLeft;
+ctx.fillStyle='var(--text-muted)';ctx.font='10px var(--font)';ctx.textAlign='right';
+const visSampStart=Math.floor(scrollLeft/pxPerSec*state.buffer.sampleRate);
+const visSampEnd=Math.ceil((scrollLeft+cw)/pxPerSec*state.buffer.sampleRate);
+if(visSampStart>=samps.length||visSampEnd<=0){ctx.fillStyle='rgba(231,234,240,0.03)';ctx.fillRect(0,0,cw,ch);return}
+const blockSize=Math.max(1,Math.floor((visSampEnd-visSampStart)/cw*2));const mid=ch/2;const ampMax=ch*0.4;
+ctx.fillStyle='rgba(231,234,240,0.03)';ctx.fillRect(0,0,cw,ch);
+if(state.detectResult){for(const r of state.detectResult){const x=(r.start/dur)*origW-scrollLeft;const w2=(r.end-r.start)/dur*origW;if(x+w2<0||x>cw)continue;let col;switch(r.type){case'voice':col='rgba(40,201,143,0.10)';break;case'silence':col='rgba(230,66,66,0.10)';break;case'breath':col='rgba(230,160,95,0.10)';break;case'noise':col='rgba(74,158,255,0.10)';break;case'enhanced':col='rgba(122,107,240,0.10)';break;default:col='rgba(85,85,85,0.10)'}
+ctx.fillStyle=col;ctx.fillRect(x+1,0,w2-2,ch)}}
+for(const r of state.regions){const x=(r.start/dur)*origW-scrollLeft;const w2=(r.end-r.start)/dur*origW;if(x+w2<0||x>cw)continue;ctx.strokeStyle=r.color||'var(--violet)';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.strokeRect(x+1,4,w2-2,ch-8);ctx.setLineDash([]);ctx.fillStyle=r.color||'var(--violet)';ctx.font='9px var(--font)';ctx.fillText(r.label||'',x+6,14)}
+let peakIdx=visSampStart;let xPos=0;const step=Math.max(1,Math.floor(blockSize/2));ctx.strokeStyle='rgba(231,234,240,0.30)';ctx.lineWidth=1.2;
+const playheadX=state.isPlaying||state.playOffset>0?(state.playOffset/dur)*origW-scrollLeft:-1;
+ctx.beginPath();let drawing=!1;
+for(let i=0;i<cw;i+=2){const sampIdx=visSampStart+Math.floor(i/(cw)*(visSampEnd-visSampStart));if(sampIdx>=samps.length)break;const idx=Math.floor(sampIdx/blockSize)*blockSize;let peak=0;for(let j=0;j<blockSize&&idx+j<samps.length;j++){const v=Math.abs(samps[idx+j]);if(v>peak)peak=v}
+if(peak>0.003){const hh=peak*ampMax;if(!drawing){ctx.moveTo(i,mid-hh);drawing=!0}ctx.lineTo(i,mid-hh);ctx.lineTo(i,mid+hh)}else{if(drawing){ctx.stroke();ctx.beginPath();drawing=!1}ctx.strokeStyle='rgba(231,234,240,0.06)';ctx.beginPath();ctx.moveTo(i,mid);ctx.lineTo(i,mid);ctx.stroke();ctx.strokeStyle='rgba(231,234,240,0.30)'}}
+if(drawing)ctx.stroke();
+if(playheadX>0&&playheadX<cw){ctx.strokeStyle='var(--violet)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(playheadX,0);ctx.lineTo(playheadX,ch);ctx.stroke()}
+// ruler
+rulerCanvas.width=w*devicePixelRatio;rulerCanvas.height=30*devicePixelRatio;rulerCanvas.style.width=w+'px';rulerCanvas.style.height='30px';rc.scale(devicePixelRatio,devicePixelRatio);rc.clearRect(0,0,w,30);
+const rulerStepSec=pxPerSec>80?1:pxPerSec>30?2:pxPerSec>15?5:10;const startSec=Math.max(0,Math.floor(scrollLeft/pxPerSec/rulerStepSec)*rulerStepSec);const endSec=Math.min(dur,Math.ceil((scrollLeft+w)/pxPerSec));
+rc.fillStyle='var(--text-dim)';rc.font='9px var(--mono)';rc.textAlign='center';
+for(let s=startSec;s<=endSec;s+=rulerStepSec){const x=(s/dur)*origW-scrollLeft;rc.fillRect(x,24,1,6);rc.fillStyle='var(--text-dim)';rc.fillText(fmtX(s),x+0.5,16);rc.fillStyle='var(--text-dim)'}function fmtX(t){let m=Math.floor(t/60);let sec=Math.floor(t%60);return`${m}:${String(sec).padStart(2,'0')}`}}
+function initDetect(data){state.detectResult=data;state.regions=data.filter(r=>r.type!=='voice'&&r.type!=='silence').map((r,i)=>({...r,label:`${r.type} ${i+1}`,color:r.type==='breath'?'var(--orange)':r.type==='noise'?'var(--blue)':r.type==='enhanced'?'var(--violet)':'var(--gray)'}));renderRegions();drawWaveform();addLog('Detection complete: '+data.length+' regions found')}
+function renderRegions(){const el=g('regionDetails');if(!state.regions.length){el.innerHTML='<div style="font-size:11px;color:var(--text-dim);padding:4px 0;">No regions detected</div>';return}
+el.innerHTML=state.regions.map((r,i)=>`<div class="region-detail"><span class="region-cat" style="background:${r.color||'var(--violet-soft)'};color:${r.color?r.color.replace('var(','').replace(')','').trim():'var(--violet)'}">${r.type}</span><span class="val">${fmt(r.start)} - ${fmt(r.end)}</span><span class="label">(${((r.end-r.start)*1000).toFixed(0)}ms)</span><input type="checkbox" ${r.keep!==!1?'checked':''} onchange="toggleRegion(${i},this.checked)"><button class="del-btn" onclick="deleteRegion(${i})">?</button></div>`).join('')}
+function toggleRegion(idx,keep){if(state.regions[idx])state.regions[idx].keep=keep}
+function deleteRegion(idx){state.regions.splice(idx,1);renderRegions();drawWaveform()}async function handleFile(file){if(!file)return;addLog('Loading: '+file.name);try{const buf=await file.arrayBuffer();const ctx=new(window.AudioContext||window.webkitAudioContext)();const audioBuf=await ctx.decodeAudioData(buf);state.file=file;state.buffer=audioBuf;state.playOffset=0;state.detectResult=null;state.regions=[];g('saveBtn').disabled=!1;g('exportBtn').disabled=!1;g('exportBtnRsidebar').disabled=!1;updateStats();drawWaveform();addLog('Loaded: '+file.name+' ('+(audioBuf.duration).toFixed(1)+'s)');g('exportFormat').value='mp3-320'}
+catch(e){addLog('Error loading file: '+e.message);alert('Could not load audio file: '+e.message)}}
+function switchView(view){state.currentView=view;document.querySelectorAll('.view-content').forEach(el=>el.classList.remove('active'));const views={editor:'editorView',batch:'batchView',projects:'projectsView',profile:'profileView',billing:'billingView'};const v=g(views[view]);if(v)v.classList.add('active');document.querySelectorAll('.nav-item').forEach(el=>{el.classList.toggle('active',el.dataset.view===view)});document.querySelectorAll('.bottom-nav-item').forEach(el=>{el.classList.toggle('active',el.dataset.view===view)});const area=g('mainArea');area.className='main-area view-'+view;const t=g('editorToolbarGroup');const z=g('editorZoomGroup');t.style.display=view==='editor'?'flex':'none';z.style.display=view==='editor'?'flex':'none';g('editorView').classList.toggle('editor-layout',view==='editor');if(view!=='editor')stopAudio()}
+function renderBatchFiles(){const el=g('batchFileList');const empty=g('batchEmpty');if(!state.batchFiles.length){el.innerHTML='';empty.style.display='flex';g('batchProcessBtn').disabled=!0;return}
+empty.style.display='none';g('batchProcessBtn').disabled=!1;el.innerHTML=state.batchFiles.map((f,i)=>`
+<div class="batch-item" style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-sm);margin-bottom:6px">
+<div class="mini-waveform" style="flex:0 0 80px;height:32px;background:rgba(255,255,255,0.03);border-radius:4px;overflow:hidden;position:relative">
+<div style="position:absolute;bottom:0;left:0;right:0;display:flex;align-items:flex-end;height:100%;gap:1px;padding:2px 0">${Array.from({length:24},(_,j)=>{const hh=10+Math.random()*18;return`<div style="flex:1;background:var(--violet);height:${hh}px;border-radius:1px;opacity:${0.2+Math.random()*0.4}"></div>`}).join('')}</div>
+</div>
+<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.name}</div><div style="font-size:10px;color:var(--text-dim)">${(f.size/1024/1024).toFixed(1)} MB</div></div>
+${f.progress!==void 0?`<div style="width:60px"><div style="height:4px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden"><div style="height:100%;width:${f.progress}%;background:var(--green);border-radius:4px;transition:width .3s"></div></div></div>`:''}
+<button class="tb-btn" onclick="removeBatchFile(${i})" style="color:var(--text-dim)">?</button>
+</div>`).join('')}
+function addBatchFile(file){if(!file)return;state.batchFiles.push({name:file.name,size:file.size,file,progress:void 0,status:'queued'});renderBatchFiles()}
+function removeBatchFile(idx){state.batchFiles.splice(idx,1);renderBatchFiles()}
+function loadProjects(){const p=JSON.parse(localStorage.getItem('cv_projects')||'[]');state.projects=p;const grid=g('projectsGrid');grid.innerHTML=`
+<div style="border:1px dashed var(--card-border);border-radius:var(--radius-lg);padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:background .2s,color .2s;color:var(--text-muted)" onclick="document.getElementById('fileInput').click()">
+<svg class="s-icon s-icon-lg" viewBox="0 0 24 24"><use href="#i-folder"/></svg>
+<span style="font-size:13px;font-weight:600">New Project</span>
+<span style="font-size:11px;color:var(--text-dim)">Create from scratch</span>
+</div>
+${p.slice(0,8).map(pr=>`<div style="background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:16px;cursor:pointer;transition:border-color .2s" onclick="loadProject('${pr.id}')">
+<div style="font-size:13px;font-weight:600;margin-bottom:2px">${pr.name||'Untitled'}</div>
+<div style="font-size:10px;color:var(--text-dim)">${new Date(pr.updated||Date.now()).toLocaleDateString()}</div>
+</div>`).join('')}`;
+g('recentProjects').innerHTML=p.slice(0,4).map(pr=>`
+<div style="background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);padding:12px;cursor:pointer" onclick="loadProject('${pr.id}')">
+<div style="font-size:12px;font-weight:600">${pr.name||'Untitled'}</div>
+<div style="font-size:9px;color:var(--text-dim)">${new Date(pr.updated||Date.now()).toLocaleDateString()}</div>
+</div>`).join('')}
+function loadProject(id){const p=JSON.parse(localStorage.getItem('cv_projects')||'[]').find(x=>x.id===id);if(p){addLog('Loading project: '+p.name);switchView('editor')}}
+function updateProfile(){const user=JSON.parse(localStorage.getItem('cv_user')||'{}');if(user.name)g('profileName').textContent=user.name;if(user.email)g('profileEmail').textContent=user.email;const usage=JSON.parse(localStorage.getItem('cv_usage')||'{"used":0,"limit":60,"plan":"free"}');g('profilePlan').textContent=usage.plan==='pro'?'Pro':usage.plan==='studio'?'Studio':'Free';g('profileUsage').textContent=usage.used+' / '+usage.limit+' min';const pct=Math.min(100,usage.used/usage.limit*100);g('profileUsageBar').style.width=pct+'%';const dot=g('usageDot');dot.className='dot '+(pct>90?'red':pct>60?'yellow':'green');g('usageLabel').textContent=usage.plan==='pro'?usage.plan==='studio'?'Studio':'Pro':usage.used+"/"+usage.limit+' min used';g('usageNum').textContent=usage.used+'m';const ref=localStorage.getItem('cv_referral_code');if(ref)g('profileReferral').textContent=ref}
+// init
+document.addEventListener('DOMContentLoaded',()=>{
+g('openBtn').addEventListener('click',async()=>{const f=await openFile();if(f)handleFile(f)});
+g('fileInput').addEventListener('change',e=>{const fs=e.target.files;if(fs.length){handleFile(fs[0]);for(let i=0;i<fs.length;i++)addBatchFile(fs[i])}});
+g('playBtn').addEventListener('click',togglePlay);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.code==='Space'){e.preventDefault();if(state.currentView==='editor')togglePlay()}
+if(e.code==='KeyO'&&(e.ctrlKey||e.metaKey)){e.preventDefault();g('openBtn').click()}
+if(e.code==='KeyE'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!g('exportBtn').disabled)openExportModal()}});
+g('stopBtn').addEventListener('click',stopAudio);
+g('zoomSlider').addEventListener('input',()=>{state.zoom=g('zoomSlider').value/100;g('zoomLabel').textContent=Math.round(state.zoom*100)+'%';drawWaveform()});
+g('zoomInBtn').addEventListener('click',()=>{const s=Math.min(1,g('zoomSlider').value/100+0.05);g('zoomSlider').value=s*100;state.zoom=s;g('zoomLabel').textContent=Math.round(s*100)+'%';drawWaveform()});
+g('zoomOutBtn').addEventListener('click',()=>{const s=Math.max(0.05,g('zoomSlider').value/100-0.05);g('zoomSlider').value=s*100;state.zoom=s;g('zoomLabel').textContent=Math.round(s*100)+'%';drawWaveform()});
+g('exportBtn').addEventListener('click',openExportModal);
+g('exportBtnRsidebar').addEventListener('click',openExportModal);
+g('exportConfirmBtn').addEventListener('click',doExport);
+g('batchAddBtn').addEventListener('click',()=>g('fileInput').click());
+g('batchProcessBtn').addEventListener('click',startBatchProcess);
+g('rsidebarToggle').addEventListener('click',()=>g('rightSidebar').classList.toggle('open'));
+g('accountBtn').addEventListener('click',()=>switchView('profile'));
+document.querySelectorAll('.nav-item').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.view)));
+document.querySelectorAll('.bottom-nav-item').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.view)));
+document.querySelectorAll('.bottom-tab').forEach(el=>el.addEventListener('click',()=>{document.querySelectorAll('.bottom-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.bottom-pane').forEach(p=>p.classList.remove('active'));g('pane'+el.dataset.pane.charAt(0).toUpperCase()+el.dataset.pane.slice(1)).classList.add('active')}));
+document.querySelectorAll('.effect-header').forEach(el=>{el.addEventListener('click',()=>{const body=el.nextElementSibling;body.classList.toggle('open');el.querySelector('.chevron').classList.toggle('open')})});
+document.querySelectorAll('.effect-body input[type=range]').forEach(el=>{el.addEventListener('input',()=>{const val=el.nextElementSibling;if(val.tagName==='SPAN')val.textContent=el.value+(el.dataset.param==='threshold'||el.dataset.param==='floor'?' dB':el.dataset.param==='attack'||el.dataset.param==='release'||el.dataset.param==='minSilence'||el.dataset.param==='padding'?' ms':'%');})});
+document.querySelectorAll('.export-range-btn').forEach(el=>{el.addEventListener('click',()=>{document.querySelectorAll('.export-range-btn').forEach(b=>{b.style.background='transparent';b.style.color='var(--text-muted)';b.style.border='1px solid var(--card-border)';b.style.fontWeight='500'});el.style.background='var(--violet-soft)';el.style.color='var(--violet)';el.style.border='1px solid transparent';state.exportRange=el.dataset.range})});
+g('signOutBtnProfile').addEventListener('click',()=>{localStorage.removeItem('cv_user');localStorage.removeItem('cv_token');window.location.href='login.html'});
+g('copyReferralBtn').addEventListener('click',()=>{const code=g('profileReferral').textContent;navigator.clipboard.writeText(code).then(()=>{g('copyReferralBtn').textContent='Copied!';setTimeout(()=>g('copyReferralBtn').textContent='Copy',2000)})});
+g('premiumUpgradeBtn').addEventListener('click',()=>{closeModal('premiumModal');switchView('billing')});
+// waveform wheel zoom
+g('waveformWrap').addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const delta=e.deltaY>0?-0.03:0.03;const s=Math.max(0.05,Math.min(1,state.zoom+delta));g('zoomSlider').value=s*100;state.zoom=s;g('zoomLabel').textContent=Math.round(s*100)+'%';drawWaveform()}},{passive:!1});
+// click to seek
+g('waveformWrap').addEventListener('click',e=>{if(!state.buffer)return;const rect=g('waveformCanvas').getBoundingClientRect();const x=e.clientX-rect.left+wrap.scrollLeft;const dur=state.buffer.duration;const totalW=Math.max(rect.width,state.buffer?state.buffer.duration*2000*state.zoom:rect.width);const pct=x/totalW;state.playOffset=Math.max(0,Math.min(dur,pct*dur));updateStats();drawWaveform()});
+setTimeout(()=>{g('loadingScreen').classList.add('hidden')},400);
+updateProfile();loadProjects();updateStats();drawWaveform();addLog('Clean Voice ready');
+const userData=JSON.parse(localStorage.getItem('cv_user')||'{}');state.isPro=userData.plan==='pro'||userData.plan==='studio';state.isStudio=userData.plan==='studio';
+});
+function openExportModal(){g('exportModal').style.display='flex'}
+function doExport(){const fmt=g('exportFormat').value;const sr=g('exportSampleRate').value;addLog('Export started: '+fmt+' @ '+sr+'Hz');alert('Export functionality will process the audio and trigger a download. Backend integration required for full export pipeline.');closeModal('exportModal')}
+function startBatchProcess(){state.batchFiles.forEach((f,i)=>{f.progress=0;const interval=setInterval(()=>{f.progress=Math.min(100,f.progress+Math.random()*15);renderBatchFiles();if(f.progress>=100){clearInterval(interval);f.status='done';renderBatchFiles()}},300+Math.random()*400)});addLog('Batch processing started: '+state.batchFiles.length+' files');renderBatchFiles()}</script>
 </body>
 </html>

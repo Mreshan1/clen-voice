@@ -34,6 +34,48 @@ const CleanVoiceAuth = {
     } catch { return null; }
   },
 
+  _gisInitialized: false,
+  _gisCallback: null,
+  _gisContainerId: null,
+
+  initGoogleButton(containerId, callback){
+    this._gisContainerId = containerId;
+    this._gisCallback = callback;
+    
+    const tryInit = () => {
+      if (typeof google === 'undefined' || !google.accounts) return false;
+      try {
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: async (response) => {
+            try {
+              const user = await CleanVoiceAuth.signInWithGoogle(response.credential);
+              if (callback) callback(null, user);
+            } catch(err){
+              if (callback) callback(err);
+            }
+          },
+          cancel_on_tap_outside: false
+        });
+        google.accounts.id.renderButton(
+          document.getElementById(containerId),
+          { theme: 'outline', size: 'large', width: '100%', text: 'signin_with', shape: 'rectangular', logo_alignment: 'left' }
+        );
+        this._gisInitialized = true;
+        return true;
+      } catch(e) {
+        return false;
+      }
+    };
+
+    if (!tryInit()){
+      const check = setInterval(() => {
+        if (tryInit()) clearInterval(check);
+      }, 300);
+      setTimeout(() => clearInterval(check), 5000);
+    }
+  },
+
   async getUser(){
     return this._session();
   },
@@ -87,7 +129,7 @@ const CleanVoiceAuth = {
       this._saveSession(user);
       return user;
     }
-    // Fallback: create guest user (if GIS fails)
+    // Fallback: create guest user
     const accounts = this._accounts();
     const id = this._genId();
     const user = {
@@ -123,7 +165,6 @@ const CleanVoiceAuth = {
     return { used, limit: FREE_USES_PER_MONTH, isSubscriber, bonusUses, referralCode: refCode, remaining };
   },
 
-  // Only increments for actual exports (not "detect" clicks)
   async incrementUsage(){
     const user = this._session();
     if (!user) return false;
@@ -141,11 +182,9 @@ const CleanVoiceAuth = {
     const referrer = Object.values(accounts).find(e => e.user.referralCode === code.toUpperCase());
     if (!referrer) return 'invalid_code';
     if (referrer.user.id === user.id) return 'invalid_code';
-    // Give 25 BONUS uses — these stack with free monthly limit, no ads needed
     const bonusKey = 'cva_bonus_' + user.id;
     const currentBonus = parseInt(localStorage.getItem(bonusKey) || '0', 10);
     localStorage.setItem(bonusKey, String(currentBonus + 25));
-    // Also give referrer 25 bonus
     const refBonusKey = 'cva_bonus_' + referrer.user.id;
     const refCurrentBonus = parseInt(localStorage.getItem(refBonusKey) || '0', 10);
     localStorage.setItem(refBonusKey, String(refCurrentBonus + 25));
@@ -176,6 +215,11 @@ const CleanVoiceAuth = {
     this._saveAccounts(accounts);
     this._saveSession(entry.user);
     return true;
+  },
+
+  _demoSetSubscriber(val){
+    const user = this._session();
+    if (user) localStorage.setItem('cva_sub_' + user.id, val ? 'true' : 'false');
   }
 };
 
