@@ -1,18 +1,26 @@
 const SUPABASE_URL = 'https://kmzmpvabrtdhfxutqfgd.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_-KsBzPFDYtJorX9bxaE7ug_Oj4A8hFh';
 
-const DEMO_MODE = !SUPABASE_URL || !SUPABASE_ANON_KEY;
 const FREE_USES_PER_MONTH = 6;
 
 let supabase = null;
-if (!DEMO_MODE && window.supabase){
-  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: {
-      autoRefreshToken: true,
-      persistSession: true,
-      detectSessionInUrl: true
-    }
-  });
+let DEMO_MODE = false;
+
+try {
+  if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase){
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true
+      }
+    });
+  } else {
+    DEMO_MODE = true;
+  }
+} catch(e){
+  console.warn('Supabase init failed, falling back to demo mode:', e);
+  DEMO_MODE = true;
 }
 
 const CleanVoiceAuth = {
