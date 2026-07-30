@@ -26,15 +26,18 @@ alter table profiles enable row level security;
 alter table usage enable row level security;
 
 -- Profiles: users can only read/update their own row
+drop policy if exists "profiles_read_own" on profiles;
 create policy "profiles_read_own"
   on profiles for select
   using (auth.uid() = id);
 
+drop policy if exists "profiles_update_own" on profiles;
 create policy "profiles_update_own"
   on profiles for update
   using (auth.uid() = id);
 
 -- Usage: users can only read their own rows
+drop policy if exists "usage_read_own" on usage;
 create policy "usage_read_own"
   on usage for select
   using (auth.uid() = user_id);
