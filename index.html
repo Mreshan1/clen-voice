@@ -489,9 +489,10 @@
     currentUser = await CleanVoiceAuth.getUser();
     if (currentUser){
       document.querySelector('.nav-cta').innerHTML =
+        '<span style="font-size:13px;color:var(--muted);margin-right:8px;">'+(currentUser.name||'User')+'</span>'+
         '<a href="dashboard.html" class="btn primary small">Dashboard</a>'+
         '<button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
-      document.getElementById('navSignOutBtn').onclick = async () => { await CleanVoiceAuth.signOut(); };
+      document.getElementById('navSignOutBtn').onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
     }
   })();
 

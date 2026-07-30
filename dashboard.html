@@ -5,114 +5,77 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard — Clean Voice</title>
 <link rel="stylesheet" href="styles.css">
-<script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
-<script>
-  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-</script>
-<script defer src="/_vercel/speed-insights/script.js"></script>
 <style>
-  .editor-grid{display:grid; grid-template-columns:1fr 300px; gap:20px; align-items:start;}
-  @media (max-width:860px){.editor-grid{grid-template-columns:1fr;}}
-  .panel-card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px;}
-  .ae-tabs{display:flex; gap:20px; border-bottom:1px solid var(--border); margin-bottom:18px;}
-  .ae-tab{font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; padding-bottom:10px; position:relative;}
-  .ae-tab:hover{color:var(--ink);}
-  .ae-tab.active{color:var(--violet);}
-  .ae-tab.active::after{content:''; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--violet); border-radius:2px;}
-  .ae-empty{text-align:center; padding:30px 10px; color:var(--muted); font-size:12.5px; line-height:1.6;}
-  .ae-empty-icon{font-size:26px; margin-bottom:10px;}
-  .ctrl-ae{margin-bottom:18px;}
-  .ctrl-ae .row1{display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:600; margin-bottom:8px;}
-  .ctrl-ae .row1 .kf{color:var(--muted); font-size:11px; letter-spacing:1px; cursor:default; opacity:0.6;}
-  .slider-num{display:flex; align-items:center; gap:10px;}
-  .slider-num input[type=range]{flex:1;}
-  input[type=range]{-webkit-appearance:none; width:100%; height:4px; background:var(--border-hi); border-radius:4px; outline:none;}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:15px; height:15px; border-radius:50%; background:var(--violet); cursor:pointer; border:3px solid var(--card);}
-  .num-box{
-    display:flex; align-items:center; gap:8px; background:var(--bg2); border:1px solid var(--border-hi);
-    border-radius:6px; padding:5px 9px; font-family:var(--mono); font-size:12px; min-width:70px; justify-content:space-between; flex-shrink:0;
-  }
-  .num-box .spin{display:flex; flex-direction:column; gap:0; cursor:pointer; color:var(--muted); font-size:7px; line-height:1.4;}
-  .num-box .spin span:hover{color:var(--violet);}
-  .feat-row{display:flex; align-items:flex-start; gap:10px; padding:11px 0; border-bottom:1px solid var(--border);}
-  .feat-row:last-child{border-bottom:none;}
-  .feat-check{margin-top:3px; width:15px; height:15px; accent-color:var(--good); cursor:pointer; flex-shrink:0;}
-  .feat-main{flex:1; min-width:0;}
-  .feat-top{display:flex; align-items:center; gap:7px; flex-wrap:wrap;}
-  .feat-name{font-size:13.5px; font-weight:600;}
-  .feat-gem{color:var(--violet); font-size:10px;}
-  .feat-chevron{color:var(--muted); font-size:11px; margin-left:auto; cursor:default;}
-  .feat-reset{color:var(--muted); cursor:pointer; font-size:13px; padding-top:2px; flex-shrink:0;}
-  .feat-reset:hover{color:var(--violet);}
-  .feat-desc{font-size:11.5px; color:var(--muted); line-height:1.5; margin-top:4px;}
-  .feat-row.locked{opacity:0.5;}
-  .feat-row.locked .feat-check{pointer-events:none; cursor:not-allowed;}
-  .locked-badge{font-size:9.5px; font-weight:800; background:var(--gold); color:#3a2a08; padding:2px 6px; border-radius:8px; align-self:flex-start; margin-top:2px;}
-  .timeline-hint{font-size:11.5px; color:var(--muted); margin-bottom:8px;}
-  .waveform-scroll{overflow-x:auto; overflow-y:hidden; border:1px solid var(--border); border-radius:10px; background:var(--bg2); margin-top:0;}
-  canvas{display:block; cursor:crosshair;}
-  .region-list{max-height:200px; overflow-y:auto; margin-top:12px; border:1px solid var(--border); border-radius:10px;}
-  .region-row{display:flex; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid var(--border); font-size:12.5px;}
-  .region-row:last-child{border-bottom:none;}
-  .region-row .tag{font-size:9.5px; font-weight:800; padding:2px 7px; border-radius:20px; text-transform:uppercase;}
-  .region-row .tag.auto{background:rgba(240,102,91,0.15); color:#f0665b;}
-  .region-row .tag.manual{background:rgba(40,201,143,0.15); color:#28c98f;}
-  .region-row .time{font-family:var(--mono); min-width:150px;}
-  .region-row .dur{color:var(--muted); flex:1; font-family:var(--mono); font-size:11.5px;}
-  .region-row input[type=checkbox]{accent-color:var(--violet);}
-  .region-row .del{cursor:pointer; color:var(--muted); padding:2px 6px;}
-  .region-row .del:hover{color:var(--bad);}
-  .qrow{display:flex; align-items:center; gap:12px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; margin-bottom:8px; flex-wrap:wrap;}
-  .qrow .qname{font-weight:700; font-size:13px; flex:1 1 160px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .qstatus{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px;}
-  .qstatus.queued{background:var(--bg2); color:var(--muted);}
-  .qstatus.processing{background:rgba(230,178,95,0.15); color:var(--gold);}
-  .qstatus.done{background:rgba(40,201,143,0.15); color:#28c98f;}
-  .qrow audio{height:28px; max-width:200px;}
-  .qrow a.qdl{font-size:12px; font-weight:700; color:var(--violet);}
-  .gate-overlay{
-    position:fixed; inset:0; background:rgba(6,7,11,0.85); backdrop-filter:blur(4px);
-    display:flex; align-items:center; justify-content:center; z-index:300;
-  }
+.editor-grid{display:grid; grid-template-columns:1fr 300px; gap:20px; align-items:start;}
+@media (max-width:860px){.editor-grid{grid-template-columns:1fr;}}
+.panel-card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px;}
+.ae-tabs{display:flex; gap:20px; border-bottom:1px solid var(--border); margin-bottom:18px;}
+.ae-tab{font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; padding-bottom:10px; position:relative;}
+.ae-tab:hover{color:var(--ink);}
+.ae-tab.active{color:var(--violet);}
+.ae-tab.active::after{content:''; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--violet); border-radius:2px;}
+.ae-empty{text-align:center; padding:30px 10px; color:var(--muted); font-size:12.5px; line-height:1.6;}
+.ae-empty-icon{font-size:26px; margin-bottom:10px;}
+.ctrl-ae{margin-bottom:18px;}
+.ctrl-ae .row1{display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:600; margin-bottom:8px;}
+.ctrl-ae .row1 .kf{color:var(--muted); font-size:11px; letter-spacing:1px; cursor:default; opacity:0.6;}
+.slider-num{display:flex; align-items:center; gap:10px;}
+.slider-num input[type=range]{flex:1;}
+input[type=range]{-webkit-appearance:none; width:100%; height:4px; background:var(--border-hi); border-radius:4px; outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:15px; height:15px; border-radius:50%; background:var(--violet); cursor:pointer; border:3px solid var(--card);}
+.num-box{display:flex; align-items:center; gap:8px; background:var(--bg2); border:1px solid var(--border-hi); border-radius:6px; padding:5px 9px; font-family:var(--mono); font-size:12px; min-width:70px; justify-content:space-between; flex-shrink:0;}
+.num-box .spin{display:flex; flex-direction:column; gap:0; cursor:pointer; color:var(--muted); font-size:7px; line-height:1.4;}
+.num-box .spin span:hover{color:var(--violet);}
+.feat-row{display:flex; align-items:flex-start; gap:10px; padding:11px 0; border-bottom:1px solid var(--border);}
+.feat-row:last-child{border-bottom:none;}
+.feat-check{margin-top:3px; width:15px; height:15px; accent-color:var(--good); cursor:pointer; flex-shrink:0;}
+.feat-main{flex:1; min-width:0;}
+.feat-top{display:flex; align-items:center; gap:7px; flex-wrap:wrap;}
+.feat-name{font-weight:700; font-size:13px;}
+.feat-desc{font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.5;}
+.feat-reset{font-size:16px; color:var(--muted); cursor:pointer; padding:0 4px; opacity:0.5;}
+.feat-reset:hover{opacity:1; color:var(--violet);}
+.feat-gem{color:var(--card); text-shadow:0 0 0 1px var(--muted); font-size:10px;}
+.feat-chevron{color:var(--muted); font-size:8px;}
+.locked .feat-name{opacity:0.5;}
+.locked-badge{font-size:9px; font-weight:800; letter-spacing:0.5px; color:var(--muted); background:var(--bg2); padding:2px 7px; border-radius:20px;}
+.region-row{display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; margin-bottom:6px;}
+.region-row .tag{font-size:9px; font-weight:700; padding:2px 7px; border-radius:20px;}
+.region-row .tag.auto{background:rgba(240,102,91,0.12); color:var(--bad);}
+.region-row .tag.manual{background:rgba(40,201,143,0.12); color:#28c98f;}
+.region-row .time{font-family:var(--mono); font-size:11.5px; color:var(--ink);}
+.region-row .dur{color:var(--muted); flex:1; font-family:var(--mono); font-size:11.5px;}
+.region-row input[type=checkbox]{accent-color:var(--violet);}
+.region-row .del{cursor:pointer; color:var(--muted); padding:2px 6px;}
+.region-row .del:hover{color:var(--bad);}
+.qrow{display:flex; align-items:center; gap:12px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; margin-bottom:8px; flex-wrap:wrap;}
+.qrow .qname{font-weight:700; font-size:13px; flex:1 1 160px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.qstatus{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px;}
+.qstatus.queued{background:var(--bg2); color:var(--muted);}
+.qstatus.processing{background:rgba(230,178,95,0.15); color:var(--gold);}
+.qstatus.done{background:rgba(40,201,143,0.15); color:#28c98f;}
+.qrow audio{height:28px; max-width:200px;}
+.qrow a.qdl{font-size:12px; font-weight:700; color:var(--violet);}
+.profile-avatar{width:64px; height:64px; border-radius:50%; object-fit:cover; border:2px solid var(--violet);}
+.profile-row{display:flex; align-items:center; gap:16px; margin-bottom:20px;}
+.profile-name{font-size:18px; font-weight:800;}
+.profile-email{font-size:13px; color:var(--muted);}
+.profile-field{margin-bottom:14px;}
+.profile-field label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px;}
+.profile-field input{width:100%; padding:10px 12px; border-radius:8px; border:1.5px solid var(--border); background:var(--bg2); color:var(--ink); font-size:14px;}
+.profile-field input:focus{border-color:var(--violet); outline:none;}
 </style>
 </head>
 <body>
 
-<div id="loggedOutGate" class="gate-overlay">
-  <div class="modal" style="text-align:left;">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
-      <img src="assets/logo.png" style="width:28px;height:28px;border-radius:7px;">
-      <span style="font-weight:800;font-size:16px;">Clean Voice</span>
-    </div>
-    <h3 style="font-size:18px;text-align:left;margin:0 0 4px;">Sign in to continue</h3>
-    <p style="text-align:left;margin:0 0 22px;font-size:13px;">Sign in to track your free cleanups and access the dashboard.</p>
-    <div class="actions">
-      <button class="google-btn google-btn-modal" id="gateLoginBtn">
-        <svg width="22" height="22" viewBox="0 0 24 24">
-          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
-          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-        </svg>
-        <span class="g-label">Sign in with Google</span>
-      </button>
-      <div style="text-align:center;font-size:12.5px;color:var(--muted);margin-top:8px;">
-        <a href="login.html" style="color:var(--violet);font-weight:600;text-decoration:none;">Create an account</a>
-        <span style="margin:0 6px;">·</span>
-        <a href="index.html" style="color:var(--muted);text-decoration:none;">Back to home</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="dash-shell hidden" id="dashShell">
+<div class="dash-shell" id="dashShell">
   <div class="sidebar">
     <div class="nav-brand" style="margin-bottom:26px;"><img src="assets/logo.png" alt="Clean Voice logo" style="width:26px;height:26px;border-radius:7px;"> Clean Voice</div>
     <div class="sidebar-item active" data-tab="editorTab"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-mic"/></svg> Editor</div>
     <div class="sidebar-item" data-tab="batchTab"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-folder"/></svg> Batch clean</div>
+    <div class="sidebar-item" data-tab="profileTab"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-user"/></svg> Profile</div>
     <div class="sidebar-item" id="billingLink"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-card"/></svg> Billing</div>
     <div class="sidebar-item" id="signOutBtn" style="margin-top:30px;"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-logout"/></svg> Sign out</div>
   </div>
@@ -126,7 +89,7 @@
       <div class="bar-track"><div class="bar-fill" id="usageBarFill" style="width:0%;"></div></div>
     </div>
 
-    <!-- ============ EDITOR TAB ============ -->
+    <!-- EDITOR TAB -->
     <div class="tabpanel" id="editorTab">
       <div id="editorDropWrap">
         <div id="dropzone" class="dropzone">
@@ -148,6 +111,7 @@
           <div>
             <div class="btn-row" style="margin-bottom:10px;">
               <button class="btn primary small" id="detectBtn">Detect silence &amp; breaths</button>
+              <span style="font-size:11px; color:var(--muted); margin-left:8px;">(free — doesn't count toward limit)</span>
             </div>
             <div class="timeline-hint">Drag on empty waveform to cut · drag inside a clip to move it · drag its edges to trim</div>
             <div class="waveform-scroll" id="waveScroll"><canvas id="waveCanvas"></canvas></div>
@@ -164,39 +128,39 @@
 
             <div id="paneBasic">
               <div class="ctrl-ae">
-                <div class="row1"><span>Volume</span><span class="kf" title="Keyframing isn't built yet">‹ ◇ ›</span></div>
+                <div class="row1"><span>Volume</span><span class="kf">‹ ◇ ›</span></div>
                 <div class="slider-num">
-                  <input type="range" id="volSlider" min="-24" max="12" value="0" step="0.5">
+                  <input type="range" id="volSlider" min="-20" max="20" value="0" step="0.5">
                   <div class="num-box"><span id="volVal">0.0dB</span><div class="spin"><span data-adjust="volSlider:0.5">▲</span><span data-adjust="volSlider:-0.5">▼</span></div></div>
                 </div>
               </div>
               <div class="ctrl-ae">
-                <div class="row1"><span>Fade in</span><span class="kf" title="Keyframing isn't built yet">‹ ◇ ›</span></div>
+                <div class="row1"><span>Fade in</span></div>
                 <div class="slider-num">
                   <input type="range" id="fadeInSlider" min="0" max="3" value="0" step="0.1">
                   <div class="num-box"><span id="fadeInVal">0.0s</span><div class="spin"><span data-adjust="fadeInSlider:0.1">▲</span><span data-adjust="fadeInSlider:-0.1">▼</span></div></div>
                 </div>
               </div>
               <div class="ctrl-ae">
-                <div class="row1"><span>Fade out</span><span class="kf" title="Keyframing isn't built yet">‹ ◇ ›</span></div>
+                <div class="row1"><span>Fade out</span></div>
                 <div class="slider-num">
                   <input type="range" id="fadeOutSlider" min="0" max="3" value="0" step="0.1">
                   <div class="num-box"><span id="fadeOutVal">0.0s</span><div class="spin"><span data-adjust="fadeOutSlider:0.1">▲</span><span data-adjust="fadeOutSlider:-0.1">▼</span></div></div>
                 </div>
               </div>
-
               <div class="feat-row">
                 <input type="checkbox" class="feat-check" id="toggleNormalize">
                 <div class="feat-main">
-                  <div class="feat-top"><span class="feat-name">Normalize loudness</span></div>
-                  <div class="feat-desc">Evens out the loudness of this clip to a consistent target level.</div>
+                  <div class="feat-top"><span class="feat-name">Normalize peaks</span></div>
+                  <div class="feat-desc">Brings the loudest part up to just below 0dB for consistent volume.</div>
                 </div>
                 <span class="feat-reset" title="Reset" data-reset="toggleNormalize">↺</span>
               </div>
               <div class="feat-row">
                 <input type="checkbox" class="feat-check" id="toggleEnhance" checked>
                 <div class="feat-main">
-                  <div class="feat-top"><span class="feat-name">Enhance voice</span><span class="feat-chevron">⌄</span></div>
+                  <div class="feat-top"><span class="feat-name">Voice enhancement</span></div>
+                  <div class="feat-desc">Light EQ — gently lifts clarity in the vocal range (300 Hz – 4 kHz).</div>
                 </div>
                 <span class="feat-reset" title="Reset" data-reset="toggleEnhance">↺</span>
               </div>
@@ -239,7 +203,7 @@
                   <div class="num-box"><span id="speedVal">1.00x</span><div class="spin"><span data-adjust="speedSlider:0.05">▲</span><span data-adjust="speedSlider:-0.05">▼</span></div></div>
                 </div>
               </div>
-              <div class="feat-desc" style="margin-top:-6px;">Previews how the recording sounds at this speed. Doesn't change the exported file yet — that needs proper time-stretching, which is a bigger feature to add next.</div>
+              <div class="feat-desc" style="margin-top:-6px;">Previews how the recording sounds at this speed. Doesn't change the exported file yet.</div>
             </div>
 
             <button class="btn primary" id="exportBtn" style="width:100%; margin-top:18px; justify-content:center;">Render &amp; download</button>
@@ -250,7 +214,7 @@
       </div>
     </div>
 
-    <!-- ============ BATCH TAB ============ -->
+    <!-- BATCH TAB -->
     <div class="tabpanel hidden" id="batchTab">
       <div id="batchDropzone" class="dropzone">
         <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24"><use href="#i-plus"/></svg></div>
@@ -269,6 +233,40 @@
       </div>
       <div class="note" id="batchNote">Add files above to begin.</div>
       <div id="batchQueue" style="margin-top:16px;"></div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div class="tabpanel hidden" id="profileTab">
+      <h2 style="margin:0 0 20px; font-size:22px;">Profile</h2>
+      <div class="profile-row">
+        <img id="profileAvatar" class="profile-avatar" src="assets/logo.png" alt="">
+        <div>
+          <div class="profile-name" id="profileName"></div>
+          <div class="profile-email" id="profileEmail"></div>
+        </div>
+      </div>
+      <div class="profile-field">
+        <label>Display name</label>
+        <input type="text" id="profileNameInput" maxlength="50">
+      </div>
+      <div class="profile-field">
+        <label>Referral code</label>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <input type="text" id="profileRefCode" readonly style="font-family:var(--mono); letter-spacing:2px; width:160px;">
+          <button class="btn primary small" id="copyRefBtn">Copy</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-top:6px;">Share this code — each friend who signs up with it gives you both <strong>25 bonus uses</strong> (no ads needed).</div>
+      </div>
+      <div class="profile-field" id="referralInputField">
+        <label>Have a friend's referral code?</label>
+        <div style="display:flex; gap:10px;">
+          <input type="text" id="refInput" placeholder="ENTER CODE" maxlength="8" style="text-transform:uppercase;">
+          <button class="btn primary small" id="applyRefBtn">Apply</button>
+        </div>
+        <div id="refMsg" class="ref-msg hidden" style="font-size:12px; margin-top:6px;"></div>
+      </div>
+      <button class="btn primary" id="saveProfileBtn" style="justify-content:center;">Save changes</button>
+      <div id="profileSaveMsg" class="hidden" style="font-size:13px;color:var(--good);margin-top:10px;"></div>
     </div>
   </div>
 </div>
@@ -289,7 +287,7 @@
   </div>
 </div>
 
-<!-- ===== Ad Modal ===== -->
+<!-- Ad Modal -->
 <div class="modal-backdrop hidden" id="adModal">
   <div class="modal">
     <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24"><use href="#i-monitor"/></svg></div>
@@ -307,41 +305,37 @@
   </div>
 </div>
 
-<!-- ===== SVG Icon Sprite ===== -->
-  <svg id="iconSprite" style="display:none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <g id="i-waveform"><rect x="3" y="8" width="3" height="8" rx="1.5" fill="currentColor"/><rect x="8" y="5" width="3" height="14" rx="1.5" fill="currentColor"/><rect x="13" y="5" width="3" height="4" rx="1.5" fill="currentColor"/><rect x="13" y="15" width="3" height="4" rx="1.5" fill="currentColor"/><rect x="18" y="8" width="3" height="8" rx="1.5" fill="currentColor"/></g>
-      <g id="i-speaker"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-shield"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <g id="i-folder"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15h12M6 11h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-edit"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <g id="i-lock"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-bolt"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <g id="i-play"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="10 8 16 12 10 16" fill="currentColor"/></g>
-      <g id="i-user"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 21a8 8 0 0 0-16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-grid"><rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></g>
-      <g id="i-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="7 10 12 15 17 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="15" x2="12" y2="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-close"><line x1="18" y1="6" x2="6" y2="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="6" y1="6" x2="18" y2="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-check"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <g id="i-monitor"><rect x="2" y="3" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="21" x2="16" y2="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="17" x2="12" y2="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polygon points="7 9 13 6 13 12 7 9" fill="currentColor"/></g>
-      <g id="i-gift"><polyline points="20 12 20 22 4 22 4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="7" width="20" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><line x1="12" y1="22" x2="12" y2="7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <g id="i-plus"><line x1="12" y1="5" x2="12" y2="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-target"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></g>
-      <g id="i-sparkle"><path d="M12 2l1.5 6.5L20 10l-6.5 1.5L12 18l-1.5-6.5L4 10l6.5-1.5L12 2z" fill="currentColor"/></g>
-      <g id="i-clock"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="12 6 12 12 16 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-card"><rect x="1" y="4" width="22" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="1" y1="10" x2="23" y2="10" fill="none" stroke="currentColor" stroke-width="2"/></g>
-      <g id="i-logout"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="16 17 21 12 16 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="12" x2="9" y2="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="i-mic"><rect x="9" y="2" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 10a7 7 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="19" x2="12" y2="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
-    </defs>
-  </svg>
+<svg id="iconSprite" style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="i-waveform"><rect x="3" y="8" width="3" height="8" rx="1.5" fill="currentColor"/><rect x="8" y="5" width="3" height="14" rx="1.5" fill="currentColor"/><rect x="13" y="5" width="3" height="4" rx="1.5" fill="currentColor"/><rect x="13" y="15" width="3" height="4" rx="1.5" fill="currentColor"/><rect x="18" y="8" width="3" height="8" rx="1.5" fill="currentColor"/></g>
+    <g id="i-speaker"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-shield"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="i-folder"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15h12M6 11h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-edit"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="i-lock"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-bolt"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="i-play"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="10 8 16 12 10 16" fill="currentColor"/></g>
+    <g id="i-user"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 21a8 8 0 0 0-16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-grid"><rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></g>
+    <g id="i-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="7 10 12 15 17 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="15" x2="12" y2="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-close"><line x1="18" y1="6" x2="6" y2="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="6" y1="6" x2="18" y2="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-check"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="i-monitor"><rect x="2" y="3" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="21" x2="16" y2="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="17" x2="12" y2="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polygon points="7 9 13 6 13 12 7 9" fill="currentColor"/></g>
+    <g id="i-gift"><polyline points="20 12 20 22 4 22 4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="7" width="20" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><line x1="12" y1="22" x2="12" y2="7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="i-plus"><line x1="12" y1="5" x2="12" y2="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-target"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></g>
+    <g id="i-sparkle"><path d="M12 2l1.5 6.5L20 10l-6.5 1.5L12 18l-1.5-6.5L4 10l6.5-1.5L12 2z" fill="currentColor"/></g>
+    <g id="i-clock"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="12 6 12 12 16 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-card"><rect x="1" y="4" width="22" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="1" y1="10" x2="23" y2="10" fill="none" stroke="currentColor" stroke-width="2"/></g>
+    <g id="i-logout"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="16 17 21 12 16 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="12" x2="9" y2="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="i-mic"><rect x="9" y="2" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 10a7 7 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="19" x2="12" y2="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+  </defs>
+</svg>
 
-  <script src="editor-engine.js"></script>
-  <script src="auth.js"></script>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-  <script src="turnstile.js"></script>
+<script src="editor-engine.js"></script>
+<script src="auth.js"></script>
 <script>
 (function(){
-  const loggedOutGate = document.getElementById('loggedOutGate');
   const dashShell = document.getElementById('dashShell');
   const usageLabel = document.getElementById('usageLabel');
   const usageBarFill = document.getElementById('usageBarFill');
@@ -350,7 +344,7 @@
   let actx = new (window.AudioContext || window.webkitAudioContext)();
   let usageInfo = { used:0, limit:6, isSubscriber:false, bonusUses:0, referralCode:'', remaining:6 };
 
-  // Ad system state
+  // Ad system
   const adModal = document.getElementById('adModal');
   const adSkipBtn = document.getElementById('adSkipBtn');
   const adCloseBtn = document.getElementById('adCloseBtn');
@@ -362,13 +356,11 @@
   async function init(){
     const user = await CleanVoiceAuth.getUser();
     if (!user){
-      loggedOutGate.classList.remove('hidden');
-      dashShell.classList.add('hidden');
+      window.location.href = 'login.html';
       return;
     }
-    loggedOutGate.classList.add('hidden');
-    dashShell.classList.remove('hidden');
     await refreshUsage();
+    loadProfile();
   }
 
   async function refreshUsage(){
@@ -385,13 +377,13 @@
       if (remaining <= 2 && remaining > 0) badgeClass = 'low';
       if (remaining <= 0) badgeClass = 'empty';
       const badgeIcon = remaining > 0 ? '#i-check' : '#i-clock';
-      usageLabel.innerHTML = '<span class="usage-badge ' + badgeClass + '"><svg width="14" height="14" viewBox="0 0 24 24"><use href="' + badgeIcon + '"/></svg> ' + remaining + ' left</span> ' + usageInfo.used + ' used this month';
+      let label = '<span class="usage-badge ' + badgeClass + '"><svg width="14" height="14" viewBox="0 0 24 24"><use href="' + badgeIcon + '"/></svg> ' + remaining + ' left</span> ' + usageInfo.used + ' used this month';
       if (usageInfo.bonusUses > 0){
-        usageLabel.innerHTML += ' <span style="font-size:11px;color:var(--gold);">(+' + usageInfo.bonusUses + ' bonus)</span>';
+        label += ' <span style="font-size:11px;color:var(--gold);">(+' + usageInfo.bonusUses + ' bonus — no ads)</span>';
       }
+      usageLabel.innerHTML = label;
       usageBarFill.style.width = Math.min(100, (usageInfo.used/usageInfo.limit)*100) + '%';
     }
-    // Render referral panel
     renderReferralPanel();
   }
 
@@ -400,7 +392,7 @@
     return usageInfo.isSubscriber || usageInfo.used < totalLimit;
   }
 
-  // ---- Ad Modal Logic ----
+  // ---- Ad Modal ----
   function showAdModal(){
     return new Promise(resolve => {
       adResolve = resolve;
@@ -409,8 +401,6 @@
       adCountdown.classList.add('hidden');
       adSkipBtn.disabled = true;
       adSkipBtn.textContent = 'Loading…';
-
-      // Simulate ad loading (5s countdown)
       let timer = 5;
       setTimeout(() => {
         adStatusText.textContent = 'Ad ready — you can skip after 5s';
@@ -427,119 +417,27 @@
           }
         }, 1000);
       }, 1500);
-
-      adSkipBtn.onclick = () => {
-        skipAd();
-      };
+      adSkipBtn.onclick = () => { adModal.classList.add('hidden'); if (adResolve) adResolve(true); adResolve = null; };
     });
   }
 
-  function skipAd(){
-    adModal.classList.add('hidden');
-    if (adResolve) adResolve(true);
-    adResolve = null;
-  }
+  adCloseBtn.onclick = () => { adModal.classList.add('hidden'); if (adResolve) adResolve(false); adResolve = null; };
 
-  adCloseBtn.onclick = () => {
-    adModal.classList.add('hidden');
-    if (adResolve) adResolve(false);
-    adResolve = null;
-  };
+  // ---- Referral Panel (in sidebar or profile) ----
+  function renderReferralPanel(){}
 
-  // ---- Referral Panel ----
-  function renderReferralPanel(){
-    const refContainer = document.getElementById('refPanelContainer') || createRefPanel();
-    if (!usageInfo.referralCode) return;
-    document.getElementById('refCodeDisplay').textContent = usageInfo.referralCode;
-  }
-
-  function createRefPanel(){
-    const dashMain = document.querySelector('.dash-main');
-    const panel = document.createElement('div');
-    panel.id = 'refPanelContainer';
-    panel.innerHTML = `
-      <div class="ref-panel">
-        <h4><svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:6px;"><use href="#i-gift"/></svg> Get more free cleanups</h4>
-        <p>Share your referral code — each friend who signs up with it gives you both <strong>25 bonus uses</strong>.</p>
-        <div class="ref-code-box">
-          <code id="refCodeDisplay">------</code>
-          <span class="copy-btn" id="copyRefBtn"><svg width="14" height="14" viewBox="0 0 24 24"><use href="#i-download"/></svg> Copy</span>
-        </div>
-        <p style="margin-top:14px;">Have a friend's code? Enter it below:</p>
-        <div class="ref-input-row">
-          <input type="text" id="refInput" placeholder="ENTER CODE" maxlength="8" style="text-transform:uppercase;">
-          <button class="btn primary small" id="applyRefBtn">Apply</button>
-        </div>
-        <div id="refMsg" class="ref-msg hidden"></div>
-      </div>
-    `;
-    dashMain.appendChild(panel);
-
-    document.getElementById('copyRefBtn').onclick = () => {
-      const code = document.getElementById('refCodeDisplay').textContent;
-      navigator.clipboard.writeText(code).then(() => {
-        document.getElementById('copyRefBtn').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24"><use href="#i-check"/></svg> Copied!';
-        setTimeout(() => {
-          document.getElementById('copyRefBtn').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24"><use href="#i-download"/></svg> Copy';
-        }, 2000);
-      });
-    };
-
-    document.getElementById('applyRefBtn').onclick = async () => {
-      const code = document.getElementById('refInput').value.trim().toUpperCase();
-      const msg = document.getElementById('refMsg');
-      if (!code) { msg.textContent = 'Enter a referral code'; msg.className = 'ref-msg error'; msg.classList.remove('hidden'); return; }
-      const result = await CleanVoiceAuth.applyReferral(code);
-      if (result === 'ok'){
-        msg.textContent = 'Referral applied! You got 25 bonus uses.';
-        msg.className = 'ref-msg ok';
-        msg.classList.remove('hidden');
-        document.getElementById('refInput').value = '';
-        await refreshUsage();
-      } else if (result === 'invalid_code'){
-        msg.textContent = 'Invalid referral code.';
-        msg.className = 'ref-msg error';
-        msg.classList.remove('hidden');
-      } else {
-        msg.textContent = 'Something went wrong. Try again.';
-        msg.className = 'ref-msg error';
-        msg.classList.remove('hidden');
-      }
-    };
-
-    return panel;
-  }
-
-  // ---- Check usage and show paywall if needed ----
-  async function checkUsageAndProcess(action){
+  // ---- Check usage and show paywall ----
+  async function checkUsageAndProcess(){
     if (usageInfo.isSubscriber) return true;
     const totalLimit = usageInfo.limit + usageInfo.bonusUses;
     if (usageInfo.used < totalLimit) return true;
-
-    // Show paywall first
     paywallModal.classList.remove('hidden');
     return false;
   }
 
-  document.getElementById('gateLoginBtn').onclick = async () => {
-    const btn = document.getElementById('gateLoginBtn');
-    btn.disabled = true;
-    btn.textContent = 'Signing in…';
-    try {
-      await CleanVoiceAuth.signInWithGoogle();
-      init();
-    } catch(e){
-      btn.disabled = false;
-      btn.textContent = 'Sign in with Google';
-    }
-  };
-  document.getElementById('signOutBtn').onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
+  document.getElementById('signOutBtn').onclick = async () => { await CleanVoiceAuth.signOut(); location.href = 'index.html'; };
   document.getElementById('billingLink').onclick = () => location.href = 'pricing.html';
 
-  // ---- ad-blocker detection ----
-  // Classic bait technique: create an element named like an ad slot; most
-  // blockers hide/remove elements matching these class names via filter
-  // lists, without needing to talk to any ad network at all.
   let adBlockDetected = false;
   function detectAdBlock(){
     return new Promise(resolve=>{
@@ -584,6 +482,64 @@
     };
   });
 
+  // ---- Profile ----
+  async function loadProfile(){
+    const user = await CleanVoiceAuth.getUser();
+    if (!user) return;
+    document.getElementById('profileName').textContent = user.name || 'User';
+    document.getElementById('profileEmail').textContent = user.email || '';
+    document.getElementById('profileNameInput').value = user.name || '';
+    document.getElementById('profileAvatar').src = user.picture || 'assets/logo.png';
+    document.getElementById('profileRefCode').value = user.referralCode || '';
+  }
+
+  document.getElementById('saveProfileBtn').onclick = async () => {
+    const name = document.getElementById('profileNameInput').value.trim();
+    if (!name) return;
+    const ok = await CleanVoiceAuth.updateProfile({ name });
+    const msg = document.getElementById('profileSaveMsg');
+    if (ok){
+      msg.textContent = 'Profile saved!';
+      msg.className = '';
+      msg.classList.remove('hidden');
+      document.getElementById('profileName').textContent = name;
+    } else {
+      msg.textContent = 'Failed to save.';
+      msg.className = '';
+      msg.classList.remove('hidden');
+    }
+  };
+
+  document.getElementById('copyRefBtn').onclick = () => {
+    const code = document.getElementById('profileRefCode').value;
+    navigator.clipboard.writeText(code).then(() => {
+      document.getElementById('copyRefBtn').textContent = 'Copied!';
+      setTimeout(() => { document.getElementById('copyRefBtn').textContent = 'Copy'; }, 2000);
+    });
+  };
+
+  document.getElementById('applyRefBtn').onclick = async () => {
+    const code = document.getElementById('refInput').value.trim().toUpperCase();
+    const msg = document.getElementById('refMsg');
+    if (!code) { msg.textContent = 'Enter a referral code'; msg.className = 'ref-msg error'; msg.classList.remove('hidden'); return; }
+    const result = await CleanVoiceAuth.applyReferral(code);
+    if (result === 'ok'){
+      msg.textContent = 'Referral applied! You got 25 bonus uses (no ads needed).';
+      msg.className = 'ref-msg ok';
+      msg.classList.remove('hidden');
+      document.getElementById('refInput').value = '';
+      await refreshUsage();
+    } else if (result === 'invalid_code'){
+      msg.textContent = 'Invalid referral code.';
+      msg.className = 'ref-msg error';
+      msg.classList.remove('hidden');
+    } else {
+      msg.textContent = 'Something went wrong.';
+      msg.className = 'ref-msg error';
+      msg.classList.remove('hidden');
+    }
+  };
+
   // ===================== EDITOR TAB =====================
   (function(){
     const dropzone = document.getElementById('dropzone');
@@ -612,7 +568,6 @@
     fadeInSlider.oninput = () => fadeInVal.textContent = parseFloat(fadeInSlider.value).toFixed(1) + 's';
     fadeOutSlider.oninput = () => fadeOutVal.textContent = parseFloat(fadeOutSlider.value).toFixed(1) + 's';
 
-    // ---- panel tabs (Basic / Voice changer / Speed) ----
     const paneMap = {paneBasic:'Basic', paneVoice:'Voice changer', paneSpeed:'Speed'};
     document.querySelectorAll('.ae-tab').forEach(tab=>{
       tab.onclick = () => {
@@ -622,7 +577,6 @@
       };
     });
 
-    // ---- spin-box up/down arrows next to each numeric field ----
     document.querySelectorAll('.num-box .spin span').forEach(spin=>{
       spin.onclick = () => {
         const [id, delta] = spin.dataset.adjust.split(':');
@@ -634,7 +588,6 @@
       };
     });
 
-    // ---- reset icons next to each toggle, back to its shipped default ----
     const featureDefaults = { toggleNormalize:false, toggleEnhance:true, toggleNoise:false };
     document.querySelectorAll('.feat-reset').forEach(btn=>{
       btn.onclick = () => {
@@ -643,13 +596,8 @@
       };
     });
 
-    // ---- speed tab: live preview only, doesn't touch the exported file ----
     const speedSlider = document.getElementById('speedSlider'), speedVal = document.getElementById('speedVal');
-    speedSlider.oninput = () => {
-      const v = parseFloat(speedSlider.value);
-      speedVal.textContent = v.toFixed(2) + 'x';
-      originalAudio.playbackRate = v;
-    };
+    speedSlider.oninput = () => { const v = parseFloat(speedSlider.value); speedVal.textContent = v.toFixed(2) + 'x'; originalAudio.playbackRate = v; };
 
     let audioBuffer, monoPeaks, fileName = '', duration = 0, sampleRate = 0;
     let regions = [];
@@ -672,7 +620,6 @@
       editorWork.classList.remove('hidden');
       regions = [];
       exportResult.innerHTML = ''; exportNote.classList.add('hidden');
-
       decodeFile(file, actx).then(buf=>{
         audioBuffer = buf; sampleRate = buf.sampleRate; duration = buf.duration;
         fileMetaEl.textContent = formatTime(duration)+' · '+sampleRate+' Hz · '+buf.numberOfChannels+'ch';
@@ -685,17 +632,9 @@
 
     function roundRectPath(x,y,w,h,r){
       r = Math.max(0, Math.min(r, w/2, h/2));
-      ctx2d.beginPath();
-      ctx2d.moveTo(x+r,y);
-      ctx2d.arcTo(x+w,y,x+w,y+h,r);
-      ctx2d.arcTo(x+w,y+h,x,y+h,r);
-      ctx2d.arcTo(x,y+h,x,y,r);
-      ctx2d.arcTo(x,y,x+w,y,r);
-      ctx2d.closePath();
+      ctx2d.beginPath(); ctx2d.moveTo(x+r,y); ctx2d.arcTo(x+w,y,x+w,y+h,r); ctx2d.arcTo(x+w,y+h,x,y+h,r); ctx2d.arcTo(x,y+h,x,y,r); ctx2d.arcTo(x,y,x+w,y,r); ctx2d.closePath();
     }
 
-    // each cut region is drawn like a little timeline clip — a colored,
-    // rounded chip with edge handles — rather than a plain highlighted box.
     function renderWaveform(){
       ctx2d.clearRect(0,0,canvas.width,canvas.height);
       ctx2d.fillStyle = '#12141d'; ctx2d.fillRect(0,0,canvas.width,canvas.height);
@@ -710,16 +649,13 @@
         ctx2d.moveTo(x, mid+min*mid*0.9); ctx2d.lineTo(x, mid+max*mid*0.9);
       }
       ctx2d.stroke();
-
       const pad = 6, handleW = 10;
       regions.forEach((r,idx)=>{
         if (!r.active) return;
         const x1=r.start*pxPerSec, x2=r.end*pxPerSec;
         const manual = r.type==='manual';
         const isHot = idx===hotRegionIdx;
-        const base = manual ? [40,201,143] : [240,102,91];
-        const [cr,cg,cb] = base;
-
+        const [cr,cg,cb] = manual ? [40,201,143] : [240,102,91];
         const grad = ctx2d.createLinearGradient(x1,0,x2,0);
         grad.addColorStop(0, `rgba(${cr},${cg},${cb},${isHot?0.42:0.30})`);
         grad.addColorStop(1, `rgba(${cr},${cg},${cb},${isHot?0.30:0.18})`);
@@ -729,21 +665,14 @@
         ctx2d.strokeStyle = `rgb(${cr},${cg},${cb})`;
         ctx2d.lineWidth = isHot ? 2 : 1.4;
         ctx2d.stroke();
-
-        // drag handles at each edge, so it reads as a movable/resizable clip
         ctx2d.fillStyle = `rgba(${cr},${cg},${cb},0.9)`;
-        [x1,x2].forEach(hx=>{
-          roundRectPath(hx-handleW/2, mid-16, handleW, 32, 4);
-          ctx2d.fill();
-        });
-
+        [x1,x2].forEach(hx=>{ roundRectPath(hx-handleW/2, mid-16, handleW, 32, 4); ctx2d.fill(); });
         ctx2d.fillStyle = '#fff';
         ctx2d.font = '600 11px -apple-system, sans-serif';
         ctx2d.textBaseline = 'top';
         const label = manual ? 'you' : 'auto';
         if (x2-x1 > 34) ctx2d.fillText(label, x1+handleW, 9);
       });
-
       if (isDragging && dragMode==='create' && dragStartX!==null && dragCurrentX!==null){
         const x1=Math.min(dragStartX,dragCurrentX), x2=Math.max(dragStartX,dragCurrentX);
         ctx2d.fillStyle='rgba(122,107,240,0.28)';
@@ -752,15 +681,12 @@
       }
     }
 
-    // ---- hit testing: figure out what's under a canvas-space x, so we
-    // know whether a mousedown should move, resize, or create a clip ----
-    const EDGE_PX_CSS = 9; // tolerance in real screen pixels
+    const EDGE_PX_CSS = 9;
     function scaleFactor(){ return canvas.width / canvas.getBoundingClientRect().width; }
     function hitTest(xCanvas){
       const tol = EDGE_PX_CSS * scaleFactor();
       for (let i=regions.length-1;i>=0;i--){
-        const r = regions[i];
-        if (!r.active) continue;
+        const r = regions[i]; if (!r.active) continue;
         const x1=r.start*pxPerSec, x2=r.end*pxPerSec;
         if (Math.abs(xCanvas-x1) <= tol) return {idx:i, mode:'resize-left'};
         if (Math.abs(xCanvas-x2) <= tol) return {idx:i, mode:'resize-right'};
@@ -778,29 +704,20 @@
       renderWaveform(); renderRegionList(); updateStats();
     };
 
-    let hotRegionIdx = -1;      // region under the cursor (for hover highlight)
-    let dragMode = 'create';    // 'create' | 'move' | 'resize-left' | 'resize-right'
+    let hotRegionIdx = -1;
+    let dragMode = 'create';
     let dragRegionIdx = -1;
-    let dragRegionOrig = null;  // {start,end} snapshot at drag start
-    let dragStartSec = 0;       // audio-time under the cursor at mousedown
+    let dragRegionOrig = null;
+    let dragStartSec = 0;
 
-    function canvasX(e){
-      const rect=canvas.getBoundingClientRect();
-      return (e.clientX-rect.left)*(canvas.width/rect.width);
-    }
+    function canvasX(e){ const rect=canvas.getBoundingClientRect(); return (e.clientX-rect.left)*(canvas.width/rect.width); }
 
     canvas.addEventListener('mousedown', e=>{
       const x = canvasX(e);
       const hit = hitTest(x);
-      isDragging = true;
-      dragStartX = x; dragCurrentX = x;
-      dragStartSec = x/pxPerSec;
-      if (hit){
-        dragMode = hit.mode; dragRegionIdx = hit.idx;
-        dragRegionOrig = {start:regions[hit.idx].start, end:regions[hit.idx].end};
-      } else {
-        dragMode = 'create'; dragRegionIdx = -1; dragRegionOrig = null;
-      }
+      isDragging = true; dragStartX = x; dragCurrentX = x; dragStartSec = x/pxPerSec;
+      if (hit){ dragMode = hit.mode; dragRegionIdx = hit.idx; dragRegionOrig = {start:regions[hit.idx].start, end:regions[hit.idx].end}; }
+      else { dragMode = 'create'; dragRegionIdx = -1; dragRegionOrig = null; }
     });
     canvas.addEventListener('mousemove', e=>{
       const x = canvasX(e);
@@ -813,7 +730,6 @@
       }
       dragCurrentX = x;
       const nowSec = x/pxPerSec;
-
       if (dragMode==='move' && dragRegionIdx>=0){
         const r = regions[dragRegionIdx];
         const dur = dragRegionOrig.end - dragRegionOrig.start;
@@ -836,9 +752,7 @@
         const x1=Math.min(dragStartX,dragCurrentX)/pxPerSec, x2=Math.max(dragStartX,dragCurrentX)/pxPerSec;
         regions.push({start:x1,end:x2,type:'manual',active:true});
       }
-      if (dragMode!=='create'){
-        regions.sort((a,b)=>a.start-b.start);
-      }
+      if (dragMode!=='create') regions.sort((a,b)=>a.start-b.start);
       renderRegionList(); updateStats();
       dragStartX=null; dragCurrentX=null; dragRegionIdx=-1; dragRegionOrig=null; dragMode='create';
       canvas.style.cursor = 'crosshair';
@@ -846,9 +760,8 @@
     });
     canvas.addEventListener('click', e=>{
       if (Math.abs((dragCurrentX||0)-(dragStartX||0))>3) return;
-      if (hitTest(canvasX(e))) return; // clicking a clip shouldn't also seek/play
-      const x=canvasX(e);
-      originalAudio.currentTime = x/pxPerSec; originalAudio.play();
+      if (hitTest(canvasX(e))) return;
+      originalAudio.currentTime = canvasX(e)/pxPerSec; originalAudio.play();
     });
 
     function renderRegionList(){
@@ -883,7 +796,6 @@
         const ok = await checkUsageAndProcess();
         if (!ok) return;
       }
-
       exportBtn.disabled = true; exportBtn.textContent = 'Rendering…';
       exportResult.innerHTML = '';
       await new Promise(r=>setTimeout(r,30));
@@ -896,13 +808,11 @@
         outChannels = applyVolumeAndFades(outChannels, sampleRate, parseFloat(volSlider.value), parseFloat(fadeInSlider.value), parseFloat(fadeOutSlider.value));
         if (toggleNoise.checked) outChannels = gentleNoiseGate(outChannels, sampleRate, -50);
         if (toggleNormalize.checked || toggleEnhance.checked) outChannels = normalizePeak(outChannels, 0.95);
-
         const wavBlob = encodeWav(outChannels, sampleRate);
         const url = URL.createObjectURL(wavBlob);
         const outName = fileName + '-cleaned.wav';
         exportResult.innerHTML = '<audio controls src="'+url+'" style="width:100%; margin-top:12px; height:32px;"></audio>'+
           '<a class="btn primary" href="'+url+'" download="'+outName+'" style="width:100%; margin-top:10px; justify-content:center;">Download '+outName+'</a>';
-
         await CleanVoiceAuth.incrementUsage();
         await refreshUsage();
         exportNote.classList.remove('hidden'); exportNote.className='note ready'; exportNote.textContent='Done — 1 cleanup used.';
@@ -935,11 +845,7 @@
     dropzone.addEventListener('drop', e=>{ e.preventDefault(); dropzone.classList.remove('drag'); addFiles(Array.from(e.dataTransfer.files)); });
     fileInput.onchange = e => addFiles(Array.from(e.target.files));
 
-    function addFiles(files){
-      files.filter(f=>f.type.startsWith('audio')).forEach(f=>queue.push({file:f,name:f.name,status:'queued'}));
-      renderQueue();
-      note.textContent = queue.length + ' file(s) ready.';
-    }
+    function addFiles(files){ files.filter(f=>f.type.startsWith('audio')).forEach(f=>queue.push({file:f,name:f.name,status:'queued'})); renderQueue(); note.textContent = queue.length + ' file(s) ready.'; }
     function renderQueue(){
       queueEl.innerHTML = '';
       queue.forEach(item=>{

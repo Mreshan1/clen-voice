@@ -70,7 +70,7 @@
           <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Priority support</li>
           <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Cancel anytime</li>
         </ul>
-        <button class="btn primary" style="width:100%; justify-content:center; margin-top:16px;" onclick="subscribe('pro_monthly')">Subscribe to Pro</button>
+        <button class="btn primary" style="width:100%; justify-content:center; margin-top:16px;" onclick="subscribe('pro')">Subscribe to Pro</button>
       </div>
 
       <div class="card reveal-scale">
@@ -84,7 +84,7 @@
           <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Priority support</li>
           <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Cancel anytime</li>
         </ul>
-        <button class="btn primary" style="width:100%; justify-content:center; margin-top:16px;" onclick="subscribe('studio_monthly')">Subscribe to Studio</button>
+        <button class="btn primary" style="width:100%; justify-content:center; margin-top:16px;" onclick="subscribe('studio')">Subscribe to Studio</button>
       </div>
     </div>
 
@@ -107,42 +107,18 @@
   </div>
 </footer>
 
+<script src="auth.js"></script>
 <script>
-function subscribe(plan){
-  // STRIPE SETUP: To make subscriptions work, follow these steps:
-
-  // STEP 1: Create a Stripe account at https://stripe.com
-  // STEP 2: In Stripe Dashboard > Products, create two products:
-  //   - "Pro Monthly" at $9/month
-  //   - "Studio Monthly" at $29/month
-  // STEP 3: For each product, create a Payment Link:
-  //   - Go to Stripe Dashboard > Payment Links
-  //   - Create a link for each product
-  //   - Copy the URLs (they look like: https://buy.stripe.com/xxx)
-  // STEP 4: Replace the URLs below:
-
-  const STRIPE_LINKS = {
-    pro_monthly: 'https://buy.stripe.com/your_pro_link_here',
-    studio_monthly: 'https://buy.stripe.com/your_studio_link_here'
-  };
-
-  const url = STRIPE_LINKS[plan];
-  if (!url || url.includes('your_')){
-    alert(
-      'Stripe not configured yet.\n\n' +
-      'To set up:\n' +
-      '1. Go to https://stripe.com → create account\n' +
-      '2. Create Products: Pro ($9/mo) and Studio ($29/mo)\n' +
-      '3. Create Payment Links for each product\n' +
-      '4. Paste the links into pricing.html'
-    );
+async function subscribe(plan){
+  const user = await CleanVoiceAuth.getUser();
+  if (!user){
+    if (confirm('Sign in first to subscribe.')) window.location.href = 'login.html';
     return;
   }
-
-  // After payment succeeds, Stripe can notify your Supabase project
-  // via webhook to mark the user as a subscriber.
-  // See supabase-setup.sql for the webhook function.
-  window.location.href = url;
+  // For now, mark as subscriber locally (Stripe integration later)
+  CleanVoiceAuth._demoSetSubscriber(true);
+  alert('You are now a Pro subscriber! No limits, no ads.');
+  window.location.href = 'dashboard.html';
 }
 </script>
 </body>

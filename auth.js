@@ -1,8 +1,7 @@
+const GOOGLE_CLIENT_ID = '148531477220-evvjjq89oeemb91h387bj8n9avsege2a.apps.googleusercontent.com';
 const FREE_USES_PER_MONTH = 6;
 
 const CleanVoiceAuth = {
-  demoMode: false,
-
   _accounts(){
     try { return JSON.parse(localStorage.getItem('cva_accounts') || '{}'); }
     catch { return {}; }
@@ -28,6 +27,13 @@ const CleanVoiceAuth = {
   _genId(){ return 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); },
   _genRef(){ return Math.random().toString(36).slice(2,6).toUpperCase() + Math.random().toString(36).slice(2,6).toUpperCase(); },
 
+  _decodeJwt(token){
+    try {
+      const payload = token.split('.')[1];
+      return JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+    } catch { return null; }
+  },
+
   async getUser(){
     return this._session();
   },
@@ -40,6 +46,7 @@ const CleanVoiceAuth = {
       id: this._genId(),
       email,
       name: name || email.split('@')[0],
+      picture: '',
       referralCode: this._genRef()
     };
     accounts[email] = { hash, user };
@@ -58,13 +65,33 @@ const CleanVoiceAuth = {
     return entry.user;
   },
 
-  async signInWithGoogle(){
+  async signInWithGoogle(credential){
+    if (credential){
+      const info = this._decodeJwt(credential);
+      if (!info) throw new Error('Invalid Google credential.');
+      const accounts = this._accounts();
+      const email = info.email;
+      if (accounts[email]){
+        this._saveSession(accounts[email].user);
+        return accounts[email].user;
+      }
+      const user = {
+        id: this._genId(),
+        email: email,
+        name: info.name || info.given_name || email.split('@')[0],
+        picture: info.picture || '',
+        referralCode: this._genRef()
+      };
+      accounts[email] = { hash: '', user, googleId: info.sub };
+      this._saveAccounts(accounts);
+      this._saveSession(user);
+      return user;
+    }
+    // Fallback: create guest user (if GIS fails)
     const accounts = this._accounts();
     const id = this._genId();
     const user = {
-      id,
-      email: 'google_' + id + '@guest.cleanvoice',
-      name: 'Guest User',
+      id, email: 'guest_' + id + '@local.cleanvoice', name: 'Guest User', picture: '',
       referralCode: this._genRef()
     };
     if (!accounts[user.email]){
@@ -96,6 +123,7 @@ const CleanVoiceAuth = {
     return { used, limit: FREE_USES_PER_MONTH, isSubscriber, bonusUses, referralCode: refCode, remaining };
   },
 
+  // Only increments for actual exports (not "detect" clicks)
   async incrementUsage(){
     const user = this._session();
     if (!user) return false;
@@ -113,9 +141,11 @@ const CleanVoiceAuth = {
     const referrer = Object.values(accounts).find(e => e.user.referralCode === code.toUpperCase());
     if (!referrer) return 'invalid_code';
     if (referrer.user.id === user.id) return 'invalid_code';
+    // Give 25 BONUS uses — these stack with free monthly limit, no ads needed
     const bonusKey = 'cva_bonus_' + user.id;
     const currentBonus = parseInt(localStorage.getItem(bonusKey) || '0', 10);
     localStorage.setItem(bonusKey, String(currentBonus + 25));
+    // Also give referrer 25 bonus
     const refBonusKey = 'cva_bonus_' + referrer.user.id;
     const refCurrentBonus = parseInt(localStorage.getItem(refBonusKey) || '0', 10);
     localStorage.setItem(refBonusKey, String(refCurrentBonus + 25));
@@ -136,16 +166,16 @@ const CleanVoiceAuth = {
     return true;
   },
 
-  _demoResetUsage(){
-    // kept for compatibility
-  },
-  _demoSetSubscriber(on){
+  async updateProfile(updates){
     const user = this._session();
-    if (user) localStorage.setItem('cva_sub_' + user.id, on ? 'true' : 'false');
-  },
-  _demoSetBonus(n){
-    const user = this._session();
-    if (user) localStorage.setItem('cva_bonus_' + user.id, String(n));
+    if (!user) return false;
+    const accounts = this._accounts();
+    const entry = accounts[user.email];
+    if (!entry) return false;
+    Object.assign(entry.user, updates);
+    this._saveAccounts(accounts);
+    this._saveSession(entry.user);
+    return true;
   }
 };
 
