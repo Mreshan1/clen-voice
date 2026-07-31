@@ -112,7 +112,7 @@
 (function(){
   const session = CleanVoiceAuth.getUser();
   session.then(s => {
-    if (s) { window.location.href = 'dashboard.html'; return; }
+    if (s) { window.location.href = 'editor.html'; return; }
   });
 
   let isSignUp = false;
@@ -174,7 +174,7 @@
     } else {
       localStorage.removeItem('cv_remembered_email');
     }
-    window.location.href = 'dashboard.html';
+    window.location.href = 'editor.html';
   }
 
   // ---- Google Identity Services ----

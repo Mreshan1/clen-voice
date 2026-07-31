@@ -33,7 +33,7 @@
     </div>
     <div class="nav-cta">
       <a href="login.html" class="btn ghost small">Sign in</a>
-      <a href="dashboard.html" class="btn primary small">Open dashboard</a>
+      <a href="editor.html" class="btn primary small">Open dashboard</a>
     </div>
   </div>
 </nav>
@@ -57,7 +57,7 @@
           <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><line x1="18" y1="6" x2="6" y2="18"/></svg> Batch processing</li>
           <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><line x1="18" y1="6" x2="6" y2="18"/></svg> Priority support</li>
         </ul>
-        <a href="dashboard.html" class="btn ghost" style="width:100%; justify-content:center; margin-top:16px;">Get started free</a>
+        <a href="editor.html" class="btn ghost" style="width:100%; justify-content:center; margin-top:16px;">Get started free</a>
       </div>
 
       <div class="card reveal-scale" style="border-color:var(--violet); box-shadow:0 0 0 1px var(--violet), 0 20px 60px rgba(122,107,240,0.1);">
@@ -120,7 +120,7 @@ async function subscribe(plan){
   // For now, mark as subscriber locally (Stripe integration later)
   CleanVoiceAuth._demoSetSubscriber(true);
   alert('You are now a Pro subscriber! No limits, no ads.');
-  window.location.href = 'dashboard.html';
+  window.location.href = 'editor.html';
 }
 </script>
 </body>

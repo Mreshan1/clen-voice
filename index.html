@@ -69,7 +69,7 @@
     </div>
     <div class="nav-cta">
       <a href="login.html" class="btn ghost small">Sign in</a>
-      <a href="dashboard.html" class="btn primary small">Open dashboard</a>
+      <a href="editor.html" class="btn primary small">Open dashboard</a>
     </div>
   </div>
 </nav>
@@ -87,7 +87,7 @@
     <p class="hero-sub">Drop a recording. Clean Voice detects dead air, breaths, and background noise — then removes them with seamless crossfades. <strong style="color:var(--ink);">100% free, no signup needed.</strong></p>
     <div class="hero-actions">
       <a href="#demo" class="btn primary">Try it now</a>
-      <a href="dashboard.html" class="btn ghost">Open dashboard</a>
+      <a href="editor.html" class="btn ghost">Open dashboard</a>
     </div>
 
     <div class="hero-motion">
@@ -281,7 +281,7 @@
       <p>Clean Voice is <strong>100% free</strong> — no subscription needed. Use it as much as you want. A short ad after each cleanup keeps the service running. <a href="faq.html" style="color:var(--violet);">Learn how</a></p>
     </div>
     <div class="center-cta reveal-scale">
-      <a href="dashboard.html" class="btn primary">Try it free</a>
+      <a href="editor.html" class="btn primary">Try it free</a>
     </div>
   </div>
 </section>
@@ -799,7 +799,7 @@ async function onAuthSuccess() {
   const user = await CleanVoiceAuth.getUser();
   if (user) {
     const cta = document.querySelector('.nav-cta');
-    if (cta) cta.innerHTML = '<span style="font-size:13px;color:var(--muted);margin-right:8px;">' + esc(user.name || 'User') + '</span><a href="dashboard.html" class="btn primary small">Dashboard</a><button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
+    if (cta) cta.innerHTML = '<span style="font-size:13px;color:var(--muted);margin-right:8px;">' + esc(user.name || 'User') + '</span><a href="editor.html" class="btn primary small">Dashboard</a><button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
     const so = document.getElementById('navSignOutBtn');
     if (so) so.onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
   }
@@ -854,7 +854,7 @@ if (downloadModal) {
   const user = await CleanVoiceAuth.getUser();
   if (user) {
     const cta = document.querySelector('.nav-cta');
-    if (cta) cta.innerHTML = '<span style="font-size:13px;color:var(--muted);margin-right:8px;">' + esc(user.name || 'User') + '</span><a href="dashboard.html" class="btn primary small">Dashboard</a><button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
+    if (cta) cta.innerHTML = '<span style="font-size:13px;color:var(--muted);margin-right:8px;">' + esc(user.name || 'User') + '</span><a href="editor.html" class="btn primary small">Dashboard</a><button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
     const so = document.getElementById('navSignOutBtn');
     if (so) so.onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
   }

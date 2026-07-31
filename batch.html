@@ -57,7 +57,7 @@
     </div>
     <div class="nav-cta" id="navCta">
       <a href="login.html" class="btn ghost small">Sign in</a>
-      <a href="dashboard.html" class="btn primary small">Dashboard</a>
+      <a href="editor.html" class="btn primary small">Dashboard</a>
     </div>
   </div>
 </nav>
@@ -181,7 +181,7 @@
     if (user){
       document.getElementById('navCta').innerHTML =
         '<span style="font-size:13px;color:var(--muted);margin-right:8px;">'+(user.name||'User')+'</span>'+
-        '<a href="dashboard.html" class="btn primary small">Dashboard</a>'+
+        '<a href="editor.html" class="btn primary small">Dashboard</a>'+
         '<button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
       document.getElementById('navSignOutBtn').onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
     }
