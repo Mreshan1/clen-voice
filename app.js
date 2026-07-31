@@ -222,8 +222,9 @@ function cvUpdateMeta(){
 function cvAddLog(msg){
   CV.logEntries.unshift({time:Date.now(),msg});
   if(CV.logEntries.length>100)CV.logEntries.pop();
-  const el=$('#logList');if(el)el.innerHTML=CV.logEntries.slice(0,50).map(e=>'<div class="log-entry"><span class="time">'+new Date(e.time).toLocaleTimeString()+'</span><span class="msg">'+e.msg+'</span></div>').join('');
-  const el2=$('#logEntries');if(el2)el2.innerHTML=CV.logEntries.slice(0,50).map(e=>'<div class="log-entry"><span class="time">'+new Date(e.time).toLocaleTimeString()+'</span><span class="msg">'+e.msg+'</span></div>').join('');
+  const render=()=>CV.logEntries.slice(0,50).map(e=>'<div class="log-entry"><span class="time">'+new Date(e.time).toLocaleTimeString()+'</span><span class="msg">'+esc(e.msg)+'</span></div>').join('');
+  const el=$('#logList');if(el)el.innerHTML=render();
+  const el2=$('#logEntries');if(el2)el2.innerHTML=render();
 }
 function cvWire(){
   document.addEventListener('DOMContentLoaded',()=>{

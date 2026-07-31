@@ -219,7 +219,7 @@
         const url = URL.createObjectURL(item.blob);
         extra = '<audio controls src="'+url+'"></audio>';
       }
-      div.innerHTML = '<span class="name">'+item.name+'</span><span class="status '+item.status+'">'+item.status+'</span>'+extra;
+      div.innerHTML = '<span class="name">'+esc(item.name)+'</span><span class="status '+item.status+'">'+esc(item.status)+'</span>'+extra;
       batchList.appendChild(div);
     });
   }

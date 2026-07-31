@@ -799,7 +799,7 @@ async function onAuthSuccess() {
   const user = await CleanVoiceAuth.getUser();
   if (user) {
     const cta = document.querySelector('.nav-cta');
-    if (cta) cta.innerHTML = '<span style="font-size:13px;color:var(--muted);margin-right:8px;">' + (user.name || 'User') + '</span><a href="dashboard.html" class="btn primary small">Dashboard</a><button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
+    if (cta) cta.innerHTML = '<span style="font-size:13px;color:var(--muted);margin-right:8px;">' + esc(user.name || 'User') + '</span><a href="dashboard.html" class="btn primary small">Dashboard</a><button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
     const so = document.getElementById('navSignOutBtn');
     if (so) so.onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
   }
@@ -854,7 +854,7 @@ if (downloadModal) {
   const user = await CleanVoiceAuth.getUser();
   if (user) {
     const cta = document.querySelector('.nav-cta');
-    if (cta) cta.innerHTML = '<span style="font-size:13px;color:var(--muted);margin-right:8px;">' + (user.name || 'User') + '</span><a href="dashboard.html" class="btn primary small">Dashboard</a><button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
+    if (cta) cta.innerHTML = '<span style="font-size:13px;color:var(--muted);margin-right:8px;">' + esc(user.name || 'User') + '</span><a href="dashboard.html" class="btn primary small">Dashboard</a><button class="btn ghost small" id="navSignOutBtn">Sign out</button>';
     const so = document.getElementById('navSignOutBtn');
     if (so) so.onclick = async () => { await CleanVoiceAuth.signOut(); location.reload(); };
   }
