@@ -180,6 +180,51 @@ async function analyzeFile(file, actx, opts){
   };
 }
 
+// Clean an already-decoded AudioBuffer (no re-decode). Same result shape as
+// cleanAudioFile. Useful for the landing demo and editor quick-clean.
+async function cleanBuffer(buffer, opts){
+  opts = opts || {};
+  const channels = [];
+  for (let c = 0; c < buffer.numberOfChannels; c++){
+    channels.push(buffer.getChannelData(c).slice());
+  }
+  const payload = await runPipeline('clean', channels, buffer.sampleRate, opts);
+  const r = payload.result;
+  return {
+    blob: new Blob([payload.wav], { type: 'audio/wav' }),
+    originalDuration: r.originalDuration,
+    newDuration: r.newDuration,
+    cutsFound: r.cutsFound,
+    timeSaved: r.timeSaved,
+    silenceRemoved: r.silenceRemoved,
+    silenceCuts: r.silenceCuts,
+    breathsRemoved: r.breathsRemoved,
+    breathCuts: r.breathCuts,
+    noiseRemoved: r.noiseRemoved,
+    noiseCuts: r.noiseCuts,
+    regions: r.regions,
+    buffer: makeBuffer(payload.channels, buffer.sampleRate)
+  };
+}
+
+// Detection-only pass over an already-decoded AudioBuffer (no audio mutation).
+async function analyzeBuffer(buffer, opts){
+  opts = opts || {};
+  const channels = [];
+  for (let c = 0; c < buffer.numberOfChannels; c++){
+    channels.push(buffer.getChannelData(c).slice());
+  }
+  const payload = await runPipeline('detect', channels, buffer.sampleRate, opts);
+  return {
+    duration: payload.result.duration,
+    silence: payload.result.silence,
+    breath: payload.result.breath,
+    noise: payload.result.noise,
+    counts: payload.result.counts,
+    buffer
+  };
+}
+
 // Build an AudioBuffer from Float32Array channels (for playback after edits).
 function makeBuffer(channels, sampleRate){
   const Ctx = window.AudioContext || window.webkitAudioContext;

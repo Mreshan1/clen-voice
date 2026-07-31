@@ -84,7 +84,7 @@
   <div class="container hero-inner">
     <div class="hero-badge"><span class="dot"></span> Silence, breaths and filler words — gone in seconds</div>
     <h1 class="display">Professional voice-over<br><span>cleanup, in your browser.</span></h1>
-    <p class="hero-sub">Drop a recording. Clean Voice detects dead air, breaths, and background noise — then removes them with seamless crossfades. <strong style="color:var(--ink);">100% free, no signup needed.</strong></p>
+    <p class="hero-sub">Drop a recording. Clean Voice detects dead air, breaths, and background noise — then removes them with seamless crossfades. <strong style="color:var(--ink);">Preview instantly in your browser, no uploads.</strong></p>
     <div class="hero-actions">
       <a href="#demo" class="btn primary">Try it now</a>
       <a href="editor.html" class="btn ghost">Open dashboard</a>
@@ -119,12 +119,11 @@
           <span class="tg-badge" style="background:rgba(40,201,143,0.12);color:#28c98f">Tools</span>
         </div>
         <div class="tool-group-body open">
-          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">Remove silence, breaths, and background noise in one click. Adjustable sensitivity for each pass.</p>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">Remove silence and breaths in one click. Adjustable sensitivity for each pass.</p>
           <div style="display:flex;flex-wrap:wrap;gap:4px">
             <span class="tool-chip selected">Silence</span>
             <span class="tool-chip">Breaths</span>
             <span class="tool-chip">Noise</span>
-            <span class="tool-chip">De-click</span>
           </div>
         </div>
       </div>
@@ -153,11 +152,9 @@
           <span class="tg-badge" style="background:rgba(230,178,95,0.12);color:#e6b25f">Formats</span>
         </div>
         <div class="tool-group-body">
-          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">Export in WAV, MP3, or FLAC. Choose sample rate and bit depth. Ready for your DAW.</p>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">Export a studio-ready WAV at the original sample rate. More formats are on the roadmap.</p>
           <div style="display:flex;flex-wrap:wrap;gap:4px">
             <span class="tool-chip selected">WAV</span>
-            <span class="tool-chip">MP3</span>
-            <span class="tool-chip">FLAC</span>
           </div>
         </div>
       </div>
@@ -231,6 +228,16 @@
           <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--violet)"></span>After</span>
         </div>
         <div class="stats-row hidden" id="demoStats" style="margin:8px 0;"></div>
+        <div class="demo-wave-wrap" id="demoWaveWrap">
+          <canvas id="demoWave" style="width:100%;height:140px;display:block;cursor:pointer" title="Your audio: red = silence, orange = breaths, blue = noise"></canvas>
+          <div class="demo-wave-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#28c98f"></span>Voice</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#e64242"></span>Silence</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#e6a05f"></span>Breath</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#4a9eff"></span>Noise</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#7a6bf0"></span>Cleaned</span>
+          </div>
+        </div>
 
         <div id="demoResults" class="hidden" style="margin-top:10px;">
           <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;">
@@ -278,7 +285,7 @@
   <div class="container">
     <div class="section-head reveal">
       <h2>Completely free to use</h2>
-      <p>Clean Voice is <strong>100% free</strong> — no subscription needed. Use it as much as you want. A short ad after each cleanup keeps the service running. <a href="faq.html" style="color:var(--violet);">Learn how</a></p>
+      <p>Clean Voice is <strong>free to start</strong> — no credit card. You get 6 cleanups a month, and a short ad after a cleanup can earn you one more. <a href="faq.html" style="color:var(--violet);">Learn how</a></p>
     </div>
     <div class="center-cta reveal-scale">
       <a href="editor.html" class="btn primary">Try it free</a>
@@ -663,8 +670,8 @@ const demoVolVal = document.getElementById('demoVolVal');
 if (demoVol) demoVol.oninput = () => { if (demoVolVal) demoVolVal.textContent = demoVol.value + 'dB'; };
 
 // Demo state
-let currentFile = null, cleanResult = null;
-let actx = new (window.AudioContext || window.webkitAudioContext)();
+let currentFile = null, cleanResult = null, demoBuffer = null, demoPeaks = null, demoRegions = null, demoCleanedPeaks = null, demoTween = null;
+const actx = getSharedAudioContext();
 const demoDropzone = document.getElementById('demoDropzone');
 const demoFileInput = document.getElementById('demoFileInput');
 const demoWork = document.getElementById('demoWork');
@@ -695,6 +702,7 @@ function loadDemoFile(file) {
   if (demoFileMeta) demoFileMeta.textContent = (file.size / 1024).toFixed(0) + 'KB';
   if (actx.state === 'suspended') actx.resume();
   if (demoAudioOrig) demoAudioOrig.src = URL.createObjectURL(file);
+  decodeDemoFile(file);
   if (demoWork) demoWork.classList.remove('hidden');
   if (demoStats) demoStats.classList.add('hidden');
   if (demoResults) demoResults.classList.add('hidden');
@@ -702,9 +710,116 @@ function loadDemoFile(file) {
   if (processBtn) { processBtn.textContent = 'Clean Audio'; processBtn.disabled = false; }
 }
 
+function demoCachePeaks(buffer){
+  if (!buffer) return null;
+  const len = buffer.length;
+  const bucket = Math.max(256, Math.floor(len / 40000));
+  const nb = Math.ceil(len / bucket);
+  const mn = new Float32Array(nb), mx = new Float32Array(nb);
+  const d0 = buffer.getChannelData(0);
+  for (let i = 0; i < nb; i++){
+    const s0 = i * bucket, e0 = Math.min(s0 + bucket, len);
+    let lo = 1e9, hi = -1e9;
+    for (let j = s0; j < e0; j++){ const v = d0[j]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    mn[i] = lo; mx[i] = hi;
+  }
+  return { mn, mx, count: nb, duration: buffer.duration };
+}
+
+function demoDrawWave(){
+  const c = document.getElementById('demoWave');
+  if (!c) return;
+  const rect = c.getBoundingClientRect();
+  const w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const MAX = 32767;
+  if (w * dpr > MAX) dpr = MAX / w;
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  const x = c.getContext('2d');
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.clearRect(0, 0, w, h);
+  const cleaned = (demoTween === 0 && demoCleanedPeaks);
+  const peaks = cleaned ? demoCleanedPeaks : (demoPeaks || demoCleanedPeaks);
+  if (!peaks) return;
+  const dur = peaks.duration;
+  const bpp = Math.max(1, peaks.count / w);
+  x.strokeStyle = cleaned ? '#7a6bf0' : '#28c98f';
+  x.lineWidth = 1.2;
+  x.beginPath();
+  for (let i = 0; i < w; i++){
+    const b0 = Math.floor(i * bpp), b1 = Math.min(peaks.count, Math.ceil((i + 1) * bpp));
+    let lo = 1e9, hi = -1e9;
+    for (let k = b0; k < b1; k++){ if (peaks.mn[k] < lo) lo = peaks.mn[k]; if (peaks.mx[k] > hi) hi = peaks.mx[k]; }
+    if (b0 >= b1){ lo = 0; hi = 0; }
+    x.moveTo(i, h / 2 + lo * (h * 0.42)); x.lineTo(i, h / 2 + hi * (h * 0.42));
+  }
+  x.stroke();
+  const prog = (demoTween === null || demoTween === undefined) ? 1 : demoTween;
+  if (!cleaned && prog > 0.02 && demoRegions && dur > 0){
+    const groups = [
+      { list: demoRegions.silence || [], fill: 'rgba(230,66,66,0.14)', stroke: 'rgba(230,66,66,0.45)' },
+      { list: demoRegions.breath || [], fill: 'rgba(230,160,95,0.15)', stroke: 'rgba(230,160,95,0.45)' },
+      { list: demoRegions.noise || [], fill: 'rgba(74,158,255,0.13)', stroke: 'rgba(74,158,255,0.4)' }
+    ];
+    for (const g of groups){
+      for (const r of g.list){
+        const rx = (r.start / dur) * w, rw = Math.max(1, ((r.end - r.start) / dur) * w) * prog;
+        if (rx + rw < 0 || rx > w) continue;
+        x.globalAlpha = prog;
+        x.fillStyle = g.fill; x.fillRect(rx, 0, rw, h);
+        x.strokeStyle = g.stroke; x.lineWidth = 1; x.setLineDash([3, 3]);
+        x.strokeRect(rx, 2, rw, h - 4); x.setLineDash([]);
+      }
+    }
+    x.globalAlpha = 1;
+  }
+}
+
+function demoSeekAt(e){
+  const c = document.getElementById('demoWave');
+  const a = document.getElementById('demoAudioOrig');
+  if (!c || !a || !demoPeaks) return;
+  const rect = c.getBoundingClientRect();
+  const t = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width))) * demoPeaks.duration;
+  a.currentTime = t;
+  if (a.play) a.play().catch(() => {});
+}
+
+async function decodeDemoFile(file){
+  try { demoBuffer = await decodeFile(file, actx); }
+  catch (e) { return; }
+  demoPeaks = demoCachePeaks(demoBuffer);
+  demoCleanedPeaks = null;
+  demoTween = null;
+  demoRegions = null;
+  demoDrawWave();
+  try {
+    const a = await analyzeBuffer(demoBuffer, getDemoOpts());
+    demoRegions = { silence: a.silence || [], breath: a.breath || [], noise: a.noise || [] };
+  } catch (e) { demoRegions = { silence: [], breath: [], noise: [] }; }
+  demoDrawWave();
+}
+
+function animateDemoClean(){
+  return new Promise(resolve => {
+    if (!demoCleanedPeaks){ demoTween = 1; demoDrawWave(); resolve(); return; }
+    demoTween = 1;
+    const t0 = performance.now(), DUR = 900;
+    const step = now => {
+      const t = Math.min(1, (now - t0) / DUR);
+      demoTween = 1 - t * t;
+      demoDrawWave();
+      if (t < 1) requestAnimationFrame(step);
+      else { demoTween = 0; demoDrawWave(); resolve(); }
+    };
+    requestAnimationFrame(step);
+  });
+}
+
 function getDemoOpts() {
   return {
     strength: demoSilenceStrength,
+    removeBreaths: true,
     enhanceVoice: document.getElementById('demoEnhance') ? document.getElementById('demoEnhance').checked : true,
     reduceNoise: document.getElementById('demoReduce') ? document.getElementById('demoReduce').checked : false,
     normalize: document.getElementById('demoNormalize') ? document.getElementById('demoNormalize').checked : false,
@@ -721,16 +836,22 @@ if (processBtn) {
     if (demoResults) demoResults.classList.add('hidden');
     if (demoNote) demoNote.classList.add('hidden');
     try {
-      const result = await cleanAudioFile(currentFile, actx, getDemoOpts());
+      const opts = getDemoOpts();
+      const result = demoBuffer ? await cleanBuffer(demoBuffer, opts) : await cleanAudioFile(currentFile, actx, opts);
       cleanResult = result;
+      if (demoBuffer && result.buffer) demoCleanedPeaks = demoCachePeaks(result.buffer);
+      await animateDemoClean();
       if (demoStats) {
         demoStats.classList.remove('hidden');
         const pct = ((result.originalDuration - result.newDuration) / result.originalDuration * 100).toFixed(1);
         demoStats.innerHTML =
-          '<div class="stat-block"><span class="stat-val">' + formatTime(result.originalDuration) + '</span><span class="stat-label">original</span></div>' +
-          '<div class="stat-block"><span class="stat-val">' + formatTime(result.newDuration) + '</span><span class="stat-label">cleaned</span></div>' +
-          '<div class="stat-block"><span class="stat-val">' + result.cutsFound + '</span><span class="stat-label">cuts</span></div>' +
-          '<div class="stat-block"><span class="stat-val">' + pct + '%</span><span class="stat-label">saved</span></div>';
+          '<div class="stat-item"><span class="stat-val">' + formatTime(result.originalDuration) + '</span><span class="stat-label">original</span></div>' +
+          '<div class="stat-item"><span class="stat-val">' + formatTime(result.newDuration) + '</span><span class="stat-label">cleaned</span></div>' +
+          '<div class="stat-item"><span class="stat-val">' + result.cutsFound + '</span><span class="stat-label">cuts</span></div>' +
+          '<div class="stat-item"><span class="stat-val">' + result.silenceCuts + '</span><span class="stat-label">silence</span></div>' +
+          '<div class="stat-item"><span class="stat-val">' + result.breathCuts + '</span><span class="stat-label">breaths</span></div>' +
+          '<div class="stat-item"><span class="stat-val">' + result.noiseCuts + '</span><span class="stat-label">noise</span></div>' +
+          '<div class="stat-item"><span class="stat-val">' + pct + '%</span><span class="stat-label">saved</span></div>';
       }
       if (demoAudioClean) {
         const cleanUrl = URL.createObjectURL(result.blob);
@@ -848,6 +969,10 @@ if (premiumCloseBtn) {
 if (downloadModal) {
   downloadModal.addEventListener('click', e => { if (e.target === downloadModal) { downloadModal.classList.remove('visible'); pendingDownload = false; } });
 }
+
+const demoWaveEl = document.getElementById('demoWave');
+if (demoWaveEl) demoWaveEl.addEventListener('click', demoSeekAt);
+window.addEventListener('resize', () => demoDrawWave());
 
 // Load user state
 (async function() {
