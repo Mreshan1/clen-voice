@@ -64,7 +64,7 @@
     <div class="nav-links">
       <a href="#features">Features</a>
       <a href="#demo">Try it</a>
-      <a href="batch.html">Batch clean</a>
+      <a href="bulk-clean.html">Batch clean</a>
       <a href="pricing.html">Pricing</a>
     </div>
     <div class="nav-cta">
@@ -167,7 +167,7 @@
         </div>
         <div class="tool-group-body">
           <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">Process entire folders of audio with the same settings. Consistent output across your whole show.</p>
-          <a href="batch.html" class="btn ghost small">Open batch clean</a>
+          <a href="bulk-clean.html" class="btn ghost small">Open batch clean</a>
         </div>
       </div>
     </div>
@@ -386,6 +386,7 @@
     if (si) silenceRegions.push([st, N]);
 
     rulerTicks = [];
+    storyStats = { savings: 18 + Math.floor(Math.random() * 22), cuts: 6 + Math.floor(Math.random() * 12) };
     if (W > 0) {
       const step = Math.max(1, Math.round(60 / (W / N)));
       for (let i = step; i < N; i += step) rulerTicks.push(i);
@@ -442,6 +443,7 @@
 
   const COLORS = { green: '#28c98f', red: '#e64242', orange: '#e6a05f', blue: '#4a9eff', purple: '#7a6bf0' };
   let animId = null, t0 = 0, cycleCount = 0;
+  let storyStats = { savings: 20, cuts: 8 };
 
   const observer = new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting;
@@ -609,8 +611,8 @@
         ctx.font = '700 11px ui-monospace,monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const savings = 20 + Math.floor(Math.random() * 20);
-        const cuts = 8 + Math.floor(Math.random() * 10);
+        const savings = storyStats.savings;
+        const cuts = storyStats.cuts;
         ctx.fillText(savings + '% shorter . ' + cuts + ' cuts . Ready', W/2, H - 29);
         ctx.globalAlpha = 1;
       }
