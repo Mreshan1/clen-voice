@@ -59,7 +59,7 @@ function computeMonoPeaks(audioBuffer){
 
 function equalPowerFade(pos){ return Math.sin(pos * Math.PI/2); }
 
-function buildEditedBuffer(audioBuffer, regionsSec){
+function buildEditedBuffer(audioBuffer, regionsSec, xfadeMs){
   const sampleRate = audioBuffer.sampleRate;
   const active = regionsSec.map(r=>({
     start: Math.max(0, Math.round(r.start*sampleRate)),
@@ -82,7 +82,7 @@ function buildEditedBuffer(audioBuffer, regionsSec){
   if (cursor < audioBuffer.length) kept.push([cursor, audioBuffer.length]);
   if (kept.length === 0) kept.push([0, audioBuffer.length]);
 
-  const xfadeSamples = Math.round(sampleRate * 35 / 1000);
+  const xfadeSamples = Math.round(sampleRate * (xfadeMs || 35) / 1000);
   const numCh = audioBuffer.numberOfChannels;
 
   const segArrays = kept.map(([segStart, segEnd]) => {

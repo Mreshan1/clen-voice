@@ -1,0 +1,9 @@
+# accidental nested copy / backups — never push these
+cleanvoice-final/
+dashboard.fixed.html
+
+# dependencies
+node_modules/
+
+# local logs
+*.log

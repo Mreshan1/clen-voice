@@ -248,6 +248,23 @@
       </div>
     </div>
 
+    <!-- Rewarded Ad Gate Modal (after 6 free downloads) -->
+    <div class="modal-overlay" id="adGateModal">
+      <div class="modal-card" style="width:420px;">
+        <button class="modal-close" id="adGateCloseBtn">X</button>
+        <svg class="icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>
+        <h3>One more free download?</h3>
+        <p>You've used your <b>6 free exports</b> this month. Watch one short rewarded ad to unlock an extra export — or go Pro and never see this again.</p>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+          <button class="btn gold" id="adWatchBtn" style="width:100%;justify-content:center;">Watch an ad to unlock +1 export</button>
+          <button class="btn primary" id="adGateGoProBtn" style="width:100%;justify-content:center;">Upgrade to Pro — $9/mo</button>
+        </div>
+        <div id="adGatePlaceholder"></div>
+        <div id="adGateCountdown" style="font-size:12px;color:var(--muted);margin-top:10px;"></div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:12px;cursor:pointer;" id="adGateCloseBtn2">Not now — keep editing</div>
+      </div>
+    </div>
+
     <!-- Premium Download Modal -->
     <div class="modal-overlay" id="downloadModal">
       <div class="modal-card">
@@ -315,6 +332,7 @@
 
 <script src="editor-engine.js"></script>
 <script src="auth.js"></script>
+<script src="ads.js"></script>
 <script>
 // ---- Hero Motion: Non-repeating Waveform Story ----
 (function(){
@@ -755,7 +773,7 @@ if (demoDownloadBtn) {
   demoDownloadBtn.onclick = async function() {
     if (!cleanResult) return;
     const user = await CleanVoiceAuth.getUser();
-    if (user) { doDownload(); return; }
+    if (user) { attemptDownload(); return; }
     pendingDownload = true;
     if (downloadModal) downloadModal.classList.add('visible');
   };
@@ -771,6 +789,54 @@ function doDownload() {
   URL.revokeObjectURL(url);
   CleanVoiceAuth.incrementUsage();
 }
+
+// Rewarded-ad gate: free users get 6 ad-free downloads per month.
+// After that, watch a short rewarded ad to unlock one more, or go Pro.
+async function attemptDownload() {
+  if (!cleanResult) return;
+  const usage = await CleanVoiceAuth.getUsage();
+  if (usage.isSubscriber || usage.remaining > 0){
+    doDownload();
+    if (!usage.isSubscriber) await CleanVoiceAuth.incrementUsage();
+    return;
+  }
+  openAdGate();
+}
+
+const adGateModal = document.getElementById('adGateModal');
+let adGatePending = false;
+
+function openAdGate(){
+  adGatePending = true;
+  if (adGateModal) adGateModal.classList.add('visible');
+}
+function closeAdGate(){
+  adGatePending = false;
+  if (adGateModal) adGateModal.classList.remove('visible');
+}
+
+if (document.getElementById('adWatchBtn')){
+  document.getElementById('adWatchBtn').onclick = async function(){
+    const btn = this;
+    btn.disabled = true;
+    const granted = await CleanVoiceAds.showRewarded({
+      container: document.getElementById('adGatePlaceholder'),
+      label: document.getElementById('adGateCountdown')
+    });
+    btn.disabled = false;
+    if (granted){
+      await CleanVoiceAuth.watchAd();
+      closeAdGate();
+      doDownload();
+    } else {
+      document.getElementById('adGateCountdown').textContent = 'Ad did not complete — please try again.';
+    }
+  };
+  document.getElementById('adGateGoProBtn').onclick = ()=>window.location.href = 'pricing.html';
+  document.getElementById('adGateCloseBtn').onclick = closeAdGate;
+  document.getElementById('adGateCloseBtn2').onclick = closeAdGate;
+}
+if (adGateModal) adGateModal.addEventListener('click', e=>{ if (e.target === adGateModal) closeAdGate(); });
 
 // Premium modal auth
 let modalIsSignUp = true;
@@ -794,7 +860,7 @@ if (premiumToggleLink) {
 
 async function onAuthSuccess() {
   if (downloadModal) downloadModal.classList.remove('visible');
-  if (pendingDownload && cleanResult) { pendingDownload = false; doDownload(); }
+  if (pendingDownload && cleanResult) { pendingDownload = false; attemptDownload(); }
   const user = await CleanVoiceAuth.getUser();
   if (user) {
     const cta = document.querySelector('.nav-cta');
