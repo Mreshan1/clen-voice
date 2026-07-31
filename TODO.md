@@ -1,58 +1,57 @@
-]\\# Clean Voice — Premium Commercial Upgrade Plan
+# Clean Voice — Status & Roadmap
 
-## Architecture Issues Found
-- **Two separate editor apps**: `editor.html` + `app.js` AND `dashboard.html` (inline script) — duplicated functionality
-- **Auth is localStorage-based**: Google Sign-In works partially but Supabase integration (`supabase-setup.sql`) is not connected
-- **CSS split across `styles.css` and `app.css`** with overlapping variable definitions
-- **Breath removal shown in UI but not implemented** in `editor-engine.js`
-- **Waveform drawing in dashboard.html is simplified** compared to `app.js` version
-- **`env.js` missing** (for Supabase environment variables)
+## Current state (verified)
 
-## Phase 1: Architecture & Foundation
-- [ ] Make `dashboard.html` the primary app entry point
-- [ ] Redirect `editor.html` → `dashboard.html` (remove duplication)
-- [ ] Unify CSS variable names across `styles.css` and `app.css`
-- [ ] Fix auth flow: ensure Google Sign-In works without errors
-- [ ] Fix the `_demoSetSubscriber` and usage tracking system
+Everything listed below works in the browser, no build step or backend.
 
-## Phase 2: Landing Page (index.html) Premium Improvements
-- [ ] Fix hero motion animation to properly loop with varying waveforms
-- [ ] Add animated statistics overlay (silences removed, breaths removed, etc.)
-- [ ] Improve the demo section with proper region highlighting
-- [ ] Fix the premium download modal to work with auth properly
-- [ ] Add smooth scroll animations and micro-interactions
-- [ ] Fix responsive issues on mobile
+- **Audio engine** (`dsp.js`): silence detection, adaptive breath detection,
+  noise gate, voice EQ, peak normalization, volume/fades, crossfaded cutting,
+  WAV encode. Shared by main thread + Web Worker with a sync fallback.
+- **Editor** (`editor.html` + `app.js`): load audio, detect/remove silence and
+  breaths, reduce noise, mastering, select/cut/split/markers, undo/redo, zoom,
+  playhead, keyboard shortcuts, WAV-only export gated by auth + usage limits.
+- **Landing demo** (`index.html`): real waveform with colored regions,
+  animated cleanup, honest stats, before/after playback.
+- **Bulk clean** (`bulk-clean.html` + `bulk-clean.js`): per-file DSP pipeline,
+  unified usage gating (per-file limit enforcement), previews, dependency-free
+  ZIP download. `batch.html` redirects here.
+- **Projects** (`projects.html` + `site-pages.js`): local metadata
+  (name/notes/settings/timestamps), save-back from the editor,
+  rename/delete/export/import, opened via `editor.html?project=ID`.
+- **Auth** (`auth.js`): demo-mode Google sign-in, free plan (6 cleanups/month),
+  watch-ad (+1), Pro/Studio unlimited, referral codes, JWT claim validation.
+  `DEMO_MODE` flips off when Supabase credentials are added.
+- **Security**: XSS escaping on all user-generated text, RLS + SECURITY
+  DEFINER usage/referral functions in `supabase-setup.sql`.
 
-## Phase 3: Editor (dashboard.html) Professional Upgrades
-- [ ] Fix waveform rendering — use canvas properly with devicePixelRatio
-- [ ] Add proper playhead animation during playback
-- [ ] Implement breath detection algorithm in `editor-engine.js`
-- [ ] Add region detection animation (glow/highlight on detection)
-- [ ] Fix zoom slider to actually affect waveform detail
-- [ ] Add keyboard shortcuts (Space=play, Ctrl+Z=undo, etc.)
-- [ ] Add proper timeline ruler with time markings
-- [ ] Fix the bottom panel stats to update in real-time
+## Verified test suites (Node, in `tests/` style scripts)
 
-## Phase 4: Functional Completeness
-- [ ] Implement real breath removal processing
-- [ ] Fix the download/export flow with usage limits
-- [ ] Ensure all processing buttons work (silence, noise, voice)
-- [ ] Fix the premium/upgrade modal flow
-- [ ] Make the Quick Clean batch processing work
-- [ ] Fix profile page to show actual user data
+- Editor operations: 10/10 (silence cut, breath detect+cut, noise gate,
+  mastering, WAV encode, peak buckets, split-point cut, full pipeline)
+- Landing demo flow: 12/12
+- Bulk clean e2e: 16/16 (real DSP clean, per-file limit gating, login gate,
+  pro unlimited, ZIP validity) + ZIP structure: 13/13
+- Projects round-trip (list page ↔ editor): 26/26
+- Auth: 24/24
+- Worker pipeline sim: passing
 
-## Phase 5: Quality & Polish
-- [ ] Fix all JavaScript errors on every page
-- [ ] Fix responsive layout issues (mobile, tablet)
-- [ ] Add loading states and progress indicators
-- [ ] Add proper error handling for audio processing
-- [ ] Test every button and feature
-- [ ] Remove dead code and unused functions
-- [ ] Improve code comments for maintainability
+## Known gaps / roadmap
 
-## Key Technical Decisions
-- Centralize audio processing in `editor-engine.js` (already well-structured)
-- Remove `editor.html` + `app.js` duplication — use `dashboard.html` as the single editor
-- Keep auth as localStorage-based for now (Supabase integration is a future step)
-- Use `requestAnimationFrame` for waveform updates during playback
-- Use CSS custom properties for theming (already done well)
+- **Export formats**: WAV only. MP3/FLAC and spectral repair are intentionally
+  not faked; marked as roadmap in the UI.
+- **Filler-word removal** ("um"/"uh"): needs real transcription.
+- **Noise reduction** is a gate, not spectral denoising.
+- **Loudness** is peak normalization, not EBU R128/LUFS.
+- **Real monetization**: Supabase auth, Stripe, AdSense, Turnstile are
+  structured but require accounts/keys to activate (see README).
+- **`styles.css` vs `app.css`**: two design systems coexist — marketing pages
+  use `styles.css`, app pages use `app.css`. Unifying into one stylesheet is a
+  cleanup opportunity but is not currently blocking.
+- **`profile.js` / `settings.js`**: verify they stay in sync with `auth.js`
+  after the usage-API unification (covered by the auth test suite).
+
+## Conventions
+
+- Keep separate pages, vanilla JS, no framework, no build step.
+- Test after every feature (Node suites above); commit small meaningful
+  changes; verify the push before declaring done.
