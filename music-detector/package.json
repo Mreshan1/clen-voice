@@ -1,0 +1,24 @@
+{
+  "id": "music-detector",
+  "name": "Music Detector",
+  "description": "Detect and separate musical background from voice",
+  "version": "1.0.0",
+  "author": "Clean Voice",
+  "license": "MIT",
+  "files": [
+    "music-detector.js",
+    "components/pitch-detector.js",
+    "components/spectral-analyzer.js",
+    "components/voice-separator.js"
+  ],
+  "scripts": {
+    "init": "music-detector.js",
+    "test-pitch": "test-pitch-detector.js",
+    "analyze-spectrum": "test-spectrum-analyzer.js"
+  },
+  "dependencies": {
+    " tone": "^14.7.1",
+    "fft-js": "^1.0.0",
+    " web-audio-api": "^1.0.0"
+  }
+}

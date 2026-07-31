@@ -332,6 +332,33 @@ const CleanVoiceAuth = {
     return 'ok';
   },
 
+  // Grants a user one extra export (called after a rewarded ad completes).
+  async grantExport(){
+    return this.watchAd();
+  },
+
+  // ---- Pro subscription ----
+  // Real payments hook here: when Stripe checkout succeeds, call
+  //   await CleanVoiceAuth.subscribePro(userId)
+  // server-side (via a Supabase Edge Function) so the flag can never be
+  // forged. Until then this runs locally so the Pro flow is testable.
+  async subscribePro(){
+    const user = await this.getUser();
+    if (!user) return false;
+    return this.setPlan('pro', { via: 'subscribePro' });
+  },
+
+  async cancelPro(){
+    const user = await this.getUser();
+    if (!user) return false;
+    return this.setPlan('free', { via: 'cancelPro' });
+  },
+
+  async isPro(){
+    const info = await this.getUsage();
+    return !!info.isSubscriber;
+  },
+
   async updateProfile(updates){
     const user = await this.getUser();
     if (!user) return false;

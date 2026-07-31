@@ -20,7 +20,9 @@ Everything listed below works in the browser, no build step or backend.
   rename/delete/export/import, opened via `editor.html?project=ID`.
 - **Auth** (`auth.js`): demo-mode Google sign-in, free plan (6 cleanups/month),
   watch-ad (+1), Pro/Studio unlimited, referral codes, JWT claim validation.
-  `DEMO_MODE` flips off when Supabase credentials are added.
+  `DEMO_MODE` flips off when Supabase credentials are added. Also exposes
+  `subscribePro()` / `cancelPro()` / `isPro()` / `grantExport()` as payment
+  seams.
 - **Security**: XSS escaping on all user-generated text, RLS + SECURITY
   DEFINER usage/referral functions in `supabase-setup.sql`.
 
@@ -32,8 +34,22 @@ Everything listed below works in the browser, no build step or backend.
 - Bulk clean e2e: 16/16 (real DSP clean, per-file limit gating, login gate,
   pro unlimited, ZIP validity) + ZIP structure: 13/13
 - Projects round-trip (list page ↔ editor): 26/26
-- Auth: 24/24
+- Auth: 32/32 (incl. `subscribePro`/`cancelPro`/`isPro`/`grantExport`)
 - Worker pipeline sim: passing
+- `ads.js` rewarded-ad provider layer: 9/9
+- Site integrity (links/assets/script parse/id coverage): 195/195
+
+## Merged from origin/main (PRs #3/#4)
+
+A parallel branch added `ads.js`, `js/core/*`, `js/main.js`,
+`css/design-system.css`, `music-detector/*`, `AUDIT_AND_IMPLEMENTATION_PLAN.md`
+and `.gitignore`. Those files are preserved in the repo but are NOT wired into
+the shipped pages (their dashboard rewrite targeted the old engine API and
+added MP3 export, which contradicts the WAV-only decision; it also duplicated
+`editor.html`). The useful additive bits were ported: `buildEditedBuffer`'s
+crossfade is now tunable (`xfadeMs`, default 35ms) and `auth.js` gained the
+subscription seams above. `music-detector`'s tests are browser-only skeletons
+that don't run in Node; treat the module as exploratory.
 
 ## Known gaps / roadmap
 

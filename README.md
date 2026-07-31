@@ -94,3 +94,24 @@ styles.css                marketing pages design system
 supabase-setup.sql        RLS + usage/referral functions
 supabase/functions/verify-turnstile/  server-side Turnstile check
 ```
+
+## Modules merged from the repo's parallel branch (preserved, not wired in)
+
+These files came in via a merge of `origin/main` (PRs #3/#4) and are kept so
+the work is not lost, but they are **not part of the shipped pages**: the
+product pages use the files above.
+
+- `ads.js` — modular rewarded-ad provider layer (demo/AdSense/AdMob). The
+  shipped rewarded-ad flow lives in `auth.js` (`watchAd`); `ads.js` is a
+  ready-to-wire alternative and is smoke-tested in the suite.
+- `js/core/*`, `js/main.js` — a parallel modular prototype (audio processor,
+  waveform renderer, editor engine, auth, config, utils). Superseded by the
+  root `dsp.js`/`editor-engine.js`/`auth.js` and not referenced by any page.
+- `css/design-system.css` — design-system variant; the shipped pages use
+  `app.css`/`styles.css`.
+- `music-detector/*` — experimental pitch/spectral/voice-separation module
+  with its own `package.json`. Its "tests" are browser-only skeletons that do
+  not run in Node; treat as exploratory, not production.
+- `AUDIT_AND_IMPLEMENTATION_PLAN.md` — audit + roadmap written on the branch;
+  kept as reference.
+- `.gitignore` — standard ignores (kept).

@@ -240,7 +240,7 @@ function equalPowerFade(pos){ return Math.sin(pos * Math.PI / 2); }
 // Build an edited buffer by keeping everything EXCEPT the given regions
 // (regionsSec is [{start, end}] in seconds) with a 35ms equal-power crossfade.
 // Returns an array of channels (Float32Array). Channels may be 1..N.
-function buildEditedBuffer(channels, sampleRate, regionsSec){
+function buildEditedBuffer(channels, sampleRate, regionsSec, xfadeMs){
   const len = channels[0].length;
   const active = regionsSec.map(r => ({
     start: Math.max(0, Math.round(r.start * sampleRate)),
@@ -263,7 +263,7 @@ function buildEditedBuffer(channels, sampleRate, regionsSec){
   if (cursor < len) kept.push([cursor, len]);
   if (kept.length === 0) kept.push([0, len]);
 
-  const xfadeSamples = Math.round(sampleRate * 35 / 1000);
+  const xfadeSamples = Math.round(sampleRate * (xfadeMs || 35) / 1000);
   const numCh = channels.length;
 
   const segArrays = kept.map(([segStart, segEnd]) => {
