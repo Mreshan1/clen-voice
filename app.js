@@ -4,7 +4,8 @@ const CV = {
   ctx: null, original: null, current: null, regions: [], undo: [], redo: [],
   selection: null, splitPoints: [], markers: [], source: null, started: 0,
   playing: false, playhead: 0, zoom: 1, logEntries: [], isProcessing: false,
-  peaks: null, tool: 'select', dragging: false, dragStartX: 0
+  peaks: null, tool: 'select', dragging: false, dragStartX: 0,
+  projectId: null, projectName: null
 };
 
 const $ = s => document.querySelector(s);
@@ -438,6 +439,104 @@ function cvAddLog(msg){
   const el2 = $('#logEntries'); if (el2) el2.innerHTML = render();
 }
 
+/* ---- projects (local metadata, shared with projects.html) ------------------ */
+
+function cvProjectList(){ return JSON.parse(localStorage.getItem('cv_projects') || '[]'); }
+function cvSaveProjectList(v){ localStorage.setItem('cv_projects', JSON.stringify(v)); }
+
+function cvReadSettings(){
+  const val = id => { const el = $(id); return el ? el.value : null; };
+  return {
+    silenceThreshold: val('#silenceThreshold') || '-45',
+    minSilence: val('#minSilence') || '200',
+    padding: val('#padding') || '70',
+    breathSensitivity: val('#breathSensitivity') || '70',
+    noiseFloor: val('#noiseFloor') || '-50',
+    noiseAmount: val('#noiseAmount') || '70',
+    normalize: $('#normalize') ? $('#normalize').checked : true,
+    enhanceVoice: $('#enhanceVoice') ? $('#enhanceVoice').checked : false,
+    gain: val('#gain') || '0',
+    fadeIn: val('#fadeIn') || '0',
+    fadeOut: val('#fadeOut') || '0'
+  };
+}
+
+function cvApplySettings(s){
+  if (!s) return;
+  const set = (id, v) => { const el = $(id); if (el && v != null) el.value = v; };
+  set('#silenceThreshold', s.silenceThreshold);
+  set('#minSilence', s.minSilence);
+  set('#padding', s.padding);
+  set('#breathSensitivity', s.breathSensitivity);
+  set('#noiseFloor', s.noiseFloor);
+  set('#noiseAmount', s.noiseAmount);
+  const n = $('#normalize'); if (n && s.normalize != null) n.checked = !!s.normalize;
+  const ev = $('#enhanceVoice'); if (ev && s.enhanceVoice != null) ev.checked = !!s.enhanceVoice;
+  set('#gain', s.gain);
+  set('#fadeIn', s.fadeIn);
+  set('#fadeOut', s.fadeOut);
+}
+
+function cvProjectFromUrl(){
+  try {
+    return new URLSearchParams(location.search).get('project');
+  } catch (e) { return null; }
+}
+
+function cvOpenProject(id){
+  if (!id) return;
+  const p = (cvProjectList().find(x => x.id === id)) || null;
+  if (!p) return;
+  CV.projectId = p.id;
+  CV.projectName = p.name;
+  const pill = $('#projectPill');
+  if (pill){ pill.textContent = 'Project: ' + p.name; pill.hidden = false; }
+  if (p.sourceName){
+    const fn = $('#editorName');
+    if (fn && CV.current === null && p.sourceName !== 'Untitled audio') fn.textContent = p.sourceName;
+  }
+  cvApplySettings(p.settings);
+  cvAddLog('Opened project: ' + p.name);
+}
+
+function cvSaveProject(){
+  const meta = {
+    duration: CV.current ? CV.current.duration : 0,
+    sourceName: ($('#editorName') && $('#editorName').textContent) || '',
+    settings: cvReadSettings()
+  };
+  if (CV.projectId){
+    const ps = cvProjectList();
+    const i = ps.findIndex(x => x.id === CV.projectId);
+    if (i < 0){ CV.projectId = null; cvSaveProject(); return; }
+    ps[i] = Object.assign({}, ps[i], meta, { updated: Date.now() });
+    cvSaveProjectList(ps);
+    CV.projectName = ps[i].name;
+    const pill = $('#projectPill');
+    if (pill){ pill.textContent = 'Project: ' + ps[i].name; pill.hidden = false; }
+    cvAddLog('Saved project: ' + ps[i].name);
+    return;
+  }
+  const name = prompt('Save as project name', ($('#editorName') && $('#editorName').textContent) || 'My project');
+  if (!name || !name.trim()) return;
+  const ps = cvProjectList();
+  const p = Object.assign({
+    id: (crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
+    name: name.trim(),
+    notes: '',
+    createdAt: Date.now(),
+    updated: Date.now()
+  }, meta);
+  ps.unshift(p);
+  cvSaveProjectList(ps);
+  CV.projectId = p.id;
+  CV.projectName = p.name;
+  const pill = $('#projectPill');
+  if (pill){ pill.textContent = 'Project: ' + p.name; pill.hidden = false; }
+  cvAddLog('Created project: ' + p.name);
+}
+
 /* ---- wiring ---------------------------------------------------------------- */
 
 function cvWire(){
@@ -522,6 +621,7 @@ function cvWire(){
     const rb = $('#redo'); if (rb) rb.addEventListener('click', cvRedo);
     const pb = $('#play'); if (pb) pb.addEventListener('click', cvPlay);
     const eb = $('#export'); if (eb) eb.addEventListener('click', cvExport);
+    const spj = $('#saveProject'); if (spj) spj.addEventListener('click', cvSaveProject);
     const zs = $('#zoom'); if (zs) zs.addEventListener('input', e => { CV.zoom = +e.target.value; cvDraw(); });
 
     // Export gate modal
@@ -554,6 +654,8 @@ function cvWire(){
     cvAddLog('Clean Voice Studio ready');
     cvUpdateUndoButtons();
     cvDraw();
+    const pid = cvProjectFromUrl();
+    if (pid) cvOpenProject(pid);
   });
 }
 
