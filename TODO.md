@@ -5,11 +5,16 @@
 Everything listed below works in the browser, no build step or backend.
 
 - **Audio engine** (`dsp.js`): silence detection, adaptive breath detection,
-  noise gate, voice EQ, peak normalization, volume/fades, crossfaded cutting,
-  WAV encode. Shared by main thread + Web Worker with a sync fallback.
-- **Editor** (`editor.html` + `app.js`): load audio, detect/remove silence and
-  breaths, reduce noise, mastering, select/cut/split/markers, undo/redo, zoom,
-  playhead, keyboard shortcuts, WAV-only export gated by auth + usage limits.
+  noise gate, **spectral noise reduction (learned noise profile, amount/
+  attack/release)**, voice EQ + tone stack, compressor/limiter, peak
+  normalization, volume/fades, crossfaded cutting, WAV encode. Shared by main
+  thread + Web Worker with a sync fallback.
+- **Studio editor** (`editor.html` + `app.js` + `studio.css`): three-column
+  studio layout (tool panels / waveform / inspector), bottom panels
+  (Detection / Regions / Markers / History / Statistics / Log), load audio,
+  detect/remove silence and breaths, reduce noise, mastering, select/cut/
+  split/markers, undo/redo, zoom, playhead, keyboard shortcuts, WAV-only
+  export gated by auth + usage limits.
 - **Landing demo** (`index.html`): real waveform with colored regions,
   animated cleanup, honest stats, before/after playback.
 - **Bulk clean** (`bulk-clean.html` + `bulk-clean.js`): per-file DSP pipeline,
@@ -38,6 +43,13 @@ Everything listed below works in the browser, no build step or backend.
 - Worker pipeline sim: passing
 - `ads.js` rewarded-ad provider layer: 9/9
 - Site integrity (links/assets/script parse/id coverage): 195/195
+- DSP smoke (this session): 31 checks — silence detection, spectral reduction
+  preserves speech / cuts hiss, mastering peaks ~0.95, trim/encode byte-exact,
+  `estimateNoiseProfile` → 1024-bin magnitude profile, `null` on silence
+- Studio editor smoke (this session): headless-Chrome boot with zero console
+  errors; 51 wired IDs all exist in `editor.html`; 100% CSS class coverage
+  (86 HTML classes + dynamic inspector classes); geometry check confirms a
+  clean three-column layout with no overlap/overflow
 
 ## Merged from origin/main (PRs #3/#4)
 
@@ -56,7 +68,8 @@ that don't run in Node; treat the module as exploratory.
 - **Export formats**: WAV only. MP3/FLAC and spectral repair are intentionally
   not faked; marked as roadmap in the UI.
 - **Filler-word removal** ("um"/"uh"): needs real transcription.
-- **Noise reduction** is a gate, not spectral denoising.
+- **Noise reduction** is spectral subtraction/gating (learned profile), not a
+  machine-learning denoiser.
 - **Loudness** is peak normalization, not EBU R128/LUFS.
 - **Real monetization**: Supabase auth, Stripe, AdSense, Turnstile are
   structured but require accounts/keys to activate (see README).

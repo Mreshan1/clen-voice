@@ -498,6 +498,314 @@ function voiceEnhance(channels, sr){
   return out;
 }
 
+/* ---- spectral noise reduction (FFT-based) ---------------------------------- */
+/* Real frequency-domain noise reduction:
+   1. A noise profile (per-bin magnitude spectrum) is learned either from a
+      user-selected pure-noise range or estimated automatically from the
+      quietest windows of the signal.
+   2. The signal is processed frame-by-frame (FFT), each bin is attenuated
+      based on how far it sits above the noise floor, with per-bin
+      attack/release smoothing to avoid musical pumping.
+   This is a genuine browser-compatible spectral gate implemented with a
+   self-contained radix-2 FFT — no external library. */
+
+function fft(re, im){
+  const n = re.length;
+  if (n <= 1) return;
+  for (let i = 1, j = 0; i < n; i++){
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j){
+      let t = re[i]; re[i] = re[j]; re[j] = t;
+      t = im[i]; im[i] = im[j]; im[j] = t;
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1){
+    const ang = -2 * Math.PI / len;
+    const wRe = Math.cos(ang), wIm = Math.sin(ang);
+    for (let i = 0; i < n; i += len){
+      let curRe = 1, curIm = 0;
+      const half = len >> 1;
+      for (let k = 0; k < half; k++){
+        const uRe = re[i + k], uIm = im[i + k];
+        const o = i + k + half;
+        const vRe = re[o] * curRe - im[o] * curIm;
+        const vIm = re[o] * curIm + im[o] * curRe;
+        re[i + k] = uRe + vRe; im[i + k] = uIm + vIm;
+        re[o] = uRe - vRe; im[o] = uIm - vIm;
+        const nRe = curRe * wRe - curIm * wIm;
+        curIm = curRe * wIm + curIm * wRe;
+        curRe = nRe;
+      }
+    }
+  }
+}
+
+function makeHannWindow(n){
+  const w = new Float32Array(n);
+  for (let i = 0; i < n; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1));
+  return w;
+}
+
+// Average magnitude spectrum of a mono range [startSec, endSec] — used to learn
+// the "noise profile" the spectral gate subtracts/attenuates against.
+function noiseProfileFromRange(mono, sr, startSec, endSec, fftSize){
+  fftSize = fftSize || 2048;
+  const win = makeHannWindow(fftSize);
+  const hop = fftSize >> 2;
+  const re = new Float32Array(fftSize), im = new Float32Array(fftSize);
+  const accum = new Float64Array(fftSize >> 1);
+  let frames = 0;
+  const s0 = Math.max(0, Math.floor((startSec == null ? 0 : startSec) * sr));
+  const s1 = Math.min(mono.length, Math.floor((endSec == null ? mono.length : endSec) * sr));
+  if (s1 - s0 < fftSize) return null;
+  for (let i = s0; i + fftSize <= s1; i += hop){
+    for (let k = 0; k < fftSize; k++){ re[k] = mono[i + k] * win[k]; im[k] = 0; }
+    fft(re, im);
+    for (let k = 0; k < (fftSize >> 1); k++){
+      const m = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+      accum[k] += m;
+    }
+    frames++;
+  }
+  if (!frames) return null;
+  const mag = new Float32Array(fftSize >> 1);
+  for (let k = 0; k < mag.length; k++) mag[k] = accum[k] / frames;
+  // Absolute floor so perfectly silent bins don't create divide-by-zero.
+  const floor = 1e-4;
+  for (let k = 0; k < mag.length; k++) mag[k] = Math.max(mag[k], floor);
+  return { mag, fftSize, sampleRate: sr };
+}
+
+// Estimate a noise profile automatically: take the spectra of the quietest
+// windows (the ones most likely to be pure noise between words).
+function estimateNoiseProfile(mono, sr, fftSize){
+  fftSize = fftSize || 2048;
+  const { rms, win } = windowedRms(mono, sr, 20);
+  // Quietest 15% of windows, but skip windows that are digital silence.
+  const indexed = [];
+  for (let w = 0; w < rms.length; w++){
+    if (rms[w] > 1e-6) indexed.push([rms[w], w]);
+  }
+  indexed.sort((a, b) => a[0] - b[0]);
+  const take = Math.max(8, Math.min(indexed.length, Math.floor(indexed.length * 0.15) + 4));
+  if (!indexed.length) return null;
+  const chosen = indexed.slice(0, take);
+  // Build a concatenated estimate from up to `take` windows.
+  const accum = new Float64Array(fftSize >> 1);
+  let frames = 0;
+  const hann = makeHannWindow(fftSize);
+  const re = new Float32Array(fftSize), im = new Float32Array(fftSize);
+  const windowLen = fftSize;
+  for (const [, wIdx] of chosen){
+    const s = wIdx * win;
+    // Sample the window (may be longer than fftSize; take a centered frame).
+    const frameStart = s + Math.floor((win - windowLen) / 2);
+    for (let i = 0; i < windowLen; i++){
+      const idx = Math.min(mono.length - 1, Math.max(0, frameStart + i));
+      re[i] = mono[idx] * hann[i]; im[i] = 0;
+    }
+    fft(re, im);
+    for (let k = 0; k < (fftSize >> 1); k++) accum[k] += Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+    frames++;
+  }
+  if (!frames) return null;
+  const mag = new Float32Array(fftSize >> 1);
+  for (let k = 0; k < mag.length; k++) mag[k] = Math.max(accum[k] / frames, 1e-4);
+  return { mag, fftSize, sampleRate: sr };
+}
+
+// Apply the learned noise profile as a spectral gate across all channels.
+// amount: 0..1 (0 = nothing, 1 = full suppression of noise-floor bins).
+// attackMs/releaseMs: per-bin gain smoothing.
+function spectralNoiseReduction(channels, sr, profile, amount, attackMs, releaseMs){
+  amount = amount == null ? 0.7 : Math.max(0, Math.min(1, amount));
+  attackMs = attackMs == null ? 20 : attackMs;
+  releaseMs = releaseMs == null ? 300 : releaseMs;
+  if (!profile || !profile.mag) return channels;
+  const fftSize = profile.fftSize || 2048;
+  const hop = fftSize >> 2;
+  const hann = makeHannWindow(fftSize);
+  const re = new Float32Array(fftSize), im = new Float32Array(fftSize);
+  const binGain = new Float32Array(fftSize);
+  const bins = fftSize >> 1;
+  const noise = profile.mag;
+  // Pre-compute per-bin "suppression ceiling" in dB above noise floor.
+  const headroomDb = 8;                 // bins within 8 dB of the floor get max reduction
+  const floorDb = new Float32Array(bins);
+  for (let k = 0; k < bins; k++) floorDb[k] = 20 * Math.log10(noise[k] + 1e-9);
+  // Per-bin smoothed gain state (lower half only; upper half mirrors it).
+  const smooth = new Float32Array(bins);
+  smooth.fill(1);
+  const framesPerSec = sr / hop;
+  const atkCoef = 1 - Math.exp(-1 / (Math.max(1, attackMs / 1000 * framesPerSec)));
+  const relCoef = 1 - Math.exp(-1 / (Math.max(1, releaseMs / 1000 * framesPerSec)));
+
+  const outChannels = [];
+  const numCh = channels.length;
+
+  for (let c = 0; c < numCh; c++){
+    const src = channels[c];
+    const len = src.length;
+    const out = new Float32Array(len);
+    smooth.fill(1);
+    const nFrames = Math.floor((len - fftSize) / hop) + 1;
+    for (let f = 0; f < nFrames; f++){
+      const off = f * hop;
+      // window + FFT
+      for (let i = 0; i < fftSize; i++){ re[i] = src[off + i] * hann[i]; im[i] = 0; }
+      fft(re, im);
+      // per-bin gain (computed from lower-half bins, mirrored to keep the
+      // spectrum conjugate-symmetric so the inverse stays real).
+      for (let k = 0; k < bins; k++){
+        const mag = Math.sqrt(re[k] * re[k] + im[k] * im[k]) + 1e-9;
+        const sigDb = 20 * Math.log10(mag);
+        const excessDb = sigDb - floorDb[k];
+        let target = 1;
+        if (excessDb < headroomDb){
+          const red = amount * (headroomDb - excessDb) / headroomDb;
+          target = Math.pow(10, -(red * 24) / 20); // up to ~24 dB attenuation
+        }
+        const coef = target < smooth[k] ? atkCoef : relCoef;
+        smooth[k] += (target - smooth[k]) * coef;
+        binGain[k] = smooth[k];
+        binGain[fftSize - k] = smooth[k];
+      }
+      binGain[0] = 1; binGain[bins] = 1; // DC and Nyquist left untouched
+      for (let i = 0; i < fftSize; i++){ re[i] *= binGain[i]; im[i] *= binGain[i]; }
+      // IFFT via conjugate trick + overlap-add with Hann normalization
+      for (let i = 0; i < fftSize; i++) im[i] = -im[i];
+      fft(re, im);
+      const inv = 1 / fftSize;
+      for (let i = 0; i < fftSize; i++){
+        const v = re[i] * inv;
+        if (v) out[off + i] += v * hann[i];
+      }
+    }
+    // Normalize by window-overlap energy (Hann, 75% overlap => 3/2 factor).
+    const norm = 2 / 3;
+    for (let i = 0; i < len; i++) out[i] *= norm;
+    outChannels.push(out);
+  }
+  return outChannels;
+}
+
+/* ---- trim helpers ---------------------------------------------------------- */
+
+// Keep only [startSec, endSec] of the audio. Returns new channels.
+function trimRange(channels, sr, startSec, endSec){
+  const s = Math.max(0, Math.round((startSec || 0) * sr));
+  const e = Math.min(channels[0].length, Math.round((endSec == null ? channels[0].length / sr : endSec) * sr));
+  if (e <= s) return channels.map(ch => new Float32Array(0));
+  return channels.map(ch => ch.slice(s, e));
+}
+
+/* ---- mastering chain ------------------------------------------------------- */
+
+// Reusable biquad processor so we can stack arbitrary filters.
+function biquadProcess(x, coeff){
+  const out = new Float32Array(x.length);
+  const { b0, b1, b2, a1, a2 } = coeff;
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < x.length; i++){
+    const y = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1; x1 = x[i]; y2 = y1; y1 = y;
+    out[i] = y;
+  }
+  return out;
+}
+
+function coeffLowShelf(freq, gainDb, Q, sr){
+  const A = Math.pow(10, gainDb / 40);
+  const w0 = 2 * Math.PI * freq / sr;
+  const alpha = Math.sin(w0) / (2 * Q);
+  const cw = Math.cos(w0);
+  const sA = 2 * Math.sqrt(A) * alpha;
+  const a0 = (A + 1) + (A - 1) * cw + sA;
+  return {
+    b0: A * ((A + 1) - (A - 1) * cw + sA) / a0,
+    b1: 2 * A * ((A - 1) - (A + 1) * cw) / a0,
+    b2: A * ((A + 1) - (A - 1) * cw - sA) / a0,
+    a1: -2 * ((A - 1) + (A + 1) * cw) / a0,
+    a2: ((A + 1) + (A - 1) * cw - sA) / a0
+  };
+}
+
+function coeffHighShelf(freq, gainDb, Q, sr){
+  const A = Math.pow(10, gainDb / 40);
+  const w0 = 2 * Math.PI * freq / sr;
+  const alpha = Math.sin(w0) / (2 * Q);
+  const cw = Math.cos(w0);
+  const sA = 2 * Math.sqrt(A) * alpha;
+  const a0 = (A + 1) - (A - 1) * cw + sA;
+  return {
+    b0: A * ((A + 1) + (A - 1) * cw + sA) / a0,
+    b1: -2 * A * ((A - 1) + (A + 1) * cw) / a0,
+    b2: A * ((A + 1) + (A - 1) * cw - sA) / a0,
+    a1: 2 * ((A - 1) - (A + 1) * cw) / a0,
+    a2: ((A + 1) + (A - 1) * cw - sA) / a0
+  };
+}
+
+function coeffPeaking(freq, gainDb, Q, sr){
+  const A = Math.pow(10, gainDb / 40);
+  const w0 = 2 * Math.PI * freq / sr;
+  const alpha = Math.sin(w0) / (2 * Q);
+  const cw = Math.cos(w0);
+  const a0 = 1 + alpha / A;
+  return {
+    b0: (1 + alpha * A) / a0,
+    b1: (-2 * cw) / a0,
+    b2: (1 - alpha * A) / a0,
+    a1: (-2 * cw) / a0,
+    a2: (1 - alpha / A) / a0
+  };
+}
+
+// Honest tone stack. warmth = low shelf, presence = presence peaking,
+// brightness = high shelf. All gains in dB; each filter really processes audio.
+function applyToneStack(channels, sr, opts){
+  opts = opts || {};
+  const low  = opts.low  != null ? opts.low : 0;    // low shelf 200Hz
+  const mid  = opts.mid  != null ? opts.mid : 0;    // peaking 1.2kHz
+  const high = opts.high != null ? opts.high : 0;   // high shelf 4kHz
+  const warmth    = opts.warmth != null ? opts.warmth : 0;    // low shelf 180Hz
+  const presence  = opts.presence != null ? opts.presence : 0; // peaking 3kHz
+  const brightness = opts.brightness != null ? opts.brightness : 0; // high shelf 8kHz
+  if (!low && !mid && !high && !warmth && !presence && !brightness) return channels;
+  return channels.map(ch => {
+    let x = ch;
+    if (low) x = biquadProcess(x, coeffLowShelf(200, low, 0.707, sr));
+    if (warmth) x = biquadProcess(x, coeffLowShelf(180, warmth, 0.707, sr));
+    if (mid) x = biquadProcess(x, coeffPeaking(1200, mid, 0.707, sr));
+    if (presence) x = biquadProcess(x, coeffPeaking(3000, presence, 0.9, sr));
+    if (high) x = biquadProcess(x, coeffHighShelf(4000, high, 0.707, sr));
+    if (brightness) x = biquadProcess(x, coeffHighShelf(8000, brightness, 0.707, sr));
+    return x;
+  });
+}
+
+// Full mastering chain. Every option genuinely affects the audio.
+// opts: { low, mid, high, warmth, presence, brightness,
+//         compress: {thresholdDb, ratio, kneeDb}, limiter: {ceilingDb, attackMs, releaseMs},
+//         normalize, volume, fadeIn, fadeOut }
+function applyMastering(channels, sr, opts){
+  opts = opts || {};
+  let out = applyToneStack(channels, sr, opts);
+  if (opts.compress){
+    out = simpleCompressor(out, opts.compress.thresholdDb, opts.compress.ratio, opts.compress.kneeDb);
+  }
+  if (opts.limiter){
+    out = simpleLimiter(out, sr, opts.limiter.ceilingDb, opts.limiter.attackMs, opts.limiter.releaseMs);
+  }
+  if (opts.normalize) out = normalizePeak(out, 0.95);
+  if (opts.volume || opts.fadeIn || opts.fadeOut){
+    out = applyVolumeAndFades(out, sr, opts.volume || 0, opts.fadeIn || 0, opts.fadeOut || 0);
+  }
+  return out;
+}
+
 /* ---- encoding ------------------------------------------------------------- */
 
 // Encode channels as 16-bit PCM WAV. Returns ArrayBuffer.

@@ -16,7 +16,7 @@ on the device; audio files are never uploaded.
 | Page | What it does |
 | --- | --- |
 | `index.html` | Landing page with a live try-it demo (waveform + colored silence/breath/noise regions, animated cleanup, honest stats) |
-| `editor.html` | The editor: load audio, detect/remove silence and breaths, reduce noise, mastering (gain/fades/normalize/voice EQ), select/cut/split/markers, undo/redo, zoom, playback, export WAV |
+| `editor.html` | The studio editor: menubar + toolbar + tool panels + waveform canvas + inspector + bottom panels + status bar. Load audio, detect/remove silence and breaths, reduce noise (spectral, learned profile), mastering (EQ, voice character, compressor/limiter, normalize), select/cut/split/markers, undo/redo, zoom, playback, export WAV |
 | `bulk-clean.html` | Batch clean many files with the same DSP pipeline; per-file results, "Download all" or "Download ZIP" (self-contained ZIP writer, no dependencies) |
 | `projects.html` | Local project metadata: save/open/rename/export/import, linked to the editor via `editor.html?project=ID` |
 | `pricing.html` | Free / Pro / Studio plans |
@@ -28,11 +28,15 @@ on the device; audio files are never uploaded.
 ## What actually works, with zero setup
 
 - **Real DSP** (`dsp.js`): silence detection, adaptive breath detection,
-  noise gating, voice EQ, peak normalization, volume/fades, crossfaded region
-  cutting, WAV encoding. Pure functions, shared by the main thread and a Web
-  Worker (`audio-worker.js`) with a synchronous fallback when workers are
-  blocked (e.g. `file://`).
-- **Editor** (`app.js`): full waveform editing with cached peaks (bounded
+  noise gating, **spectral noise reduction with a learned noise profile**,
+  voice EQ + tone stack (warmth/presence/brightness), compressor/limiter,
+  peak normalization, volume/fades, crossfaded region cutting, WAV encoding.
+  Pure functions, shared by the main thread and a Web Worker
+  (`audio-worker.js`) with a synchronous fallback when workers are blocked
+  (e.g. `file://`).
+- **Studio editor** (`editor.html` + `app.js` + `studio.css`): a professional
+  three-column studio layout (tools / waveform / inspector) with bottom
+  panels and status bar; full waveform editing with cached peaks (bounded
   memory, DPR-capped canvas), undo/redo, keyboard shortcuts, and honest
   WAV-only export.
 - **Batch clean** (`bulk-clean.js`): the same pipeline per file, gated by the
@@ -47,10 +51,13 @@ on the device; audio files are never uploaded.
 
 ## Honest notes on the audio features
 
-- **"Enhance voice"** is a gentle EQ curve, and **"Normalize"** is peak
-  normalization — not broadcast-style LUFS loudness matching.
-- **"Reduce noise"** is a noise gate that turns down quiet hiss between
-  words, not spectral denoising (that needs FFT/subtraction or a model).
+- **"Voice character"** (warmth/presence/brightness) is a tone-stack EQ curve,
+  and **"Normalize"** is peak normalization — not broadcast-style LUFS loudness
+  matching.
+- **"Reduce noise"** is a genuine spectral gate: it learns a noise profile
+  (from your selection, or the quietest parts of the file) and attenuates
+  those frequencies with adjustable amount/attack/release. It is spectral
+  subtraction/gating, not an AI denoiser.
 - Breath removal detects and cuts audible breaths; filler-word removal
   ("um"/"uh") is not automatic (needs real transcription) — the manual cut
   tool is the practical stand-in.
@@ -80,7 +87,7 @@ the app.
 
 ```
 index.html                landing + live demo
-editor.html, app.js       editor UI + logic
+editor.html, app.js, studio.css  studio UI + logic (three-column studio layout)
 bulk-clean.html/js        batch cleaning + ZIP download
 projects.html, site-pages.js  local project metadata
 login.html, auth.js       demo-mode auth + usage limits (Supabase off-ramp)

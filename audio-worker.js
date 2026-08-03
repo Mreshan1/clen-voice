@@ -28,10 +28,39 @@ self.onmessage = function(e){
       return;
     }
 
+    if (action === 'noise'){
+      // Apply noise reduction only (spectral gate when a profile is supplied,
+      // otherwise the gentle gate). No detection/cutting — pure processor.
+      let outChannels = channels.map(ch => ch.slice());
+      post({ progress: 10, phase: 'Preparing noise reduction' });
+      if (opts && opts.profile && opts.profile.mag){
+        outChannels = spectralNoiseReduction(outChannels, sampleRate, opts.profile,
+          opts.amount, opts.attackMs, opts.releaseMs);
+        post({ progress: 85, phase: 'Suppressing noise floor' });
+      } else {
+        outChannels = gentleNoiseGate(outChannels, sampleRate,
+          opts && opts.noiseFloor != null ? opts.noiseFloor : -50,
+          opts && opts.noiseAmount != null ? opts.noiseAmount : 70);
+        post({ progress: 85, phase: 'Gating hiss' });
+      }
+      post({ progress: 100, phase: 'Done', ok: true, channels: outChannels, sampleRate });
+      return;
+    }
+
+    if (action === 'master'){
+      // Apply the mastering chain only (tone stack / compressor / limiter /
+      // normalize / volume / fades). No detection — pure processor.
+      let outChannels = channels.map(ch => ch.slice());
+      post({ progress: 15, phase: 'Tone shaping' });
+      outChannels = applyMastering(outChannels, sampleRate, opts || {});
+      post({ progress: 95, phase: 'Finalizing' });
+      post({ progress: 100, phase: 'Done', ok: true, channels: outChannels, sampleRate });
+      return;
+    }
+
     if (action === 'clean'){
       const preset = STRENGTHS[opts && opts.strength || 'normal'];
       post({ progress: 5, phase: 'Analyzing waveform' });
-
       const mono = computeMono(channels);
 
       const silenceRegions = detectSilence(mono, sampleRate, preset.thresh, preset.minDur, preset.pad, true);
@@ -112,16 +141,21 @@ self.onmessage = function(e){
     post({ ok: false, error: String(err && err.stack || err) });
   }
 };
-
-// Detection-only pass (no audio mutation) used by the landing-page demo to
-// colorize regions before the user hits "Clean".
+// Detection-only pass (no audio mutation) used by the landing-page demo and
+// the studio's "Analyze" workflow to colorize regions before applying cuts.
+// Custom controls are honored: threshold, minSilence, padding, trimEdges,
+// removeBreaths, breathSensitivity. Falls back to STRENGTHS presets.
 function analyzeOnly(channels, sampleRate, opts){
   opts = opts || {};
   const preset = STRENGTHS[opts.strength || 'normal'];
+  const thresh = opts.threshold != null ? opts.threshold : preset.thresh;
+  const minDur = opts.minSilence != null ? opts.minSilence : preset.minDur;
+  const pad = opts.padding != null ? opts.padding : preset.pad;
+  const trimEdges = opts.trimEdges !== false;
   const mono = computeMono(channels);
-  const silence = detectSilence(mono, sampleRate, preset.thresh, preset.minDur, preset.pad, true);
+  const silence = detectSilence(mono, sampleRate, thresh, minDur, pad, trimEdges);
   const breath = opts.removeBreaths ? detectBreaths(mono, sampleRate, breathOptionsFor(mono, sampleRate, preset, opts.breathSensitivity)) : [];
-  const noise = detectNoiseRegions(mono, sampleRate, { hiDb: preset.thresh + 5 });
+  const noise = detectNoiseRegions(mono, sampleRate, { hiDb: thresh + 5 });
   const duration = mono.length / sampleRate;
   return {
     duration,
