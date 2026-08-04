@@ -274,8 +274,8 @@ const CleanVoiceAuth = {
         bonusUses: 0, referralCode: '', remaining: FREE_USES_PER_MONTH, canExport: false };
     }
     const key = 'cva_usage_' + user.id + '_' + monthKey();
-    const used = parseInt(localStorage.getItem(key) || '0', 10);
-    const bonusUses = parseInt(localStorage.getItem('cva_bonus_' + user.id) || '0', 10);
+    const used = parseInt(localStorage.getItem(key) || '0', 10) || 0;
+    const bonusUses = parseInt(localStorage.getItem('cva_bonus_' + user.id) || '0', 10) || 0;
     const totalLimit = FREE_USES_PER_MONTH + bonusUses;
     const remaining = unlimited ? 999 : Math.max(0, totalLimit - used);
     return {
@@ -290,7 +290,7 @@ const CleanVoiceAuth = {
     const plan = this._planForUser(user);
     if (plan === 'pro' || plan === 'studio') return true; // unlimited: no counter
     const key = 'cva_usage_' + user.id + '_' + monthKey();
-    const used = parseInt(localStorage.getItem(key) || '0', 10);
+    const used = parseInt(localStorage.getItem(key) || '0', 10) || 0;
     localStorage.setItem(key, String(used + 1));
     return true;
   },
@@ -308,12 +308,13 @@ const CleanVoiceAuth = {
     const plan = this._planForUser(user);
     if (plan === 'pro' || plan === 'studio') return true;
     const bonusKey = 'cva_bonus_' + user.id;
-    localStorage.setItem(bonusKey, String(parseInt(localStorage.getItem(bonusKey) || '0', 10) + AD_REWARD_USES));
+    const cur = parseInt(localStorage.getItem(bonusKey) || '0', 10) || 0;
+    localStorage.setItem(bonusKey, String(cur + AD_REWARD_USES));
     return true;
   },
 
   async applyReferral(code){
-    if (!code || code.length < 3) return 'invalid_code';
+    if (typeof code !== 'string' || code.length < 3) return 'invalid_code';
     const user = await this.getUser();
     if (!user) return 'not_logged_in';
     const accounts = this._accounts();
@@ -325,8 +326,8 @@ const CleanVoiceAuth = {
     localStorage.setItem(referredKey, referrer.user.id);
     const mine = 'cva_bonus_' + user.id;
     const theirs = 'cva_bonus_' + referrer.user.id;
-    const curMine = parseInt(localStorage.getItem(mine) || '0', 10);
-    const curTheirs = parseInt(localStorage.getItem(theirs) || '0', 10);
+    const curMine = parseInt(localStorage.getItem(mine) || '0', 10) || 0;
+    const curTheirs = parseInt(localStorage.getItem(theirs) || '0', 10) || 0;
     localStorage.setItem(mine, String(curMine + REFERRAL_BONUS_USES));
     localStorage.setItem(theirs, String(curTheirs + REFERRAL_BONUS_USES));
     return 'ok';
@@ -375,4 +376,11 @@ const CleanVoiceAuth = {
 function monthKey(){
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+
+/* ---- Node test seam -------------------------------------------------------
+   Same guard as dsp.js: inert in browsers/workers, enables unit tests in Node.
+   Tests provide a localStorage/sessionStorage shim before requiring this file. */
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { CleanVoiceAuth, FREE_USES_PER_MONTH, REFERRAL_BONUS_USES, AD_REWARD_USES, DEMO_MODE };
 }

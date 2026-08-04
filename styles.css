@@ -1,23 +1,5 @@
-:root{
-  --bg:#0a0b12; --bg2:#0f111c;
-  --card:#141624; --card-hi:#1a1d30;
-  --border:#262940; --border-hi:#363b5e;
-  --ink:#edeef7; --muted:#8b8fa8;
-  --violet:#7a6bf0; --violet-2:#5b4fe0; --violet-glow:rgba(122,107,240,0.5);
-  --violet-soft:rgba(122,107,240,0.08);
-  --gold:#e6b25f; --gold-glow:rgba(230,178,95,0.35);
-  --good:#28c98f; --good-glow:rgba(40,201,143,0.3);
-  --bad:#f0665b;
-  --mono:ui-monospace,'SF Mono','JetBrains Mono',Consolas,monospace;
-  --green:#28c98f; --green-soft:rgba(40,201,143,0.15);
-  --red:#e64242; --red-soft:rgba(230,66,66,0.15);
-  --orange:#e6a05f; --orange-soft:rgba(230,160,95,0.12);
-  --blue:#4a9eff; --blue-soft:rgba(74,158,255,0.12);
-  --gray:#555; --gray-soft:rgba(85,85,85,0.12);
-  --radius:16px;
-  --radius-sm:10px;
-  --radius-lg:24px;
-}
+/* Clean Voice — marketing styles
+   Design tokens live in css/tokens.css (loaded before this file). */
 *{box-sizing:border-box;}
 html{scroll-behavior:smooth;}
 body{
@@ -32,7 +14,7 @@ body::before{
   background:
     radial-gradient(ellipse 80% 60% at 20% 30%, rgba(122,107,240,0.08) 0%, transparent 70%),
     radial-gradient(ellipse 60% 50% at 80% 70%, rgba(40,201,143,0.04) 0%, transparent 70%),
-    radial-gradient(ellipse 50% 40% at 50% 10%, rgba(230,178,95,0.03) 0%, transparent 70%);
+    radial-gradient(ellipse 50% 40% at 50% 10%, rgba(240,198,116,0.03) 0%, transparent 70%);
   pointer-events:none;
 }
 a{color:inherit; text-decoration:none;}
@@ -43,9 +25,11 @@ a{color:inherit; text-decoration:none;}
 /* ---------- nav ---------- */
 .nav{
   position:sticky; top:0; z-index:50;
-  background:var(--bg);
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);
+  backdrop-filter:blur(14px) saturate(1.4);
   border-bottom:1px solid var(--border);
-  transition:border-color .3s;
+  transition:border-color .3s, background .3s;
 }
 .nav:hover{border-color:rgba(122,107,240,0.2);}
 .nav-inner{display:flex; align-items:center; justify-content:space-between; padding:14px 0;}
@@ -96,7 +80,7 @@ a{color:inherit; text-decoration:none;}
   content:''; position:absolute; inset:-300px -300px auto -300px; height:700px;
   background:
     radial-gradient(50% 50% at 25% 15%, rgba(122,107,240,0.25) 0%, transparent 60%),
-    radial-gradient(40% 40% at 75% 10%, rgba(230,178,95,0.12) 0%, transparent 60%),
+    radial-gradient(40% 40% at 75% 10%, rgba(240,198,116,0.12) 0%, transparent 60%),
     radial-gradient(30% 30% at 50% 30%, rgba(40,201,143,0.06) 0%, transparent 50%);
   filter:blur(8px); z-index:0;
   animation:heroGlow 8s ease-in-out infinite alternate;
@@ -315,7 +299,7 @@ input[type=file]{display:none;}
 .stat .l{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-top:2px;}
 
 .note{font-size:13px; line-height:1.6; border-radius:10px; padding:12px 14px; margin-top:14px;}
-.note.warn{background:rgba(240,102,91,0.12); color:#ffb3ab; border:1px solid rgba(240,102,91,0.15);}
+.note.warn{background:rgba(255,107,120,0.12); color:#ffb3ab; border:1px solid rgba(255,107,120,0.15);}
 .note.ready{background:rgba(40,201,143,0.10); color:#7be6c4; border:1px solid rgba(40,201,143,0.15);}
 
 /* ---------- modal ---------- */
@@ -441,8 +425,8 @@ footer::before{
   font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px;
 }
 .usage-badge.free{background:rgba(40,201,143,0.12); color:var(--good);}
-.usage-badge.low{background:rgba(230,178,95,0.12); color:var(--gold);}
-.usage-badge.empty{background:rgba(240,102,91,0.12); color:var(--bad);}
+.usage-badge.low{background:rgba(240,198,116,0.12); color:var(--gold);}
+.usage-badge.empty{background:rgba(255,107,120,0.12); color:var(--bad);}
 .usage-badge.pro{background:rgba(122,107,240,0.12); color:var(--violet);}
 
 /* ---------- pro feature badge ---------- */

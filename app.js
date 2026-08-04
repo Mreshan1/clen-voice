@@ -267,10 +267,10 @@ function cvDraw(){
       if (rx + rw < 0 || rx > w) continue;
       const t = r.type;
       let fill, stroke;
-      if (t === 'breath'){ fill = 'rgba(230,160,95,0.16)'; stroke = 'rgba(230,160,95,0.55)'; }
-      else if (t === 'noise'){ fill = 'rgba(74,158,255,0.12)'; stroke = 'rgba(74,158,255,0.4)'; }
+      if (t === 'breath'){ fill = 'rgba(255,173,99,0.16)'; stroke = 'rgba(255,173,99,0.55)'; }
+      else if (t === 'noise'){ fill = 'rgba(88,166,255,0.12)'; stroke = 'rgba(88,166,255,0.4)'; }
       else if (t === 'region'){ fill = 'rgba(139,124,255,0.13)'; stroke = 'rgba(139,124,255,0.5)'; }
-      else { fill = 'rgba(230,66,66,0.16)'; stroke = 'rgba(230,66,66,0.55)'; }
+      else { fill = 'rgba(255,107,120,0.16)'; stroke = 'rgba(255,107,120,0.55)'; }
       x.globalAlpha = r.enabled === false ? 0.35 : 1;
       x.fillStyle = fill; x.fillRect(rx, 0, rw, h);
       x.strokeStyle = stroke; x.lineWidth = 1; x.setLineDash([3, 3]);
@@ -827,9 +827,9 @@ function cvAnimate(type){
   const c = $('#waveform');
   if (!c) return;
   let flash = 'rgba(122,107,240,0.16)';
-  if (type === 'cut') flash = 'rgba(230,66,66,0.18)';
-  if (type === 'noise') flash = 'rgba(74,158,255,0.18)';
-  if (type === 'breath') flash = 'rgba(230,160,95,0.18)';
+  if (type === 'cut') flash = 'rgba(255,107,120,0.18)';
+  if (type === 'noise') flash = 'rgba(88,166,255,0.18)';
+  if (type === 'breath') flash = 'rgba(255,173,99,0.18)';
   c.classList.add('cv-flash', 'cv-flash-' + type);
   setTimeout(() => c.classList.remove('cv-flash', 'cv-flash-' + type), 320);
 }

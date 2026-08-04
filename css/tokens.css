@@ -1,0 +1,111 @@
+/* ============================================================
+   Clean Voice — Unified Design Tokens
+   ------------------------------------------------------------
+   Single source of truth for EVERY page. Load this stylesheet
+   FIRST, before the page stylesheet (app.css / styles.css).
+
+   Both legacy naming schemes are defined here so existing
+   component classes keep working without edits:
+     --cv-*  : app / editor system  (app.css, studio.css)
+     --bg…   : marketing system    (styles.css)
+   New components may use the canonical --t-* names.
+
+   Brand was unified across the product: violet #7a6bf0 family.
+   ============================================================ */
+:root{
+
+  /* ---------- brand (unified) ---------- */
+  --violet:#7a6bf0;
+  --violet-2:#5b4fe0;
+  --violet-soft:rgba(122,107,240,0.08);
+  --violet-glow:rgba(122,107,240,0.5);
+  --cv-violet:#7a6bf0;
+  --cv-violet-soft:rgba(122,107,240,0.1);
+  --cv-violet-glow:rgba(122,107,240,0.25);
+  --t-brand:#7a6bf0;
+  --t-brand-strong:#5b4fe0;
+  --t-brand-soft:rgba(122,107,240,0.1);
+  --t-brand-glow:rgba(122,107,240,0.35);
+
+  /* ---------- surfaces (unified) ---------- */
+  --bg:#0a0b12;          --cv-bg:#0a0b12;        /* page background          */
+  --bg2:#0f111c;         --cv-surface:#0f111c;   /* chrome, toolbars         */
+  --card:#141624;        --cv-panel:#141624;     /* cards, panels            */
+  --card-hi:#1a1d30;     --cv-panel-hi:#1a1d30;  /* raised surfaces          */
+
+  /* ---------- borders (unified on subtler app values) ---------- */
+  --border:#1e2335;      --cv-border:#1e2335;
+  --border-hi:#2a3050;   --cv-border-hi:#2a3050;
+
+  /* ---------- text (unified) ---------- */
+  --ink:#e8ecf4;         --cv-text:#e8ecf4;
+  --muted:#8a96b0;       --cv-muted:#8a96b0;
+  --dim:#4a5570;         --cv-dim:#4a5570;
+
+  /* ---------- semantic hues (unified) ---------- */
+  /* green / success */
+  --good:#28c98f;        --cv-green:#28c98f;
+  --green:#28c98f;
+  --green-soft:rgba(40,201,143,0.15);
+  --cv-green-soft:rgba(40,201,143,0.12);
+  --good-glow:rgba(40,201,143,0.3);
+  /* red / danger */
+  --bad:#ff6b78;         --cv-red:#ff6b78;
+  --red:#ff6b78;
+  --red-soft:rgba(255,107,120,0.12);
+  --cv-red-soft:rgba(255,107,120,0.12);
+  /* orange / warning */
+  --orange:#ffad63;      --cv-orange:#ffad63;
+  --orange-soft:rgba(255,173,99,0.12);
+  --cv-orange-soft:rgba(255,173,99,0.12);
+  /* blue / info */
+  --blue:#58a6ff;        --cv-blue:#58a6ff;
+  --blue-soft:rgba(88,166,255,0.12);
+  --cv-blue-soft:rgba(88,166,255,0.12);
+  /* gold / premium */
+  --gold:#f0c674;        --cv-gold:#f0c674;
+  --gold-glow:rgba(240,198,116,0.35);
+  --cv-gold-soft:rgba(240,198,116,0.12);
+  --gray:#555;           --gray-soft:rgba(85,85,85,0.12);
+
+  /* ---------- radius (kept per-system: different scales) ---------- */
+  --radius:16px;   --radius-sm:10px;   --radius-lg:24px;   /* marketing */
+  --cv-radius:10px; --cv-radius-lg:14px;                    /* app       */
+  --t-radius-sm:8px;  --t-radius:10px;  --t-radius-lg:16px; /* canonical */
+
+  /* ---------- type ---------- */
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,'SF Mono','JetBrains Mono',Consolas,monospace;
+
+  /* ---------- layout (app) ---------- */
+  --toolbar-h:50px;
+  --sidebar-w:240px;
+  --rsidebar-w:300px;
+  --bottom-h:120px;
+  --bottom-nav-h:56px;
+
+  /* ---------- motion (canonical) ---------- */
+  --t-ease-out:cubic-bezier(.22,1,.36,1);
+  --t-ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --t-dur-fast:120ms;
+  --t-dur-base:200ms;
+  --t-dur-slow:320ms;
+}
+
+/* ---------- global focus ring (both systems) ---------- */
+:focus-visible{
+  outline:2px solid var(--violet);
+  outline-offset:2px;
+  border-radius:4px;
+}
+:focus:not(:focus-visible){outline:none;}
+
+/* ---------- reduced motion (both systems) ---------- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}

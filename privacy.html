@@ -4,11 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Privacy Policy — Clean Voice</title>
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="styles.css">
 
-<script>
-  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-</script>
 <style>
 .legal-body{padding-top:40px; padding-bottom:80px; max-width:720px; margin:0 auto;}
 .legal-body h1{font-size:32px; font-weight:800; letter-spacing:-0.8px; margin:0 0 6px;}
@@ -46,16 +44,16 @@
   <h2>What we collect</h2>
   <p>We collect only the minimum information needed to provide the service:</p>
   <ul>
-    <li><strong>Account information:</strong> If you sign in with Google, we receive your email address and name. This is used solely to identify your account and track your usage limit.</li>
-    <li><strong>Usage data:</strong> We track how many cleanups you've used each month to enforce the free tier limit.</li>
-    <li><strong>Referral information:</strong> If you use a referral code, we record which code was used to grant bonus cleanups.</li>
+    <li><strong>Account information:</strong> In the current demo, account details are stored locally in your browser and never leave your device.</li>
+    <li><strong>Usage data:</strong> In the current demo, your cleanup count is stored locally in your browser to enforce the free tier limit.</li>
+    <li><strong>Referral information:</strong> In the current demo, referral codes and bonuses are applied and stored locally in your browser.</li>
   </ul>
 
   <h2>What we DO NOT collect</h2>
   <ul>
     <li>Your audio files or recordings</li>
     <li>Any personal audio data</li>
-    <li>Payment information (handled entirely by Stripe)</li>
+    <li>Payment information (in the demo, no payments are processed)</li>
     <li>Browsing history or tracking data</li>
     <li>Cookies for advertising or tracking purposes</li>
   </ul>
@@ -70,15 +68,10 @@
   </ul>
 
   <h2>Third-party services</h2>
-  <p>We use the following third-party services, each with their own privacy practices:</p>
-  <ul>
-    <li><strong>Supabase</strong> — Authentication and database. Stores your email and usage count. <a href="https://supabase.com/privacy" style="color:var(--violet);">Privacy Policy</a></li>
-    <li><strong>Stripe</strong> — Payment processing (only if you subscribe). Never shares your financial data with us. <a href="https://stripe.com/privacy" style="color:var(--violet);">Privacy Policy</a></li>
-    <li><strong>Google AdSense</strong> — Advertisements for free-tier users. May use cookies for ad personalization. <a href="https://policies.google.com/privacy" style="color:var(--violet);">Privacy Policy</a></li>
-  </ul>
+  <p>The current demo build does not use any third-party services: no analytics, no advertisers, no cloud authentication, and no payment processors. Everything runs locally in your browser. If cloud features (such as account sync, payments, or ads) are enabled in the future, we will list each provider here with a link to its privacy policy before collecting any data.</p>
 
   <h2>Data security</h2>
-  <p>All data transmitted between your browser and our services is encrypted using TLS 1.3 (256-bit). Authentication is handled securely via Supabase and Google OAuth 2.0.</p>
+  <p>Clean Voice is currently a demo build that runs entirely in your browser: audio files are processed locally and are never uploaded to a server. In this demo, accounts and preferences are stored only in your browser's local storage. If cloud features (account sync or payments) are enabled in the future, this policy will be updated to describe exactly what is stored and where.</p>
 
   <h2>Your rights</h2>
   <p>You have the right to:</p>

@@ -4,11 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pricing — Clean Voice</title>
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="styles.css">
 
-<script>
-  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-</script>
 </head>
 <body>
 <svg id="iconSprite" style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -45,7 +43,7 @@
       <div class="card reveal-scale">
         <h3>Free</h3>
         <p style="font-size:26px; font-weight:800; color:var(--ink); margin:10px 0;">$0</p>
-        <p>Completely free to use. 5 quick cleanups every month, then a short ad unlocks more. All features included, no subscription needed.</p>
+        <p>Completely free to use. 6 quick cleanups every month, then a short ad unlocks more. All features included, no subscription needed.</p>
         <ul style="list-style:none;padding:0;margin:16px 0 0;font-size:13px;color:var(--muted);line-height:2.2;">
           <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Silence &amp; breath removal</li>
           <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg> Free + ad-unlocked cleanups</li>
@@ -86,8 +84,9 @@
     </div>
 
     <div class="note" style="max-width:600px; margin:30px auto 0; text-align:center; line-height:1.6;">
-      Clean Voice is free for everyone — no strings attached. Pro is optional (cancel anytime, 30-day guarantee).
+      Clean Voice is free for everyone — no strings attached. Pro is optional (cancel anytime, 30-day guarantee). This demo build stores accounts and subscriptions locally in your browser until a payment provider is connected.
     </div>
+    <div class="note hidden" id="subscribeNote" style="max-width:600px; margin:12px auto 0; text-align:center; line-height:1.6;"></div>
   </div>
 </section>
 
@@ -115,8 +114,12 @@ async function subscribe(plan){
   }
   // For now, mark as subscriber locally (Stripe integration later)
   CleanVoiceAuth._demoSetSubscriber(true);
-  alert('You are now a Pro subscriber! No limits, no ads.');
-  window.location.href = 'editor.html';
+  const note = document.getElementById('subscribeNote');
+  if (note){
+    note.classList.remove('hidden');
+    note.textContent = 'Demo build: your account is now marked Pro in this browser. Live billing will be connected when a payment provider is configured.';
+  }
+  setTimeout(() => { window.location.href = 'editor.html'; }, 1200);
 }
 </script>
 </body>

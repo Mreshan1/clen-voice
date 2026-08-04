@@ -1,4 +1,6 @@
-```
+# Clean Voice — ignore rules
+# (removed stray markdown fence that previously broke the file)
+
 # Compiled and build artifacts
 *.pyc
 __pycache__/

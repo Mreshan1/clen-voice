@@ -4,17 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Clean Voice — Professional voice-over cleanup, in your browser</title>
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="styles.css">
-<script>window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)}</script>
+<script defer src="hero-motion.js"></script>
 <style>
 .hero-motion{position:relative;width:100%;height:340px;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--border);margin:44px auto 0;max-width:760px;box-shadow:0 30px 80px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.03);animation:fadeUp 0.8s 0.6s cubic-bezier(.22,1,.36,1) both}
 .hero-motion:hover{border-color:rgba(122,107,240,0.2)}
-.hero-motion canvas{width:100%;height:100%;display:block}
+.hero-motion{display:flex;flex-direction:column}
+.hero-motion canvas{width:100%;flex:1 1 auto;min-height:0;display:block;touch-action:none;cursor:crosshair}
 .hero-motion-legend{display:flex;gap:16px;padding:10px 18px 12px;justify-content:center;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,0.04);background:rgba(0,0,0,0.25)}
 .legend-item{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:rgba(255,255,255,0.35)}
 .legend-swatch{width:10px;height:10px;border-radius:3px;flex-shrink:0}
 .hero-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;background:rgba(40,201,143,0.1);color:#28c98f;border:1px solid rgba(40,201,143,0.2)}
 .hero-badge .dot{width:5px;height:5px;border-radius:50%;background:#28c98f;animation:pulse 2s infinite}
+.hero-tbar{position:absolute;top:10px;right:12px;display:flex;align-items:center;gap:6px;z-index:5}
+.htb-btn{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:rgba(255,255,255,0.55);background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:8px;padding:4px 8px;cursor:pointer;font-family:inherit;transition:background .15s,color .15s}
+.htb-btn:hover{background:rgba(255,255,255,0.09);color:#fff}
+.htb-btn svg{width:10px;height:10px;display:block}
+.htb-ex{font-size:9px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,0.3);margin-right:2px}
+.hero-tip{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;font-size:10px;font-weight:700;font-family:var(--mono);color:#fff;background:rgba(10,14,18,0.92);border:1px solid rgba(122,107,240,0.35);border-radius:8px;padding:5px 10px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,0.45);opacity:0;transition:opacity .12s}
+.hero-tip.show{opacity:1}
+.hero-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:10px;font-weight:600;letter-spacing:.4px;color:rgba(255,255,255,0.38);background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.06);padding:4px 10px;border-radius:20px;z-index:5;opacity:0;transition:opacity 1s;pointer-events:none;white-space:nowrap}
+.hero-hint.show{opacity:1}
+.hm-addr{position:absolute;left:14px;bottom:10px;z-index:5;font-size:9px;font-weight:600;font-family:var(--mono);color:rgba(255,255,255,0.32);letter-spacing:.3px;pointer-events:none}
+.hm-addr b{color:rgba(255,255,255,0.55);font-weight:700}
+.hm-badge{position:absolute;top:12px;left:12px;z-index:5}
+.hero-ex{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;font-size:9px;font-weight:700;letter-spacing:1.2px;color:rgba(255,255,255,0.22);pointer-events:none}
+.logo-wave{animation:logoWave 3.2s ease-in-out infinite}
+@keyframes logoWave{0%,100%{opacity:1}50%{opacity:.72}}
+@media (max-width:760px){.hero-motion{height:300px}.hero-tip{top:12px}.hm-addr{display:none}.hero-hint{font-size:9px}}
+@media (max-width:480px){.hero-motion{height:250px}.htb-ex{display:none}.hero-tip{font-size:9px}.hm-badge{font-size:10px;padding:3px 9px}}
+@media (prefers-reduced-motion:reduce){.logo-wave{animation:none}}
 .tool-group-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:all .3s}
 .tool-group-card:hover{border-color:rgba(122,107,240,0.2)}
 .tool-group-header{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;user-select:none;transition:background .2s}
@@ -36,7 +56,7 @@
 .tool-chip-check{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ink);cursor:pointer;padding:4px 8px;border-radius:6px;border:1.5px solid var(--border);background:var(--bg2);transition:all .15s}
 .tool-chip-check:has(input:checked){border-color:var(--violet);background:var(--violet-soft);color:var(--violet)}
 .tool-chip-check input{accent-color:var(--violet);margin:0;width:13px;height:13px}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:200;display:none;align-items:center;justify-content:center;animation:fadeIn .2s}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;animation:fadeIn .2s}
 .modal-overlay.visible{display:flex}
 .modal-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px 28px 24px;width:400px;max-width:92vw;box-shadow:0 40px 100px rgba(0,0,0,0.5);position:relative;animation:scaleIn .25s;text-align:center}
 @keyframes scaleIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
@@ -91,9 +111,9 @@
       <canvas id="heroMotion"></canvas>
       <div class="hero-motion-legend">
         <span class="legend-item"><span class="legend-swatch" style="background:#28c98f"></span>Voice</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#e64242"></span>Silence</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#e6a05f"></span>Breath</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#4a9eff"></span>Noise</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#ff6b78"></span>Silence</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#ffad63"></span>Breath</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#58a6ff"></span>Noise</span>
         <span class="legend-item"><span class="legend-swatch" style="background:#7a6bf0"></span>Enhanced</span>
       </div>
     </div>
@@ -127,9 +147,9 @@
       <div class="tool-group-card">
         <div class="tool-group-header" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.chevron').classList.toggle('open')">
           <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-          <div class="tg-icon" style="background:rgba(74,158,255,0.12);color:#4a9eff">V</div>
+          <div class="tg-icon" style="background:rgba(88,166,255,0.12);color:#58a6ff">V</div>
           <span class="tg-name">Voice</span>
-          <span class="tg-badge" style="background:rgba(74,158,255,0.12);color:#4a9eff">Tools</span>
+          <span class="tg-badge" style="background:rgba(88,166,255,0.12);color:#58a6ff">Tools</span>
         </div>
         <div class="tool-group-body">
           <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">Enhance vocal clarity with EQ, compression, and normalization. Make every word cut through.</p>
@@ -144,9 +164,9 @@
       <div class="tool-group-card">
         <div class="tool-group-header" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.chevron').classList.toggle('open')">
           <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-          <div class="tg-icon" style="background:rgba(230,178,95,0.12);color:#e6b25f">E</div>
+          <div class="tg-icon" style="background:rgba(240,198,116,0.12);color:#f0c674">E</div>
           <span class="tg-name">Export</span>
-          <span class="tg-badge" style="background:rgba(230,178,95,0.12);color:#e6b25f">Formats</span>
+          <span class="tg-badge" style="background:rgba(240,198,116,0.12);color:#f0c674">Formats</span>
         </div>
         <div class="tool-group-body">
           <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">Export a studio-ready WAV at the original sample rate. More formats are on the roadmap.</p>
@@ -229,9 +249,9 @@
           <canvas id="demoWave" style="width:100%;height:140px;display:block;cursor:pointer" title="Your audio: red = silence, orange = breaths, blue = noise"></canvas>
           <div class="demo-wave-legend">
             <span class="legend-item"><span class="legend-swatch" style="background:#28c98f"></span>Voice</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#e64242"></span>Silence</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#e6a05f"></span>Breath</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#4a9eff"></span>Noise</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#ff6b78"></span>Silence</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#ffad63"></span>Breath</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#58a6ff"></span>Noise</span>
             <span class="legend-item"><span class="legend-swatch" style="background:#7a6bf0"></span>Cleaned</span>
           </div>
         </div>
@@ -321,324 +341,7 @@
 <script src="editor-engine.js"></script>
 <script src="auth.js"></script>
 <script>
-// ---- Hero Motion: Non-repeating Waveform Story ----
-(function(){
-  const canvas = document.getElementById('heroMotion');
-  const ctx = canvas.getContext('2d');
-  let W, H, dpr = Math.min(window.devicePixelRatio||1, 2), visible = true;
-  let samples, types, isSilence, silenceRegions, rulerTicks, waveformSeed;
-  const N = 200;
-
-  function resize(){
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    W = rect.width; H = rect.height;
-    canvas.width = W*dpr; canvas.height = H*dpr;
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    generateWaveform();
-  }
-
-  function generateWaveform(){
-    waveformSeed = Math.random() * 1000 + Date.now() % 1000;
-    samples = new Float32Array(N);
-    types = new Uint8Array(N);
-    isSilence = new Uint8Array(N);
-    
-    // Generate random voice segments with varying positions
-    const voiceSegments = [];
-    let p = 2 + Math.floor(Math.random() * 8);
-    while (p < N - 5) {
-      const len = 6 + Math.floor(Math.random() * 25);
-      voiceSegments.push([p, Math.min(p + len, N - 3)]);
-      p = p + len + 2 + Math.floor(Math.random() * 12);
-    }
-
-    for (let i = 0; i < N; i++) {
-      const inVoice = voiceSegments.some(([s, e]) => i >= s && i <= e);
-      if (inVoice) {
-        const f1 = 0.3 + waveformSeed * 0.001;
-        const f2 = 0.1 + waveformSeed * 0.0003;
-        const a = 0.3 + 0.7 * Math.abs(Math.sin(i * f1) * Math.cos(i * f2));
-        samples[i] = a;
-        // Randomly mark some as breath, noise, clicks
-        const r = Math.random();
-        if (r < 0.06) { types[i] = 2; isSilence[i] = 0; } // breath
-        else if (r < 0.12) { types[i] = 3; isSilence[i] = 0; } // noise
-        else if (r < 0.14) { types[i] = 4; isSilence[i] = 0; } // click
-        else { types[i] = 0; isSilence[i] = 0; } // voice
-      } else {
-        samples[i] = 0.01 + 0.04 * Math.random();
-        types[i] = 1; // silence
-        isSilence[i] = 1;
-      }
-    }
-
-    // Pre-compute silence regions
-    silenceRegions = [];
-    let si = false, st = 0;
-    for (let i = 0; i < N; i++) {
-      if (isSilence[i] && !si) { si = true; st = i; }
-      if (!isSilence[i] && si) { si = false; silenceRegions.push([st, i]); }
-    }
-    if (si) silenceRegions.push([st, N]);
-
-    rulerTicks = [];
-    storyStats = { savings: 18 + Math.floor(Math.random() * 22), cuts: 6 + Math.floor(Math.random() * 12) };
-    if (W > 0) {
-      const step = Math.max(1, Math.round(60 / (W / N)));
-      for (let i = step; i < N; i += step) rulerTicks.push(i);
-    }
-  }
-
-  // Particles for cut animation
-  let particles = [];
-  function emitCut(x, y) {
-    if (!visible || particles.length > 15) return;
-    for (let i = 0; i < 3; i++) {
-      particles.push({
-        x, y: y + (Math.random() - 0.5) * 16,
-        vx: (Math.random() - 0.5) * 2,
-        vy: (Math.random() - 0.5) * 2 - 0.5,
-        life: 1, decay: 0.015 + Math.random() * 0.02,
-        size: 1 + Math.random() * 2
-      });
-    }
-  }
-  function updateParticles() {
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx; p.y += p.vy; p.vy += 0.04;
-      p.life -= p.decay;
-      if (p.life <= 0) particles.splice(i, 1);
-    }
-  }
-  function drawParticles() {
-    if (!particles.length) return;
-    for (const p of particles) {
-      ctx.globalAlpha = p.life * 0.25;
-      ctx.fillStyle = '#7a6bf0';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  // Story labels
-  const LABELS = [
-    [0, 0.10, 'Analyzing waveform...'],
-    [0.10, 0.20, 'Detecting silence...'],
-    [0.20, 0.30, 'Finding breaths...'],
-    [0.30, 0.40, 'Locating noise...'],
-    [0.40, 0.52, 'Removing silence...'],
-    [0.52, 0.64, 'Clearing breaths...'],
-    [0.64, 0.76, 'Reducing noise...'],
-    [0.76, 0.88, 'Normalizing...'],
-    [0.88, 0.96, 'Finalizing...'],
-    [0.96, 1.0, 'Clean audio ready']
-  ];
-
-  const COLORS = { green: '#28c98f', red: '#e64242', orange: '#e6a05f', blue: '#4a9eff', purple: '#7a6bf0' };
-  let animId = null, t0 = 0, cycleCount = 0;
-  let storyStats = { savings: 20, cuts: 8 };
-
-  const observer = new IntersectionObserver(entries => {
-    visible = entries[0].isIntersecting;
-    if (visible && !animId) { t0 = performance.now(); animId = requestAnimationFrame(frame); }
-    else if (!visible && animId) { cancelAnimationFrame(animId); animId = null; }
-  }, { threshold: 0 });
-  observer.observe(canvas);
-
-  function frame(now) {
-    if (!t0) t0 = now;
-    const elapsed = (now - t0) % 8000;
-    const t = elapsed / 8000;
-
-    ctx.clearRect(0, 0, W, H);
-    const mid = H / 2, rulerH = 18;
-
-    // Phases
-    const sweepEnd = Math.min(t / 0.12, 1);
-    const silHighlight = Math.max(0, Math.min((t - 0.12) / 0.10, 1));
-    const brHighlight = Math.max(0, Math.min((t - 0.22) / 0.10, 1));
-    const noHighlight = Math.max(0, Math.min((t - 0.32) / 0.10, 1));
-    const cutPhase = Math.max(0, Math.min((t - 0.42) / 0.12, 1));
-    const breathFade = Math.max(0, Math.min((t - 0.54) / 0.10, 1));
-    const noiseFade = Math.max(0, Math.min((t - 0.66) / 0.10, 1));
-    const cleanPhase = Math.max(0, Math.min((t - 0.76) / 0.10, 1));
-    const statsPhase = Math.max(0, Math.min((t - 0.86) / 0.10, 1));
-
-    // Grid
-    ctx.fillStyle = 'rgba(255,255,255,0.03)';
-    for (let i = 0; i < W; i += 35) ctx.fillRect(i, rulerH, 0.5, H - rulerH);
-
-    // Ruler
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    ctx.font = '8px ui-monospace,monospace';
-    ctx.textBaseline = 'top';
-    ctx.textAlign = 'center';
-    for (const i of rulerTicks) {
-      const x = (i / N) * W;
-      if (x > W * sweepEnd + 10) break;
-      ctx.fillRect(x, 0, 0.5, 4);
-      ctx.fillText(((i / N) * 8).toFixed(1) + 's', x, rulerH - 8);
-    }
-    ctx.fillStyle = 'rgba(255,255,255,0.06)';
-    ctx.fillRect(0, rulerH - 1, W * sweepEnd, 0.5);
-
-    // Count visible bars
-    let visCount = 0;
-    for (let i = 0; i < N; i++) {
-      if ((i / N) >= sweepEnd) break;
-      if (isSilence[i] && cutPhase > 0.15) continue;
-      visCount++;
-    }
-
-    // Draw bars
-    let barIdx = 0;
-    for (let i = 0; i < N; i++) {
-      const ip = i / N;
-      if (ip >= sweepEnd) break;
-      const isSil = isSilence[i], isBr = types[i] === 2, isNo = types[i] === 3;
-      if (isSil && cutPhase > 0.15) continue;
-
-      // Position with snap
-      let x;
-      if (cutPhase > 0.15 && visCount > 0) {
-        const sp = Math.min((cutPhase - 0.15) * 3, 1);
-        x = ip * W + (((barIdx / visCount) * W) - ip * W) * sp;
-      } else {
-        x = ip * W;
-      }
-
-      // Alpha for fading elements
-      const bAlpha = (isBr && breathFade > 0) ? Math.max(0, 1 - breathFade * 2) : 1;
-      const nAlpha = (isNo && noiseFade > 0) ? Math.max(0, 1 - noiseFade * 2) : 1;
-      const alpha = Math.min(bAlpha, nAlpha);
-      if (alpha <= 0.01) { barIdx++; continue; }
-      ctx.globalAlpha = alpha;
-
-      // Color
-      let color = COLORS.green;
-      if (isBr) color = COLORS.orange;
-      else if (isNo) color = COLORS.blue;
-      else if (isSil) color = COLORS.red;
-      else color = cleanPhase > 0 ? COLORS.purple : COLORS.green;
-
-      // Glow for detection
-      if (isSil && silHighlight > 0 && cutPhase <= 0.15) {
-        const gr = ctx.createRadialGradient(x, mid, 0, x, mid, 8 + silHighlight * 6);
-        gr.addColorStop(0, 'rgba(230,66,66,0.10)');
-        gr.addColorStop(1, 'rgba(230,66,66,0)');
-        ctx.fillStyle = gr;
-        ctx.fillRect(x - 14, mid - 14, 28, 28);
-      }
-      if (isBr && brHighlight > 0) {
-        const gr = ctx.createRadialGradient(x, mid, 0, x, mid, 8 + brHighlight * 5);
-        gr.addColorStop(0, 'rgba(230,160,95,0.10)');
-        gr.addColorStop(1, 'rgba(230,160,95,0)');
-        ctx.fillStyle = gr;
-        ctx.fillRect(x - 13, mid - 13, 26, 26);
-      }
-      if (isNo && noHighlight > 0) {
-        const gr = ctx.createRadialGradient(x, mid, 0, x, mid, 8 + noHighlight * 5);
-        gr.addColorStop(0, 'rgba(74,158,255,0.10)');
-        gr.addColorStop(1, 'rgba(74,158,255,0)');
-        ctx.fillStyle = gr;
-        ctx.fillRect(x - 13, mid - 13, 26, 26);
-      }
-
-      const amp = samples[i] * H * 0.4;
-      const bw = Math.max(W / (visCount || 1) - 1, 1.2);
-      ctx.fillStyle = color;
-      ctx.fillRect(x, mid - amp, bw, amp * 2);
-      ctx.globalAlpha = 1;
-
-      if (isSil && cutPhase > 0.15 && cutPhase < 0.2) emitCut(x, mid);
-      barIdx++;
-    }
-
-    // Particles
-    updateParticles();
-    drawParticles();
-
-    // Playhead
-    if (t < 0.85) {
-      const phx = sweepEnd * W;
-      ctx.strokeStyle = 'rgba(40,201,143,0.4)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(phx, rulerH);
-      ctx.lineTo(phx, H);
-      ctx.stroke();
-      ctx.fillStyle = '#28c98f';
-      ctx.beginPath();
-      ctx.moveTo(phx - 4, rulerH);
-      ctx.lineTo(phx + 4, rulerH);
-      ctx.lineTo(phx, rulerH + 6);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Clean overlay
-    if (cleanPhase > 0) {
-      ctx.globalAlpha = cleanPhase * cleanPhase;
-      let ci = 0;
-      const cc = ((() => { let c = 0; for (let i = 0; i < N; i++) if (!isSilence[i] && types[i] !== 2 && types[i] !== 3 && types[i] !== 4) c++; return c; })());
-      for (let i = 0; i < N; i++) {
-        if (isSilence[i] || types[i] === 2 || types[i] === 3 || types[i] === 4) continue;
-        const x = (ci / cc) * W;
-        const a = samples[i] * H * 0.4;
-        const bw = Math.max(W / cc - 1, 1.2);
-        ctx.fillStyle = COLORS.purple;
-        ctx.fillRect(x, mid - a, bw, a * 2);
-        ci++;
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    // Stats overlay
-    if (statsPhase > 0) {
-      const sa = Math.min((statsPhase - 0.5) * 2, 1);
-      if (sa > 0) {
-        ctx.globalAlpha = sa;
-        ctx.fillStyle = 'rgba(0,0,0,0.6)';
-        ctx.fillRect(W/2 - 130, H - 46, 260, 34);
-        ctx.fillStyle = '#28c98f';
-        ctx.font = '700 11px ui-monospace,monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const savings = storyStats.savings;
-        const cuts = storyStats.cuts;
-        ctx.fillText(savings + '% shorter . ' + cuts + ' cuts . Ready', W/2, H - 29);
-        ctx.globalAlpha = 1;
-      }
-    }
-
-    // Status label
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-    ctx.font = '500 10px -apple-system,sans-serif';
-    let label = '';
-    for (const l of LABELS) {
-      if (t >= l[0] && t < l[1]) { label = l[2]; break; }
-    }
-    if (label) ctx.fillText(label, 14, H - 16);
-
-    // Regenerate at cycle end
-    if (t < 0.01 && cycleCount > 0) generateWaveform();
-    if (t < 0.01) cycleCount++;
-
-    animId = requestAnimationFrame(frame);
-  }
-
-  window.addEventListener('resize', resize);
-  resize();
-  generateWaveform();
-  t0 = performance.now();
-  animId = requestAnimationFrame(frame);
-})();
+// ---- Hero Motion (waveform story) lives in hero-motion.js (deferred, self-initializing) ----
 
 // Scroll reveal
 const revealObserver = new IntersectionObserver(entries => {
@@ -756,9 +459,9 @@ function demoDrawWave(){
   const prog = (demoTween === null || demoTween === undefined) ? 1 : demoTween;
   if (!cleaned && prog > 0.02 && demoRegions && dur > 0){
     const groups = [
-      { list: demoRegions.silence || [], fill: 'rgba(230,66,66,0.14)', stroke: 'rgba(230,66,66,0.45)' },
-      { list: demoRegions.breath || [], fill: 'rgba(230,160,95,0.15)', stroke: 'rgba(230,160,95,0.45)' },
-      { list: demoRegions.noise || [], fill: 'rgba(74,158,255,0.13)', stroke: 'rgba(74,158,255,0.4)' }
+      { list: demoRegions.silence || [], fill: 'rgba(255,107,120,0.14)', stroke: 'rgba(255,107,120,0.45)' },
+      { list: demoRegions.breath || [], fill: 'rgba(255,173,99,0.15)', stroke: 'rgba(255,173,99,0.45)' },
+      { list: demoRegions.noise || [], fill: 'rgba(88,166,255,0.13)', stroke: 'rgba(88,166,255,0.4)' }
     ];
     for (const g of groups){
       for (const r of g.list){
@@ -968,6 +671,19 @@ if (premiumCloseBtn) {
 if (downloadModal) {
   downloadModal.addEventListener('click', e => { if (e.target === downloadModal) { downloadModal.classList.remove('visible'); pendingDownload = false; } });
 }
+// Premium modal: focus email on open, close with Escape
+if (downloadModal) {
+  const modalObserver = new MutationObserver(() => {
+    if (downloadModal.classList.contains('visible') && premiumEmail) premiumEmail.focus();
+  });
+  modalObserver.observe(downloadModal, { attributes: true, attributeFilter: ['class'] });
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && downloadModal && downloadModal.classList.contains('visible')) {
+    downloadModal.classList.remove('visible');
+    pendingDownload = false;
+  }
+});
 
 const demoWaveEl = document.getElementById('demoWave');
 if (demoWaveEl) demoWaveEl.addEventListener('click', demoSeekAt);

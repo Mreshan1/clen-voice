@@ -1,0 +1,9 @@
+{
+  "name": "clean-voice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clean Voice — browser-only voice cleanup (silence, breaths, noise) with a premium local-first demo. Vanilla HTML/CSS/JS + Web Audio API; no build step.",
+  "scripts": {
+    "test": "node tests/run-tests.js"
+  }
+}

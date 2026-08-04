@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sign in — Clean Voice</title>
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="styles.css">
 <style>
 .login-body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden}
@@ -15,7 +16,7 @@
 .login-logo span{font-weight:800;font-size:16px;letter-spacing:-.3px}
 .login-card h1{font-size:22px;margin:0 0 4px;letter-spacing:-.5px}
 .login-sub{font-size:13px;color:var(--muted);margin:0 0 26px;line-height:1.5}
-.login-error{font-size:13px;color:var(--bad);text-align:center;background:rgba(240,102,91,0.1);border:1px solid rgba(240,102,91,0.15);border-radius:8px;padding:10px;margin-bottom:14px;display:none}
+.login-error{font-size:13px;color:var(--bad);text-align:center;background:rgba(255,107,120,0.1);border:1px solid rgba(255,107,120,0.15);border-radius:8px;padding:10px;margin-bottom:14px;display:none}
 .login-error.visible{display:block}
 .or-divider{text-align:center;font-size:11px;color:var(--muted);margin:16px 0;display:flex;align-items:center;gap:12px}
 .or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:var(--border)}
@@ -100,6 +101,9 @@
 
     <div class="login-terms">
       By continuing, you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.
+    </div>
+    <div class="login-terms">
+      Demo build: accounts and preferences are stored locally in this browser.
     </div>
   </div>
 </div>

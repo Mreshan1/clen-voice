@@ -19,9 +19,9 @@ function esc(value){
     .replace(/'/g, '&#39;');
 }
 
-// "1:23.456" style time formatting.
+// "1:23.456" style time formatting. Negative/invalid inputs clamp to "0:00.000".
 function formatTime(s){
-  if (!isFinite(s)) return '0:00.000';
+  if (!isFinite(s) || s < 0) return '0:00.000';
   const m = Math.floor(s / 60);
   const sec = s - m * 60;
   return m + ':' + sec.toFixed(3).padStart(6, '0');
@@ -32,7 +32,8 @@ function formatTime(s){
 // Reduce any number of channels to a single mono Float32Array (average).
 function computeMono(channels){
   if (!channels || !channels.length) return new Float32Array(0);
-  const len = channels[0].length;
+  // Mix only to the shortest channel so ragged arrays never produce NaN.
+  const len = Math.min.apply(null, channels.map(c => c.length));
   const mono = new Float32Array(len);
   const n = channels.length;
   for (let c = 0; c < n; c++){
@@ -241,6 +242,7 @@ function equalPowerFade(pos){ return Math.sin(pos * Math.PI / 2); }
 // (regionsSec is [{start, end}] in seconds) with a 35ms equal-power crossfade.
 // Returns an array of channels (Float32Array). Channels may be 1..N.
 function buildEditedBuffer(channels, sampleRate, regionsSec, xfadeMs){
+  if (!channels || !channels.length || !channels[0] || !channels[0].length) return channels || [];
   const len = channels[0].length;
   const active = regionsSec.map(r => ({
     start: Math.max(0, Math.round(r.start * sampleRate)),
@@ -383,10 +385,11 @@ function simpleCompressor(channels, thresholdDb, ratio, kneeDb){
         const overDb = 20 * Math.log10(a / threshold);
         gain = Math.pow(10, -(overDb * slope) / 20);
       } else if (a > threshold - knee){
-        // inside knee: interpolate
+        // inside knee: interpolate (clamp reduction so near-silence never
+        // amplifies and a=0 can never produce Infinity/NaN)
         const overDb = 20 * Math.log10(a / threshold);
         const frac = Math.min(1, Math.max(0, (a - (threshold - knee)) / (2 * knee)));
-        gain = Math.pow(10, -(overDb * slope * frac) / 20);
+        gain = Math.pow(10, -(Math.max(0, overDb) * slope * frac) / 20);
       }
       ch[i] = x * gain * makeup;
     }
@@ -651,6 +654,13 @@ function spectralNoiseReduction(channels, sr, profile, amount, attackMs, release
     const out = new Float32Array(len);
     smooth.fill(1);
     const nFrames = Math.floor((len - fftSize) / hop) + 1;
+    if (nFrames <= 0){
+      // Buffer shorter than one FFT frame: spectral reduction has no window to
+      // work on. Pass the channel through unchanged instead of muting it to
+      // silence (was: zeroed output for any clip < fftSize samples).
+      outChannels.push(new Float32Array(src));
+      continue;
+    }
     for (let f = 0; f < nFrames; f++){
       const off = f * hop;
       // window + FFT
@@ -810,6 +820,20 @@ function applyMastering(channels, sr, opts){
 
 // Encode channels as 16-bit PCM WAV. Returns ArrayBuffer.
 function encodeWav(channels, sr){
+  if (!channels || !channels.length || !channels[0] || !channels[0].length){
+    // No audio to encode: emit a valid header-only (empty) WAV instead of
+    // throwing on channels[0].
+    const empty = new ArrayBuffer(44);
+    const ev = new DataView(empty);
+    function ews(offset, str){ for (let i = 0; i < str.length; i++) ev.setUint8(offset + i, str.charCodeAt(i)); }
+    ews(0, 'RIFF'); ev.setUint32(4, 36, true); ews(8, 'WAVE'); ews(12, 'fmt ');
+    ev.setUint32(16, 16, true); ev.setUint16(20, 1, true);
+    ev.setUint16(22, channels ? channels.length || 1 : 1, true);
+    ev.setUint32(24, sr || 44100, true); ev.setUint32(28, (channels ? channels.length || 1 : 1) * 2 * (sr || 44100), true);
+    ev.setUint16(32, (channels ? channels.length || 1 : 1) * 2, true); ev.setUint16(34, 16, true);
+    ews(36, 'data'); ev.setUint32(40, 0, true);
+    return empty;
+  }
   const numCh = channels.length;
   const len = channels[0].length;
   const blockAlign = numCh * 2;
@@ -888,7 +912,7 @@ function runCleanPipeline(channels, sampleRate, opts){
   }
 
   const origDur = mono.length / sampleRate;
-  const newDur = outChannels[0].length / sampleRate;
+  const newDur = (outChannels[0] ? outChannels[0].length : 0) / sampleRate;
   const wav = encodeWav(outChannels, sampleRate);
 
   const silenceDur = silenceRegions.reduce((a, r) => a + (r.end - r.start), 0);
@@ -912,5 +936,21 @@ function runCleanPipeline(channels, sampleRate, opts){
       noiseCuts: noiseRegions.length,
       regions: { silence: silenceRegions, breath: breathRegions, noise: noiseRegions }
     }
+  };
+}
+
+/* ---- Node test seam -------------------------------------------------------
+   dsp.js is pure by design, so it can also be required from Node for tests.
+   The guard is inert in browsers and in Web Workers (no `module` there). */
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    esc, formatTime, computeMono, windowedRms, windowedZcr, dbToAmp,
+    detectSilence, estimateSpeechLevels, breathOptionsFor, detectBreaths,
+    detectNoiseRegions, equalPowerFade, buildEditedBuffer, normalizePeak,
+    gentleNoiseGate, applyVolumeAndFades, simpleCompressor, simpleLimiter,
+    simpleEQ, voiceEnhance, fft, makeHannWindow, noiseProfileFromRange,
+    estimateNoiseProfile, spectralNoiseReduction, trimRange, biquadProcess,
+    coeffLowShelf, coeffHighShelf, coeffPeaking, applyToneStack,
+    applyMastering, encodeWav, runCleanPipeline, STRENGTHS
   };
 }

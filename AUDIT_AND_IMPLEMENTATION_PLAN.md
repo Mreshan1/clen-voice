@@ -1,452 +1,229 @@
-# Clean Voice — Comprehensive Audit & Implementation Plan
+# Clean Voice — Audit & Implementation Plan (Current State)
 
-**Date:** 2025
-**Project Status:** Functional MVP with significant technical debt and UX issues
-**Goal:** Transform into a professional, trustworthy browser-based audio editor
+**Date:** 2026-08-03 — full rewrite of the stale 2025 audit (the previous version
+described the old dashboard-era app and `/workspace` paths; it is superseded).
+The 2025 version is preserved in git history.
 
----
-
-## Executive Summary
-
-Clean Voice is a browser-based voice-over cleanup tool with working core functionality:
-- ✅ Silence/breath detection and removal
-- ✅ Basic noise gating
-- ✅ Peak normalization
-- ✅ Batch processing
-- ✅ Demo-mode authentication (localStorage-based)
-- ✅ Export to WAV
-
-**Critical Issues Found:**
-1. **Broken/Incomplete Features:** Google login partially broken, waveform rendering has bugs, export limited to WAV only despite UI showing MP3/FLAC options
-2. **Code Quality:** Massive inline script in dashboard.html (~1700 lines), duplicate utility functions, dead code in music-detector module
-3. **UX Problems:** Inconsistent navigation, missing mobile responsiveness, poor error handling, no accessibility features
-4. **Security:** Client-side auth can be bypassed, no server-side validation for usage limits
-5. **Performance:** No debouncing on sliders, inefficient waveform redraws, memory leaks possible
+**Scope:** every file in the repo read in full — all HTML/CSS/JS, docs,
+SQL, and the Supabase edge function — plus targeted verification greps
+(dsp.js symbols, auth.js constants, app.js export wiring, innerHTML usage,
+dead-code references) and prior-session headless-Chrome smoke results.
 
 ---
 
-## Detailed Audit Findings
+## 1. Executive summary
 
-### 1. BROKEN FEATURES
+The shipped product (root HTML/CSS/JS: `dsp.js`, `editor-engine.js`,
+`audio-worker.js`, `auth.js`, `app.js`, `bulk-clean.js`, `hero-motion.js`,
+`site-pages.js` + the root HTML pages and `app.css`/`studio.css`/`styles.css`)
+is substantially healthier than the 2025 audit suggested:
 
-#### 1.1 Authentication System
-**Severity:** HIGH
+- **Real DSP** with a Web Worker pipeline and synchronous `file://` fallback.
+- **Honest feature representation** (WAV-only export, spectral gate described
+  as spectral gate, not "AI denoiser", roadmap items not faked).
+- **Good security seams**: `supabase-setup.sql` uses SECURITY DEFINER functions
+  that derive `auth.uid()` internally, RLS, referral guards, and EXECUTE locked
+  to `authenticated`; `dsp.js` ships an `esc()` XSS-escaping utility.
+- **Demo-mode auth + usage limits** (free 6 cleanups/month, watch-ad +1,
+  Pro/Studio unlimited) are fully functional client-side and wired into both
+  the editor and bulk-clean export flows.
 
-**Issues:**
-- `auth.js` line 1: Hardcoded Google Client ID (`148531477220-evvjjq89oeemb91h387bj8n9avsege2a.apps.googleusercontent.com`) — this will fail in production without proper OAuth configuration
-- `login.html` lines 186-196: Google Identity Services fallback has race condition — may render button twice or not at all
-- `auth.js` lines 155-165: Usage tracking is entirely client-side (localStorage) — easily bypassed by clearing storage or modifying JS
-- No session persistence across browser restarts for non-remembered users
-- Guest mode creates infinite guest accounts cluttering localStorage
-
-**Files:** `auth.js`, `login.html`, `dashboard.html` (lines 683-750)
-
-#### 1.2 Export Functionality
-**Severity:** HIGH
-
-**Issues:**
-- `app.js` line 145: Only exports WAV format despite UI showing MP3/FLAC options in multiple places
-- `editor.html` line 1: Claims "Export WAV" but dashboard shows format selector
-- `dashboard.html` lines 1440-1465: MP3 export using lamejs library but implementation incomplete — quality selector doesn't affect output
-- No FLAC encoder implemented anywhere
-- Export filename sanitization missing — special characters break downloads
-
-**Files:** `app.js`, `dashboard.html`, `editor-engine.js`
-
-#### 1.3 Waveform Rendering
-**Severity:** MEDIUM
-
-**Issues:**
-- `app.js` lines 165-215: Waveform redraw on every animation frame during playback causes jank on low-end devices
-- No canvas resolution scaling for HiDPI displays — waveform appears blurry on Retina screens
-- `dashboard.html` lines 1045-1115: Zoom functionality has bounds checking bug — can zoom out to invisible waveform
-- Region overlays don't update when zoom changes until manual redraw triggered
-- Playhead position calculation drifts over long audio files due to floating point precision
-
-**Files:** `app.js`, `dashboard.html`
-
-#### 1.4 Music Detector Module
-**Severity:** CRITICAL (misleading feature)
-
-**Issues:**
-- `/workspace/music-detector/` contains ES6 modules with imports like `import { Tone } from 'tone'` and `import { AudioContext } from 'standard-node-audio-context'`
-- These dependencies are NOT installed (no package-lock.json, no node_modules)
-- `music-detector.js` line 2: Uses Node.js-style imports that won't work in browser without bundler
-- Voice separator claims to separate vocals from music but algorithm is pseudocode-quality — produces silent or garbage output
-- Test files reference non-existent test frameworks
-- This module is completely non-functional and misleading to users if enabled
-
-**Files:** All files in `/workspace/music-detector/`
-
-#### 1.5 Navigation & Routing
-**Severity:** MEDIUM
-
-**Issues:**
-- Mixed navigation patterns: `index.html` uses anchor links (#demo, #features), other pages use separate HTML files
-- No browser history management — back button breaks after loading audio
-- `dashboard.html` has its own step-based navigation that conflicts with browser back/forward
-- No 404 page — invalid URLs show blank page or wrong content
-- Session loss on navigation between some pages due to inconsistent sessionStorage usage
-
-**Files:** All HTML files
+The main problems today are **dead/legacy weight, stale docs, a dead analytics
+snippet, and UX/a11y polish gaps** — plus the fundamental honesty question of
+shipping `DEMO_MODE=true` with a hardcoded Google Client ID as a "product".
 
 ---
 
-### 2. PERFORMANCE PROBLEMS
+## 2. Verified architecture (current)
 
-#### 2.1 Audio Processing
-**Severity:** MEDIUM
-
-**Issues:**
-- `editor-engine.js` line 230-249: `cleanAudioFile` decodes entire file synchronously — blocks main thread for large files (>10MB)
-- No Web Worker usage — UI freezes during silence detection on long audio
-- `detectSilence` function (lines 11-46) uses fixed 20ms windows — inefficient for 48kHz+ audio
-- No progress indication during batch processing — user thinks app froze
-- Memory leak: decoded AudioBuffers not explicitly released, GC may not reclaim quickly
-
-**Files:** `editor-engine.js`, `bulk-clean.js`
-
-#### 2.2 UI Rendering
-**Severity:** LOW-MEDIUM
-
-**Issues:**
-- `dashboard.html` lines 1296-1365: Slider inputs trigger analysis preview on every `input` event — should debounce
-- Region list re-renders entirely on every change instead of incremental updates
-- No virtual scrolling for region list — slows down with 100+ detected regions
-- Canvas redraws even when tab is hidden — wastes battery
-
-**Files:** `dashboard.html`, `app.js`
+| Layer | Files | Notes |
+|---|---|---|
+| DSP core | `dsp.js` (pure, no DOM) | Verified: `buildEditedBuffer` (xfadeMs), `normalizePeak`, `spectralNoiseReduction`, `encodeWav`, `STRENGTHS`, detection + mastering + `esc()`/`fmt()` |
+| Worker pipeline | `audio-worker.js` | `importScripts('dsp.js')`, actions `clean`/`detect`/`noise`, posts 0–100 progress |
+| Browser orchestration | `editor-engine.js` | `computeMonoPeaks`, `decodeFile`, `cleanAudioFile`, `analyzeFile`; sync fallback on `file://` |
+| Editor logic | `app.js` (~1,791 lines) | Canvas editor, CV state (original/current/undo/redo), regions/markers/splitPoints, cvdb (IndexedDB), export gated by usage (lines 1134–1172, 1682–1685) |
+| Batch | `bulk-clean.js` | Same pipeline per file, per-file usage gating, ZIP writer |
+| Auth/usage | `auth.js` | `DEMO_MODE=true`, `GOOGLE_CLIENT_ID` hardcoded, `FREE_USES_PER_MONTH=6`, `AD_REWARD_USES=1`; `getUsage`/`incrementUsage`/`canUseFeature`/`watchAd`; Supabase off-ramp documented |
+| Ads layer | `ads.js` | Provider pattern (demo/AdSense/AdMob); **not wired into shipped pages** (shipped flow = `auth.js watchAd`) |
+| Human verification | `turnstile.js` | `TURNSTILE_SITE_KEY` empty → demo mode; **not rendered in any visible flow** |
+| Marketing/hero | `index.html` + `hero-motion.js` | Real canvas waveform demo with honest stats |
+| Projects | `site-pages.js` | Local metadata + editor round-trip via `editor.html?project=ID` |
+| Legacy URLs | `dashboard.html`, `batch.html` | 13-line redirects (meta-refresh + `location.replace`) |
+| Server seam | `supabase-setup.sql`, `supabase/functions/verify-turnstile/index.ts` | Verified good (see §4) |
+| Legacy trees | `js/` (7 files), `css/design-system.css`, `music-detector/` | Not referenced by any shipped page (see §3.2) |
 
 ---
 
-### 3. DUPLICATE CODE
+## 3. Findings by severity
 
-#### 3.1 Utility Functions
-**Severity:** LOW
+### 3.1 High
 
-**Duplicates Found:**
-- `formatTime()` exists in: `editor-engine.js` (line 4), `dashboard.html` (inline, ~line 688), `app.js` (as `fmt()` line 31)
-- `computeMonoPeaks()` logic duplicated in spectral analyzer
-- File size formatting: `dashboard.html` line 806 vs inline elsewhere
-- Base64 encoding/decoding in multiple auth-related snippets
+1. **Demo-mode auth ships as the product.**
+   `auth.js:37 DEMO_MODE = true`; `GOOGLE_CLIENT_ID` hardcoded (auth.js:30);
+   `SUPABASE_URL`/`SUPABASE_ANON_KEY` never set. Every auth/usage check is
+   client-side and trivially bypassable (edit localStorage / the JS). This is
+   *by design* for demo mode, but a "premium, trustworthy" product cannot ship
+   this without honest labeling. → Redesign must surface the plan honestly in
+   the UI (plan badges, "demo mode" chip) and keep the Supabase/Stripe seams
+   ready. Real credentials require the user's accounts.
 
-**Recommendation:** Create `utils.js` with shared functions
+2. **XSS surface in `innerHTML` rendering — must be verified escaping on every
+   user-derived interpolation.** `app.js` uses `innerHTML` ~16× (regions
+   line 891, markers 930, history 967, stats 872/879); `bulk-clean.js:13`
+   builds the file list; `site-pages.js:59` renders project metadata. The
+   project claims `esc()` everywhere (dsp.js:12 policy comment; README). The
+   review gate must confirm **each** interpolation of user-controlled text
+   (filenames, project names, region names) passes through `esc()`. A missed
+   path = stored-file-name XSS.
 
----
+3. **Legacy `js/core/auth.js` stores plaintext passwords in localStorage**
+   (`cv_users_db`). It is dead code today (no page loads it), but it is a
+   landmine: anyone enabling it later would silently ship a credential leak.
+   → Archive or delete the `js/` tree.
 
-### 4. DEAD CODE
+4. **Hardcoded Google OAuth client ID is not domain-restricted.** It is
+   usable from any page that embeds it. Acceptable for the public client ID
+   only if the GCP console restricts authorized origins. → Document in
+   README; restrict when real auth is enabled.
 
-#### 4.1 Unused Files
-**Severity:** LOW
+### 3.2 Medium
 
-**Files to Remove:**
-- `/workspace/music-detector/test-*.js` — test files for non-working module
-- `/workspace/ads.js` — referenced nowhere, ad functionality stubbed in dashboard
-- `/workspace/turnstile.js` — Turnstile widget included but never rendered in any visible modal
-- `/workspace/site-pages.js` — empty or minimal utility, functions unused
+5. **`music-detector/` is broken and misleading.** ES6 modules import
+   `tone`, `standard-node-audio-context`, `fft-js`, `web-audio-api` — none
+   installed (no node_modules, no lockfile); `package.json` dependency names
+   contain stray spaces (`" tone": "^14.7.1"`). Algorithm bugs:
+   - `SpectralAnalyzer.analyzeSpectrum` builds an `OfflineAudioContext` graph
+     but never calls `startRendering()`, so `getFloatFrequencyData` reads zeros.
+   - `VoiceSeparator.identifyVocalCandidates` references `fftSize` out of scope.
+   - `VoiceSeparator.createFilteredBuffer` accumulates filtered samples across
+     channels without resetting (channel 1 adds into channel 0's output).
+   - Mask index math in `createFilteredBuffer` mixes Hz and bin spaces.
+   - `SpectralAnalyzer.calculateSpectralFlux` always returns 0 (no previousData).
+   - `combineChannels` uses `channels.length` to bound a 2-element mix loop.
+   - `music-detector.js` typo `analyzeMusicspectrum`.
+   The "tests" (`test-*.js`) are browser-only skeletons that reference
+   unimported globals and would throw if run. → Archive the whole directory
+   (recommended) or delete. Real voice/music separation is a roadmap feature.
 
-#### 4.2 Unused Functions
-**Severity:** LOW
+6. **Dead/legacy trees + broken ignore file.**
+   - `js/` (main.js + 6 core files): a parallel modular prototype, superseded
+     by root `dsp.js`/`editor-engine.js`/`auth.js`; grep confirms no page
+     references it.
+   - `css/design-system.css`: green (#4CAF50) Material variant; shipped pages
+     use `app.css`/`studio.css`/`styles.css`; not referenced anywhere.
+   - `.gitignore` line 1 is a stray ``` `` ``` markdown fence — an invalid
+     ignore pattern that marks the file as sloppy (should be a clean comment).
+   - `AUDIT_AND_IMPLEMENTATION_PLAN.md` (this file before this rewrite) was
+     stale: it described the old dashboard's ~1700-line inline script (now a
+     13-line redirect) and claimed `ads.js`/`turnstile.js`/`site-pages.js`
+     were "referenced nowhere" — they are preserved by design per README.
 
-**In `auth.js`:**
-- `_demoSetSubscriber()` (line 249) — only called from console for testing
-- `grantExport()` (line 209) — aliased to `watchAd()` but ad system not implemented
+7. **Two design systems coexist** (`styles.css` for marketing, `app.css` +
+   `studio.css` for app). TODO.md acknowledges this; the redesign unifies on
+   one token set (premium minimal).
 
-**In `dashboard.html`:**
-- `classifySpectrum()` variants — multiple unused spectrum classification functions
-- `mfccAnalysis()` and related MFCC functions — never called
+8. **SIF/Insight snippet is dead analytics.** `window.si`/`window.siq`
+   initializer exists in `index.html:8`, `faq.html:10`, `terms.html:10`,
+   `pricing.html:10`, `privacy.html:10` — but there is no loader script and no
+   event ever fires, so `window.siq` is pushed to and never read. → Remove
+   everywhere, or wire a real provider.
 
----
+9. **No committed automated test suite.** TODO.md claims extensive suites
+   (editor 10/10, landing 12/12, bulk 16/16, projects 26/26, auth 32/32,
+   ads 9/9, site integrity 195/195, DSP smoke 31, studio smoke headless-Chrome
+   zero console errors) — but no `tests/` directory exists in the repo, so
+   those claims are not reproducible from source. → Add a committed
+   `tests/` harness during the redesign so "verified" is auditable.
 
-### 5. MOBILE ISSUES
+10. **`turnstile.js` and `ads.js` are preserved but not wired into any shipped
+    page** (turnstile demo mode renders nowhere; ads.js is smoke-tested only;
+    the shipped rewarded-ad flow is `auth.js watchAd`). → Decide: wire into
+    the paywall UX or archive; do not ship dead scripts with no reference.
 
-**Severity:** HIGH
+### 3.3 Low / polish
 
-**Issues:**
-- `styles.css` line 198-199: Grid breakpoints at 900px/600px but editor canvas doesn't scale
-- `dashboard.html` line 218-222: Media query hides rail steps on mobile but no alternative navigation provided
-- Touch events not handled — waveform editing impossible on mobile
-- Drop zones require drag-and-drop — no mobile-friendly file picker fallback
-- Modal dialogs (premium, pro) overflow on small screens
-- Bottom panel (log/console) takes 40% of screen on mobile — unusable
-
-**Files:** `styles.css`, `app.css`, `dashboard.html`, `index.html`
-
----
-
-### 6. ACCESSIBILITY ISSUES
-
-**Severity:** HIGH
-
-**Issues:**
-- No ARIA labels on interactive elements (buttons, sliders, canvas)
-- Canvas waveform has no keyboard navigation — screen readers announce "canvas" with no description
-- Color-only indicators (red silence, green voice) — no pattern differentiation for colorblind users
-- Focus management broken in modals — tab trap not implemented
-- No skip-to-content link
-- Form labels missing or not associated properly (`for` attribute mismatches)
-- Contrast ratio failures: muted text (#8b8fa8 on #141624) fails WCAG AA
-
-**Files:** All HTML files
-
----
-
-### 7. CONSOLE ERRORS (Potential/Runtime)
-
-**Expected Errors:**
-1. `Failed to load resource: net::ERR_FAILED` for Google GSI script in regions where blocked
-2. `Uncaught ReferenceError: formatTime is not defined` if editor-engine.js loads after dashboard scripts
-3. `DOMException: The element has no supported sources` when dropping unsupported audio formats
-4. `Web Audio API not supported` in older browsers without fallback
-5. `Cannot read property 'checked' of null` when slider value spans reference deleted DOM elements
-
----
-
-### 8. UI INCONSISTENCIES
-
-**Severity:** MEDIUM
-
-**Issues:**
-- Two design systems: `styles.css` (landing page) vs `app.css` (dashboard/editor)
-- Button styles differ: `.btn.primary` (styles.css) vs `.cv-btn.primary` (app.css)
-- Color palette mismatch:
-  - styles.css: `--violet:#7a6bf0`
-  - app.css: `--cv-violet:#8b7cff`
-- Border radius inconsistency: 16px vs 10px vs 14px
-- Font stacks differ slightly — may cause FOUT/shifts
-- Icon sets mixed: inline SVGs vs SVG sprite references (`<use href="#i-waveform"/>`)
-
----
-
-### 9. SECURITY VULNERABILITIES
-
-**Severity:** CRITICAL
-
-**Issues:**
-1. **Auth Bypass:** All auth checks client-side — user can set `localStorage.setItem('cva_sub_user123', 'true')` to get Pro
-2. **Usage Limit Bypass:** Clear localStorage or modify `cva_usage_*` keys to reset free tier
-3. **XSS Vector:** File names inserted via `innerHTML` without sanitization — malicious filename could execute scripts
-4. **No CSRF Protection:** Not applicable without server, but future Supabase integration needs CSRF tokens
-5. **Sensitive Data Exposure:** Google Client ID exposed (acceptable for OAuth public ID, but should be restricted to allowed domains)
+11. `editor.html` contains **no** `<audio>` element (earlier suspicion was a
+    false positive — only `index.html:224/262` demo players and
+    `bulk-clean.js:17` blob previews use `<audio>`).
+12. `profile.js`/`settings.js` are single-line minified DOM handlers — work,
+    but inconsistent style vs. the rest of the codebase.
+13. `dashboard.html`/`batch.html` use meta-refresh + `location.replace`
+    (belt-and-braces) — fine for legacy URLs.
+14. `hero-motion.js` is a ~30 KB rAF demo loop — confirm pause-on-tab-hidden
+    (TODO claims it; verify).
+15. A11y (from 2025 audit, still applicable): canvas waveform has no keyboard
+    navigation; region colors are color-only indicators; modals lack focus
+    traps; muted text contrast may fail WCAG AA; no skip-to-content link;
+    some form labels not associated. → Address in redesign.
+16. Filename sanitization on export should be verified (2025 audit flagged
+    special chars breaking downloads).
 
 ---
 
-## IMPLEMENTATION PLAN
+## 4. What's genuinely good (keep, don't break)
 
-### PHASE 1: CRITICAL FIXES (Week 1-2)
-**Goal:** Make existing features reliable and honest
-
-#### 1.1 Fix Authentication Flow
-- [ ] Add proper error handling for Google GSI load failure
-- [ ] Implement session persistence fix (use localStorage with expiry, not sessionStorage)
-- [ ] Add clear "Guest Mode" indicator with limitations explained
-- [ ] Prevent infinite guest account creation
-- [ ] Add logout confirmation
-
-#### 1.2 Honest Feature Representation
-- [ ] Remove MP3/FLAC export buttons OR implement them properly
-- [ ] Disable/hide "Separate voice & music" button until music-detector works
-- [ ] Add "Beta" labels to experimental features
-- [ ] Update README with accurate feature status
-
-#### 1.3 Remove Dead Code
-- [ ] Delete `/workspace/music-detector/` directory (or move to `/archive/`)
-- [ ] Remove `ads.js`, `turnstile.js`, `site-pages.js` references
-- [ ] Clean up unused CSS classes
-
-#### 1.4 Fix Export
-- [ ] Implement actual MP3 encoding (lamejs is already included — wire it up)
-- [ ] Remove FLAC option until encoder added
-- [ ] Add filename sanitization
-- [ ] Add export progress indicator for large files
+- **dsp.js is real DSP** — verified symbols: `buildEditedBuffer` (crossfade,
+  xfadeMs tunable), `normalizePeak`, `spectralNoiseReduction` (learned
+  profile, amount/attack/release), `encodeWav`, `STRENGTHS`, `computeMonoPeaks`
+  (editor-engine.js), silence/breath/noise detection, EQ/compressor/limiter.
+  Pure functions shared main-thread/worker with sync fallback.
+- **Honest product framing** — WAV-only export, "spectral gate, not AI
+  denoiser", roadmap items marked rather than faked.
+- **`supabase-setup.sql` is a model seam** — SECURITY DEFINER functions derive
+  `auth.uid()` internally (caller can never set their own count/plan),
+  RLS on both tables, self/double-referral rejected server-side, EXECUTE
+  revoked from `anon`. `verify-turnstile` edge function validates the token
+  server-side with the secret. This is production-grade scaffolding.
+- **`esc()` XSS policy** (dsp.js:12) + README's security claims.
+- **Studio layout** — clean three-column editor, DPR-capped canvas, bounded
+  peak cache, undo/redo, keyboard shortcuts, worker progress.
 
 ---
 
-### PHASE 2: CORE EDITOR STABILITY (Week 3-4)
-**Goal:** Make the editor feel polished and responsive
+## 5. Implementation plan (this phase: premium redesign)
 
-#### 2.1 Waveform Improvements
-- [ ] Add HiDPI canvas scaling
-- [ ] Implement requestAnimationFrame throttling for playback
-- [ ] Fix zoom bounds checking
-- [ ] Add zoom presets (Fit, 1:1, 2:1, 4:1)
-- [ ] Implement playhead snap-to-region-edge
+Phase 0 — **Cleanup** (mechanical, low risk)
+- Fix `.gitignore` (remove stray fence, tighten entries).
+- Remove the dead SIF/Insight snippet from all 5 pages.
+- Archive legacy trees (`js/`, `css/design-system.css`, `music-detector/`)
+  to `archive/` (preserve history, keep the shipped repo clean) — or delete
+  with explicit approval.
+- Refresh README/TODO to match the final state.
 
-#### 2.2 Performance Optimization
-- [ ] Move audio decoding to Web Worker
-- [ ] Debounce slider inputs (150ms delay)
-- [ ] Implement incremental region list updates
-- [ ] Add pause-on-tab-hidden for animations
-- [ ] Pre-allocate arrays in tight loops
+Phase 1 — **Design-system unification** (premium minimal)
+- One token set (`--cv-*`) shared by marketing + app pages; motion only on
+  transform/opacity/clip-path/scale/translate (never layout properties).
 
-#### 2.3 Undo/Redo Reliability
-- [ ] Fix undo stack limit (currently 30 — make configurable)
-- [ ] Add memory pressure relief (clear undo stack on large files)
-- [ ] Implement proper state serialization
+Phase 2 — **Premium UI pass**
+- index.html (hero, features, plans), editor.html (studio shell, empty
+  states, panels), bulk-clean.html, pricing.html, auth/paywall modals —
+  consistent nav, spacing, type scale, empty states, microcopy.
 
----
+Phase 3 — **Demo + honesty**
+- Keep the real canvas demo; add honest plan badges and a "demo mode" chip
+  so free-limit → watch-ad → upgrade flow reads as intentional.
 
-### PHASE 3: MOBILE & ACCESSIBILITY (Week 5-6)
-**Goal:** Make app usable on all devices and by all users
+Phase 4 — **Free plan + rewarded-ad + Pro flows (polish what exists)**
+- `auth.js` seams already present (`getUsage`, `canUseFeature`, `watchAd`,
+  `subscribePro`, `grantExport`). Wire `ads.js` provider into `watchAd` when a
+  real ad unit exists; keep demo provider otherwise. Ensure paywall modals
+  are premium and honest.
 
-#### 3.1 Mobile Responsiveness
-- [ ] Redesign editor layout for mobile (collapsible panels)
-- [ ] Replace drag-drop with tap-to-select on touch devices
-- [ ] Add touch gestures for waveform (pinch-zoom, swipe-playhead)
-- [ ] Make modals full-screen on mobile
-- [ ] Test on iOS Safari, Android Chrome
+Phase 5 — **Tests committed + verification**
+- Add a committed Node `tests/` harness (DSP smoke, auth, site integrity);
+  verify with tester/reviewer; run the app and check for console errors;
+  website-verifier on the running site.
 
-#### 3.2 Accessibility Compliance (WCAG 2.1 AA)
-- [ ] Add ARIA labels to all interactive elements
-- [ ] Implement keyboard navigation for waveform (arrow keys, space to play)
-- [ ] Add screen reader announcements for region detection complete
-- [ ] Fix color contrast issues
-- [ ] Add patterns to region colors (stripes, dots) for colorblind users
-- [ ] Implement focus traps in modals
-- [ ] Add skip-to-main-content link
+Phase 6 — **Ship**
+- Git commit (repo root: `cleanvoice-final`, branch main) + push to
+  `https://github.com/Mreshan1/clen-voice.git`.
 
----
+## 6. Decisions requested
 
-### PHASE 4: CODE QUALITY (Week 7-8)
-**Goal:** Reduce technical debt for future maintainability
-
-#### 4.1 Refactor Dashboard
-- [ ] Extract inline script (~1700 lines) into `dashboard.js`
-- [ ] Create component architecture (even vanilla JS modules)
-- [ ] Implement proper state management (simple store pattern)
-- [ ] Add JSDoc comments for public APIs
-
-#### 4.2 Consolidate Utilities
-- [ ] Create `utils.js` with shared functions
-- [ ] Deduplicate formatTime, file helpers, math utilities
-- [ ] Centralize constants (color codes, default settings)
-
-#### 4.3 Error Handling
-- [ ] Add global error boundary
-- [ ] Implement user-friendly error messages (not console.log)
-- [ ] Add retry logic for failed operations
-- [ ] Log errors to analytics (Vercel Insights already present)
-
----
-
-### PHASE 5: BACKEND INTEGRATION (Week 9-12)
-**Goal:** Enable real accounts and payments
-
-#### 5.1 Supabase Setup
-- [ ] Create Supabase project
-- [ ] Set up Google OAuth provider
-- [ ] Deploy RLS policies from README
-- [ ] Replace localStorage auth with Supabase calls
-- [ ] Implement server-side usage tracking
-
-#### 5.2 Human Verification
-- [ ] Get Cloudflare Turnstile site key
-- [ ] Deploy verify-turnstile edge function
-- [ ] Integrate into signup flow
-
-#### 5.3 Payments
-- [ ] Set up Stripe products/prices
-- [ ] Create checkout session edge function
-- [ ] Implement webhook handler for subscription events
-- [ ] Add billing portal integration
-
----
-
-### PHASE 6: POLISH & LAUNCH (Week 13+)
-**Goal:** Professional finish
-
-#### 6.1 Onboarding
-- [ ] Add first-run tutorial overlay
-- [ ] Create sample audio file for testing
-- [ ] Add tooltips for advanced settings
-
-#### 6.2 Analytics
-- [ ] Track key events (file loaded, export completed, upgrade clicked)
-- [ ] Set up conversion funnels
-- [ ] Monitor error rates
-
-#### 6.3 Documentation
-- [ ] Write user-facing help docs
-- [ ] Create video tutorials
-- [ ] Add FAQ section
-
----
-
-## TECHNICAL RECOMMENDATIONS
-
-### Architecture Changes
-
-1. **Module System:** Convert to ES6 modules even without bundler
-   ```html
-   <script type="module" src="js/main.js"></script>
-   ```
-
-2. **State Management:** Simple pub/sub store
-   ```javascript
-   const Store = {
-     state: {},
-     listeners: [],
-     subscribe(fn) { this.listeners.push(fn); },
-     update(changes) { Object.assign(this.state, changes); this.listeners.forEach(fn => fn(this.state)); }
-   };
-   ```
-
-3. **Web Workers:** Offload audio processing
-   ```javascript
-   // worker.js
-   self.onmessage = async (e) => {
-     const { file, operation } = e.data;
-     const result = await processAudio(file, operation);
-     self.postMessage(result);
-   };
-   ```
-
-### Libraries to Consider Adding
-
-- **Waveform visualization:** `wavesurfer.js` (better performance, built-in regions)
-- **MP3 encoding:** `lamejs` (already present) or `benz-amr-encoder` for smaller files
-- **ZIP download:** `jszip` for batch exports
-- **State persistence:** `idb-keyval` for IndexedDB wrapper (more reliable than localStorage)
-
-### Testing Strategy
-
-1. **Manual Testing Matrix:**
-   - Desktop: Chrome, Firefox, Safari, Edge
-   - Mobile: iOS Safari, Android Chrome
-   - Audio formats: MP3, WAV, M4A, OGG, FLAC
-
-2. **Automated Tests:**
-   - E2E with Playwright (critical paths: upload → process → export)
-   - Unit tests for audio engine functions (Vitest)
-
----
-
-## SUCCESS METRICS
-
-### Phase 1-2 (Stability)
-- [ ] Zero console errors in production
-- [ ] Export success rate > 99%
-- [ ] Page load < 2s on 3G
-
-### Phase 3-4 (UX)
-- [ ] Mobile usability score > 90 (Lighthouse)
-- [ ] Accessibility score > 95 (Lighthouse)
-- [ ] Time-to-first-export < 60s for new users
-
-### Phase 5-6 (Business)
-- [ ] Auth success rate > 95%
-- [ ] Free→Pro conversion > 3%
-- [ ] User retention D7 > 40%
-
----
-
-## APPROVAL REQUIRED
-
-Before proceeding with implementation, please confirm:
-
-1. **Priority Order:** Does this phase sequence match your business goals?
-2. **Scope:** Should we defer backend integration (Phase 5) to focus on frontend polish first?
-3. **Music Detector:** Should we delete this module entirely or attempt to fix it?
-4. **Design System:** Unify on `app.css` (dashboard style) or `styles.css` (landing page style)?
-
-**Awaiting your approval before making any code changes.**
+1. **music-detector/ + js/ + design-system.css**: archive or delete?
+   Recommendation: archive (README's "kept so the work is not lost").
+2. **Real monetization now or keep demo-mode?** Recommendation: keep
+   demo-mode for this phase (requires the user's Supabase/Stripe/AdSense
+   accounts), polish the seams, label honestly.
+3. **Push confirmation**: final push targets `Mreshan1/clen-voice`
+   (existing remote, branch main) — confirm before executing.
